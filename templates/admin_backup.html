@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FixNear Admin Dashboard</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 40px;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .logo span {
+            color: #111827;
+        }
+
+        .admin-badge {
+            background: #eef2ff;
+            color: #4f46e5;
+
+            padding: 7px 12px;
+            border-radius: 20px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #4b5563;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout {
+            text-decoration: none;
+            background: #111827;
+            color: white;
+
+            padding: 10px 16px;
+            border-radius: 9px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 7px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+        }
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 16px;
+
+            border: 1px solid #e5e7eb;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .stat-title {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 600;
+
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .blue {
+            color: #2563eb;
+        }
+
+        .orange {
+            color: #f59e0b;
+        }
+
+        .purple {
+            color: #7c3aed;
+        }
+
+        .green {
+            color: #16a34a;
+        }
+
+        /* =========================
+           AI PRIORITY STATISTICS
+        ========================= */
+
+        .ai-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+
+            margin-bottom: 35px;
+        }
+
+        .ai-stat-card {
+            background: white;
+
+            padding: 22px;
+
+            border-radius: 16px;
+
+            border: 1px solid #e5e7eb;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .ai-stat-title {
+            color: #6b7280;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin-bottom: 10px;
+        }
+
+        .ai-stat-number {
+            font-size: 30px;
+
+            font-weight: 800;
+        }
+
+        .ai-high {
+            color: #dc2626;
+        }
+
+        .ai-medium {
+            color: #d97706;
+        }
+
+        .ai-low {
+            color: #16a34a;
+        }
+
+        /* =========================
+           REPORT SECTION
+        ========================= */
+
+        .section-title {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+        .section-title h2 {
+            font-size: 22px;
+        }
+
+        .issue-count {
+            background: #e5e7eb;
+
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+        /* =========================
+           REPORT CARDS
+        ========================= */
+
+        .reports-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(340px, 1fr));
+
+            gap: 22px;
+        }
+
+        .report-card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.04);
+
+            transition: 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        /* =========================
+           IMAGE
+        ========================= */
+
+        .report-image {
+            width: 100%;
+            height: 190px;
+
+            object-fit: cover;
+
+            background: #eef2f7;
+        }
+
+        .no-image {
+            height: 190px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            background: #f3f4f6;
+
+            color: #9ca3af;
+
+            font-size: 14px;
+        }
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        .report-content {
+            padding: 20px;
+        }
+
+        .top-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .category {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .status {
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            background: #f3f4f6;
+
+            color: #374151;
+        }
+
+
+        /* STATUS BADGES */
+        .status-submitted { background: #fef3c7; color: #b45309; }
+        .status-progress { background: #ede9fe; color: #7c3aed; }
+        .status-resolved { background: #dcfce7; color: #15803d; }
+        .status-unknown { background: #f3f4f6; color: #374151; }
+
+        .view-details-btn { display:block; width:100%; margin-top:18px; padding:11px 14px; border-radius:10px; background:#2563eb; color:white; text-decoration:none; text-align:center; font-size:13px; font-weight:700; transition:.2s; }
+        .view-details-btn:hover { background:#1d4ed8; transform:translateY(-1px); }
+
+        .description {
+            color: #6b7280;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+            margin-bottom: 16px;
+        }
+
+        .info {
+            font-size: 13px;
+
+            color: #4b5563;
+
+            margin-bottom: 9px;
+        }
+
+        .info strong {
+            color: #111827;
+        }
+
+        /* =========================
+           PRIORITY
+        ========================= */
+
+        .priority {
+            display: inline-block;
+
+            margin-top: 8px;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            background: #fff7ed;
+
+            color: #c2410c;
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+        /* =========================
+           AI ANALYSIS
+        ========================= */
+
+        .ai-analysis {
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-analysis-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .ai-analysis-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+
+        .ai-analysis-label {
+            color: #6b7280;
+        }
+
+        .ai-analysis-value {
+            color: #111827;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .confidence-value {
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        .ai-priority-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .ai-priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .ai-priority-medium {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .ai-priority-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        /* =========================
+           EMPTY
+        ========================= */
+
+        .empty {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 50px;
+
+            text-align: center;
+
+            color: #6b7280;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .ai-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .container {
+                padding: 25px;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 10px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        Fix<span>Near</span>
+    </div>
+
+    <div class="nav-right">
+
+        <span class="admin-badge">
+            ADMIN
+        </span>
+
+        <a href="/dashboard" class="nav-link">
+            User Dashboard
+        </a>
+
+        <a href="/logout" class="logout">
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Admin Dashboard
+            </h1>
+
+            <p>
+                Manage and monitor civic issues reported by citizens.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         STATISTICS
+    ========================= -->
+
+    <div class="stats-grid">
+
+
+        <!-- TOTAL -->
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Total Issues
+            </div>
+
+            <div class="stat-number blue">
+                {{ stats.total_issues or 0 }}
+            </div>
+
+        </div>
+
+
+        <!-- SUBMITTED -->
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Submitted
+            </div>
+
+            <div class="stat-number orange">
+                {{ stats.submitted_issues or 0 }}
+            </div>
+
+        </div>
+
+
+        <!-- IN PROGRESS -->
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                In Progress
+            </div>
+
+            <div class="stat-number purple">
+                {{ stats.in_progress_issues or 0 }}
+            </div>
+
+        </div>
+
+
+        <!-- RESOLVED -->
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Resolved
+            </div>
+
+            <div class="stat-number green">
+                {{ stats.resolved_issues or 0 }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         AI PRIORITY STATISTICS
+    ========================= -->
+
+    <div class="ai-stats-grid">
+
+
+        <!-- HIGH PRIORITY -->
+
+        <div class="ai-stat-card">
+
+            <div class="ai-stat-title">
+                🔴 High Priority
+            </div>
+
+            <div class="ai-stat-number ai-high">
+                {{ stats.high_priority_issues or 0 }}
+            </div>
+
+        </div>
+
+
+        <!-- MEDIUM PRIORITY -->
+
+        <div class="ai-stat-card">
+
+            <div class="ai-stat-title">
+                🟠 Medium Priority
+            </div>
+
+            <div class="ai-stat-number ai-medium">
+                {{ stats.medium_priority_issues or 0 }}
+            </div>
+
+        </div>
+
+
+        <!-- LOW PRIORITY -->
+
+        <div class="ai-stat-card">
+
+            <div class="ai-stat-title">
+                🟢 Low Priority
+            </div>
+
+            <div class="ai-stat-number ai-low">
+                {{ stats.low_priority_issues or 0 }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         ADMIN ISSUE MAP
+    ========================= -->
+
+    <div
+        style="
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        "
+    >
+
+        <div
+            style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+            "
+        >
+
+            <div>
+
+                <h2 style="margin: 0 0 5px 0;">
+                    🗺️ Live Issue Map
+                </h2>
+
+                <p style="margin: 0; color: #6b7280;">
+                    View reported civic issues by location.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="adminIssueMap"
+            style="
+                width: 100%;
+                height: 450px;
+                border-radius: 14px;
+                overflow: hidden;
+            "
+        ></div>
+
+    </div>
+
+
+    <!-- =========================
+         REPORTS
+    ========================= -->
+
+    <div class="section-title">
+
+        <h2>
+            All Reported Issues
+        </h2>
+
+        <span class="issue-count">
+            {{ reports|length }} Reports
+        </span>
+
+    </div>
+
+
+    <!-- =========================
+         SEARCH & FILTERS
+    ========================= -->
+
+    <div
+        style="
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        "
+    >
+
+        <form
+            method="GET"
+            action="{{ url_for('admin_dashboard') }}"
+        >
+
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns:
+                        2fr 1fr 1fr 1fr auto auto;
+                    gap: 10px;
+                    align-items: center;
+                "
+            >
+
+                <!-- SEARCH -->
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="🔎 Search reports..."
+                    style="
+                        padding: 12px 14px;
+                        border: 1px solid #d1d5db;
+                        border-radius: 10px;
+                        font-size: 14px;
+                        outline: none;
+                    "
+                >
+
+
+                <!-- CATEGORY -->
+
+                <select
+                    name="category"
+                    style="
+                        padding: 12px 10px;
+                        border: 1px solid #d1d5db;
+                        border-radius: 10px;
+                        background: white;
+                        font-size: 14px;
+                    "
+                >
+
+                    <option value="">
+                        All Categories
+                    </option>
+
+                    {% for item in categories %}
+
+                    <option
+                        value="{{ item.category }}"
+                        {% if selected_category == item.category %}
+                        selected
+                        {% endif %}
+                    >
+                        {{ item.category }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <!-- STATUS -->
+
+                <select
+                    name="status"
+                    style="
+                        padding: 12px 10px;
+                        border: 1px solid #d1d5db;
+                        border-radius: 10px;
+                        background: white;
+                        font-size: 14px;
+                    "
+                >
+
+                    <option value="">
+                        All Status
+                    </option>
+
+                    <option
+                        value="Submitted"
+                        {% if selected_status == "Submitted" %}
+                        selected
+                        {% endif %}
+                    >
+                        Submitted
+                    </option>
+
+                    <option
+                        value="In Progress"
+                        {% if selected_status == "In Progress" %}
+                        selected
+                        {% endif %}
+                    >
+                        In Progress
+                    </option>
+
+                    <option
+                        value="Resolved"
+                        {% if selected_status == "Resolved" %}
+                        selected
+                        {% endif %}
+                    >
+                        Resolved
+                    </option>
+
+                </select>
+
+
+                <!-- PRIORITY -->
+
+                <select
+                    name="priority"
+                    style="
+                        padding: 12px 10px;
+                        border: 1px solid #d1d5db;
+                        border-radius: 10px;
+                        background: white;
+                        font-size: 14px;
+                    "
+                >
+
+                    <option value="">
+                        All Priority
+                    </option>
+
+                    <option
+                        value="Low"
+                        {% if selected_priority == "Low" %}
+                        selected
+                        {% endif %}
+                    >
+                        🟢 Low
+                    </option>
+
+                    <option
+                        value="Medium"
+                        {% if selected_priority == "Medium" %}
+                        selected
+                        {% endif %}
+                    >
+                        🟠 Medium
+                    </option>
+
+                    <option
+                        value="High"
+                        {% if selected_priority == "High" %}
+                        selected
+                        {% endif %}
+                    >
+                        🔴 High
+                    </option>
+
+                </select>
+
+
+                <!-- APPLY -->
+
+                <button
+                    type="submit"
+                    style="
+                        padding: 12px 16px;
+                        border: none;
+                        border-radius: 10px;
+                        background: #111827;
+                        color: white;
+                        font-size: 14px;
+                        font-weight: 700;
+                        cursor: pointer;
+                    "
+                >
+                    Apply
+                </button>
+
+
+                <!-- CLEAR -->
+
+                <a
+                    href="{{ url_for('admin_dashboard') }}"
+                    style="
+                        padding: 12px 16px;
+                        border-radius: 10px;
+                        background: #f3f4f6;
+                        color: #374151;
+                        text-decoration: none;
+                        font-size: 14px;
+                        font-weight: 700;
+                        text-align: center;
+                    "
+                >
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         REPORT CARDS
+    ========================= -->
+
+    {% if reports %}
+
+    <div class="reports-grid">
+
+
+        {% for report in reports %}
+
+        <div class="report-card">
+
+
+            <!-- IMAGE -->
+
+            {% if report.image_path %}
+
+            <img
+                src="{{ url_for('static', filename=report.image_path) }}"
+                class="report-image"
+                alt="Issue Image"
+            >
+
+            {% else %}
+
+            <div class="no-image">
+                No image uploaded
+            </div>
+
+            {% endif %}
+
+
+            <!-- CONTENT -->
+
+            <div class="report-content">
+
+
+                <div class="top-row">
+
+                    <div class="category">
+                        {{ report.category }}
+                    </div>
+
+                    {% if report.status == "Submitted" %}
+                    <div class="status status-submitted">🟡 Submitted</div>
+                    {% elif report.status == "In Progress" %}
+                    <div class="status status-progress">🟣 In Progress</div>
+                    {% elif report.status == "Resolved" %}
+                    <div class="status status-resolved">🟢 Resolved</div>
+                    {% else %}
+                    <div class="status status-unknown">{{ report.status or "Submitted" }}</div>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="description">
+
+                    {{ report.description }}
+
+                </div>
+
+
+                <div class="info">
+
+                    📍
+                    <strong>Location:</strong>
+
+                    {{ report.location_name or "Location not provided" }}
+
+                </div>
+
+
+                <div class="info">
+
+                    👤
+                    <strong>Reported by:</strong>
+
+                    {{ report.reporter_name }}
+
+                </div>
+
+
+                <div class="info">
+
+                    🆔
+                    <strong>Issue ID:</strong>
+
+                    #{{ report.issue_id }}
+
+                </div>
+
+
+                <div class="info">
+
+                    📅
+                    <strong>Date:</strong>
+
+                    {{ report.created_at }}
+
+                </div>
+
+
+                {% if report.priority %}
+
+                <div class="priority">
+
+                    {% if report.priority == "High" %}
+
+                        🔴 Priority: High
+
+                    {% elif report.priority == "Medium" %}
+
+                        🟠 Priority: Medium
+
+                    {% elif report.priority == "Low" %}
+
+                        🟢 Priority: Low
+
+                    {% else %}
+
+                        Priority: {{ report.priority }}
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- AI ANALYSIS -->
+
+                <div class="ai-analysis">
+
+                    <div class="ai-analysis-title">
+                        🤖 AI Analysis
+                    </div>
+
+                    <div class="ai-analysis-row">
+                        <span class="ai-analysis-label">Detected Category</span>
+                        <span class="ai-analysis-value">{{ report.category }}</span>
+                    </div>
+
+                    <div class="ai-analysis-row">
+                        <span class="ai-analysis-label">Confidence</span>
+                        <span class="confidence-value">
+                            {% if report.ai_confidence is not none %}
+                                {{ "%.2f"|format(report.ai_confidence) }}%
+                            {% else %}
+                                Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="ai-analysis-row">
+                        <span class="ai-analysis-label">AI Priority</span>
+                        <span>
+                            {% if report.priority == "High" %}
+                                <span class="ai-priority-badge ai-priority-high">🔴 High</span>
+                            {% elif report.priority == "Medium" %}
+                                <span class="ai-priority-badge ai-priority-medium">🟠 Medium</span>
+                            {% elif report.priority == "Low" %}
+                                <span class="ai-priority-badge ai-priority-low">🟢 Low</span>
+                            {% else %}
+                                <span class="ai-priority-badge">Not Available</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <!-- VIEW FULL DETAILS -->
+
+                <a
+                    href="{{ url_for('admin_issue_details', issue_id=report.issue_id) }}"
+                    class="view-details-btn"
+                >
+                    👁️ View Details
+                </a>
+
+
+                <!-- STATUS UPDATE -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_issue_status', issue_id=report.issue_id) }}"
+                    style="margin-top: 18px;"
+                >
+
+                    <label
+                        style="
+                            display: block;
+                            font-size: 13px;
+                            font-weight: 700;
+                            margin-bottom: 7px;
+                            color: #374151;
+                        "
+                    >
+                        Update Status
+                    </label>
+
+                    <div
+                        style="
+                            display: flex;
+                            gap: 8px;
+                        "
+                    >
+
+                        <select
+                            name="status"
+                            style="
+                                flex: 1;
+                                padding: 10px;
+                                border: 1px solid #d1d5db;
+                                border-radius: 9px;
+                                background: white;
+                                font-size: 13px;
+                                font-weight: 600;
+                            "
+                        >
+
+                            <option
+                                value="Submitted"
+                                {% if report.status == "Submitted" %}
+                                selected
+                                {% endif %}
+                            >
+                                Submitted
+                            </option>
+
+                            <option
+                                value="In Progress"
+                                {% if report.status == "In Progress" %}
+                                selected
+                                {% endif %}
+                            >
+                                In Progress
+                            </option>
+
+                            <option
+                                value="Resolved"
+                                {% if report.status == "Resolved" %}
+                                selected
+                                {% endif %}
+                            >
+                                Resolved
+                            </option>
+
+                        </select>
+
+
+                        <button
+                            type="submit"
+                            style="
+                                padding: 10px 14px;
+                                border: none;
+                                border-radius: 9px;
+                                background: #111827;
+                                color: white;
+                                font-size: 13px;
+                                font-weight: 700;
+                                cursor: pointer;
+                            "
+                        >
+                            Update
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- PRIORITY UPDATE -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_issue_priority', issue_id=report.issue_id) }}"
+                    style="margin-top: 12px;"
+                >
+
+                    <label
+                        style="
+                            display: block;
+                            font-size: 13px;
+                            font-weight: 700;
+                            margin-bottom: 7px;
+                            color: #374151;
+                        "
+                    >
+                        Update Priority
+                    </label>
+
+                    <div
+                        style="
+                            display: flex;
+                            gap: 8px;
+                        "
+                    >
+
+                        <select
+                            name="priority"
+                            style="
+                                flex: 1;
+                                padding: 10px;
+                                border: 1px solid #d1d5db;
+                                border-radius: 9px;
+                                background: white;
+                                font-size: 13px;
+                                font-weight: 600;
+                            "
+                        >
+
+                            <option
+                                value="Low"
+                                {% if report.priority == "Low" %}
+                                selected
+                                {% endif %}
+                            >
+                                🟢 Low
+                            </option>
+
+                            <option
+                                value="Medium"
+                                {% if report.priority == "Medium" %}
+                                selected
+                                {% endif %}
+                            >
+                                🟠 Medium
+                            </option>
+
+                            <option
+                                value="High"
+                                {% if report.priority == "High" %}
+                                selected
+                                {% endif %}
+                            >
+                                🔴 High
+                            </option>
+
+                        </select>
+
+
+                        <button
+                            type="submit"
+                            style="
+                                padding: 10px 14px;
+                                border: none;
+                                border-radius: 9px;
+                                background: #111827;
+                                color: white;
+                                font-size: 13px;
+                                font-weight: 700;
+                                cursor: pointer;
+                            "
+                        >
+                            Update
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+            </div>
+
+
+        </div>
+
+        {% endfor %}
+
+
+    </div>
+
+
+    {% else %}
+
+
+    <div class="empty">
+
+        <h3>
+            No issues reported yet.
+        </h3>
+
+        <p>
+            Citizen reports will appear here.
+        </p>
+
+    </div>
+
+
+    {% endif %}
+
+
+</main>
+
+
+<!-- Leaflet JavaScript -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<script>
+
+    // ==========================================
+    // ADMIN ISSUE MAP
+    // ==========================================
+
+    const adminMap = L.map("adminIssueMap").setView(
+        [15.3173, 75.7139],
+        7
+    );
+
+
+    // OpenStreetMap tiles
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+
+            attribution:
+                '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(adminMap);
+
+
+    // ==========================================
+    // ISSUE DATA FROM FLASK
+    // ==========================================
+
+    const issueData = [
+
+        {% for report in reports %}
+
+        {% if report.latitude and report.longitude %}
+
+        {
+            id: {{ report.issue_id }},
+
+            category:
+                {{ report.category|tojson }},
+
+            description:
+                {{ report.description|tojson }},
+
+            location:
+                {{ (report.location_name or "Location not provided")|tojson }},
+
+            status:
+                {{ (report.status or "Submitted")|tojson }},
+
+            priority:
+                {{ (report.priority or "Medium")|tojson }},
+
+            confidence:
+                {{ report.ai_confidence|tojson }},
+
+            reporter:
+                {{ report.reporter_name|tojson }},
+
+            latitude:
+                {{ report.latitude }},
+
+            longitude:
+                {{ report.longitude }}
+        },
+
+        {% endif %}
+
+        {% endfor %}
+
+    ];
+
+
+    // ==========================================
+    // ADD MARKERS
+    // ==========================================
+
+    issueData.forEach(function(issue) {
+
+        const marker = L.marker([
+            issue.latitude,
+            issue.longitude
+        ]).addTo(adminMap);
+
+
+        marker.bindPopup(`
+
+            <div style="min-width: 220px;">
+
+                <h3 style="margin-top: 0;">
+                    ${issue.category}
+                </h3>
+
+                <p>
+                    <strong>Issue ID:</strong>
+                    #${issue.id}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${issue.status}
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    ${issue.priority}
+                </p>
+
+                <p>
+                    <strong>AI Confidence:</strong>
+                    ${
+                        issue.confidence !== null
+                        ? Number(issue.confidence).toFixed(2) + "%"
+                        : "Not Available"
+                    }
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    ${issue.location}
+                </p>
+
+                <p>
+                    <strong>Reported by:</strong>
+                    ${issue.reporter}
+                </p>
+
+            </div>
+
+        `);
+
+    });
+
+
+    // ==========================================
+    // FIT MAP TO MARKERS
+    // ==========================================
+
+    if (issueData.length > 0) {
+
+        const markerBounds = L.latLngBounds(
+            issueData.map(function(issue) {
+
+                return [
+                    issue.latitude,
+                    issue.longitude
+                ];
+
+            })
+        );
+
+
+        adminMap.fitBounds(markerBounds, {
+            padding: [40, 40]
+        });
+
+    }
+
+</script>
+
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+
+</html> 

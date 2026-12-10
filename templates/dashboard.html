@@ -1,0 +1,4183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | FixNear</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+
+
+<link rel="stylesheet" href="{{ url_for("static", filename="css/style.css") }}">
+
+<style>
+/* =========================================================
+   FIXNEAR CITIZEN DASHBOARD
+   Neon Glass / Modern SaaS / Responsive
+   ========================================================= */
+
+:root{
+  --bg:#030812;
+  --bg2:#071226;
+  --panel:rgba(9,20,40,.78);
+  --panel2:rgba(13,29,54,.82);
+  --line:rgba(120,170,255,.17);
+  --text:#f5f8ff;
+  --muted:#91a5c4;
+  --blue:#3d8bff;
+  --blue2:#6aa8ff;
+  --cyan:#36d7ff;
+  --purple:#8c63ff;
+  --green:#20d69a;
+  --orange:#ffb547;
+  --red:#ff4d70;
+  --shadow:0 25px 80px rgba(0,0,0,.42);
+  --radius:20px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  min-height:100vh;
+  overflow-x:hidden;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 20% 0%,rgba(44,103,255,.13),transparent 25%),
+    radial-gradient(circle at 90% 15%,rgba(130,80,255,.10),transparent 25%),
+    radial-gradient(circle at 70% 100%,rgba(20,210,170,.055),transparent 25%),
+    linear-gradient(135deg,#020610,#061022 55%,#030812);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+/* animated technical background */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-4;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(91,145,220,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(91,145,220,.035) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.8) 65%,transparent);
+  animation:gridMove 20s linear infinite;
+}
+body::after{
+  content:"";
+  position:fixed;
+  width:500px;height:500px;
+  right:-230px;top:-180px;
+  z-index:-3;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(55,126,255,.17),transparent 68%);
+  filter:blur(8px);
+  animation:orb 10s ease-in-out infinite alternate;
+}
+@keyframes gridMove{to{background-position:0 52px,52px 0}}
+@keyframes orb{to{transform:translate(-80px,90px) scale(1.15)}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(61,139,255,0)}}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes shine{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* =========================================================
+   APP SHELL
+   ========================================================= */
+
+.dashboard-page{
+  width:min(1450px,calc(100% - 34px));
+  margin:0 auto;
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:235px minmax(0,1fr);
+  gap:20px;
+  padding:18px 0 45px;
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.fn-sidebar{
+  position:sticky;
+  top:18px;
+  height:calc(100vh - 36px);
+  display:flex;
+  flex-direction:column;
+  padding:20px 14px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:rgba(4,12,27,.84);
+  backdrop-filter:blur(25px) saturate(150%);
+  -webkit-backdrop-filter:blur(25px) saturate(150%);
+  box-shadow:var(--shadow),inset 1px 0 rgba(255,255,255,.04);
+  animation:up .55s ease both;
+}
+
+.fn-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:5px 10px 22px;
+}
+.fn-brand-mark{
+  width:44px;height:44px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  background:linear-gradient(145deg,#4ca0ff,#3d64ff);
+  color:white;
+  font-size:23px;
+  box-shadow:0 12px 30px rgba(61,139,255,.35);
+  animation:float 4s ease-in-out infinite;
+}
+.fn-brand strong{
+  display:block;
+  font-size:23px;
+  letter-spacing:-1px;
+}
+.fn-brand strong span{color:var(--blue2)}
+.fn-brand small{
+  display:block;
+  color:#7185a5;
+  font-size:9px;
+  margin-top:1px;
+  letter-spacing:.2px;
+}
+
+.fn-side-nav{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.fn-side-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  border:1px solid transparent;
+  border-radius:13px;
+  color:#9cafca;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:650;
+  transition:.22s ease;
+}
+.fn-side-link:hover{
+  color:white;
+  background:rgba(255,255,255,.055);
+  transform:translateX(3px);
+}
+.fn-side-link.active{
+  color:white;
+  background:linear-gradient(90deg,rgba(44,105,255,.55),rgba(44,105,255,.18));
+  border-color:rgba(76,145,255,.23);
+  box-shadow:inset 3px 0 var(--blue);
+}
+.fn-side-icon{
+  width:22px;
+  text-align:center;
+  font-size:17px;
+}
+.fn-side-badge{
+  margin-left:auto;
+  min-width:20px;height:20px;
+  display:none;
+  place-items:center;
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  font-size:9px;
+}
+
+.fn-help{
+  margin-top:auto;
+  padding:17px 12px 4px;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.fn-help-icon{
+  font-size:27px;
+  margin-bottom:8px;
+}
+.fn-help strong{
+  display:block;
+  font-size:13px;
+}
+.fn-help p{
+  color:#778ba9;
+  font-size:10px;
+  line-height:1.55;
+  margin:7px 0 14px;
+}
+.fn-help-chip{
+  display:block;
+  padding:12px;
+  border:1px solid rgba(61,139,255,.22);
+  border-radius:13px;
+  background:linear-gradient(135deg,rgba(36,99,235,.22),rgba(98,67,255,.14));
+  color:#bcd6ff;
+  font-size:10px;
+  text-align:center;
+}
+
+/* =========================================================
+   MAIN
+   ========================================================= */
+
+.fn-main{
+  min-width:0;
+  position:relative;
+}
+
+.fn-topbar{
+  position:absolute;
+  top:0;
+  right:0;
+  z-index:20;
+  height:62px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:15px;
+  margin-bottom:0;
+  animation:up .55s .05s ease both;
+}
+.fn-top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.fn-top-btn{
+  position:relative;
+  width:43px;height:43px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:rgba(8,19,37,.72);
+  color:#c7d7ed;
+  cursor:pointer;
+  transition:.22s ease;
+}
+.fn-top-btn:hover{transform:translateY(-2px);color:white;background:rgba(255,255,255,.08)}
+.fn-top-notify{
+  position:absolute;
+  right:-3px;top:-4px;
+  min-width:20px;height:20px;
+  display:none;
+  place-items:center;
+  padding:0 5px;
+  border-radius:99px;
+  background:var(--red);
+  color:white;
+  border:2px solid #061020;
+  font-size:9px;
+  font-weight:800;
+  animation:glow 2s infinite;
+}
+.fn-user{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:5px 7px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(8,19,37,.72);
+}
+.fn-avatar{
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border-radius:10px;
+  background:linear-gradient(145deg,#5ca1ff,#4772ff);
+  color:white;
+  font-weight:800;
+}
+.fn-user-name{
+  font-size:12px;
+  font-weight:750;
+}
+.fn-user-role{
+  display:block;
+  margin-top:1px;
+  color:#7185a5;
+  font-size:9px;
+}
+.fn-user-arrow{color:#8397b5;margin-left:5px}
+
+/* Compact circular profile photo */
+.fn-profile-photo-button{
+  width:44px;
+  height:44px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(105,153,230,.22);
+  border-radius:50%;
+  background:rgba(8,19,37,.72);
+  cursor:pointer;
+  overflow:hidden;
+  transition:.22s ease;
+}
+.fn-profile-photo-button:hover{
+  transform:translateY(-2px) scale(1.04);
+  border-color:rgba(92,157,255,.55);
+  box-shadow:0 10px 28px rgba(61,139,255,.25);
+}
+.fn-profile-photo-button .fn-avatar{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+}
+.fn-profile-photo-button .fn-top-avatar-image{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.fn-hero{
+  position:relative;
+  min-height:260px;
+  overflow:hidden;
+  display:flex;
+  align-items:flex-start;
+  padding:34px 30px 28px;
+  border:1px solid rgba(68,148,255,.35);
+  border-radius:22px;
+  background:
+    linear-gradient(90deg,rgba(2,12,28,.94) 0%,rgba(5,19,45,.72) 47%,rgba(8,35,72,.55) 100%),
+    radial-gradient(circle at 70% 20%,#123f83,transparent 38%),
+    #061226;
+  box-shadow:0 25px 75px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08);
+  animation:up .65s .12s ease both;
+}
+.fn-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(105deg,transparent 25%,rgba(77,145,255,.12) 48%,transparent 65%),
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:auto,40px 40px,40px 40px;
+  pointer-events:none;
+}
+.fn-city{
+  position:absolute;
+  right:0;bottom:0;
+  width:55%;
+  height:100%;
+  opacity:.92;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 55% 25%,rgba(255,191,87,.18),transparent 7%),
+    linear-gradient(165deg,transparent 0 42%,rgba(9,25,49,.85) 43% 100%);
+}
+.fn-city::before{
+  content:"";
+  position:absolute;
+  right:8%;
+  bottom:15%;
+  width:58%;
+  height:54%;
+  background:
+    linear-gradient(90deg,transparent 0 4%,#122b4d 4% 12%,transparent 12% 16%,#0d2342 16% 25%,transparent 25% 31%,#17375f 31% 40%,transparent 40% 47%,#0e294c 47% 58%,transparent 58% 63%,#16355b 63% 74%,transparent 74% 100%);
+  clip-path:polygon(0 100%,0 45%,9% 45%,9% 20%,18% 20%,18% 55%,29% 55%,29% 8%,40% 8%,40% 38%,50% 38%,50% 0,62% 0,62% 30%,72% 30%,72% 13%,82% 13%,82% 43%,91% 43%,91% 23%,100% 23%,100% 100%);
+  opacity:.9;
+}
+.fn-city::after{
+  content:"";
+  position:absolute;
+  left:5%;
+  right:0;
+  bottom:8%;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#3d8bff,transparent);
+  box-shadow:0 0 20px #3d8bff;
+}
+.fn-hero-content{
+  position:relative;
+  z-index:3;
+  width:58%;
+}
+.fn-greeting{
+  color:#9db9e5;
+  font-size:16px;
+  font-weight:650;
+  margin-bottom:3px;
+}
+.fn-hero h1{
+  margin:0;
+  font-size:49px;
+  line-height:1.05;
+  letter-spacing:-2.8px;
+}
+.fn-hero h1 span{color:#fff}
+.fn-hero-copy{
+  max-width:500px;
+  color:#9eb1ce;
+  line-height:1.55;
+  font-size:13px;
+  margin:13px 0 20px;
+}
+.fn-hero-actions{
+  display:flex;
+  gap:9px;
+}
+.fn-primary,
+.fn-secondary{
+  position:relative;
+  overflow:hidden;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:43px;
+  padding:0 17px;
+  border-radius:12px;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:800;
+  transition:.23s ease;
+}
+.fn-primary{
+  color:white;
+  background:linear-gradient(135deg,#815cff,#198eff);
+  box-shadow:0 12px 30px rgba(69,104,255,.35);
+}
+.fn-secondary{
+  color:#d9e8ff;
+  border:1px solid #3889ff;
+  background:rgba(5,17,36,.68);
+}
+.fn-primary:hover,.fn-secondary:hover{
+  transform:translateY(-3px);
+}
+.fn-primary::after,.fn-secondary::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);
+  transform:translateX(-130%);
+}
+.fn-primary:hover::after,.fn-secondary:hover::after{animation:shine .65s ease}
+
+.fn-hero-note{
+  position:absolute;
+  right:18px;top:60px;
+  z-index:4;
+  width:220px;
+  padding:17px;
+  border:1px solid rgba(76,157,255,.35);
+  border-radius:15px;
+  background:rgba(5,17,34,.72);
+  backdrop-filter:blur(16px);
+  box-shadow:0 20px 50px rgba(0,0,0,.28);
+  animation:float 4s ease-in-out infinite;
+}
+.fn-hero-note strong{display:block;font-size:14px}
+.fn-hero-note p{color:#92a8c7;font-size:10px;line-height:1.5;margin:8px 0 0}
+
+/* =========================================================
+   STATS
+   ========================================================= */
+
+.fn-stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-top:14px;
+}
+.fn-stat{
+  position:relative;
+  overflow:hidden;
+  min-height:142px;
+  padding:19px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(11,26,50,.84),rgba(8,18,35,.72));
+  box-shadow:0 18px 50px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.05);
+  animation:up .65s ease both;
+  transition:.25s ease;
+}
+.fn-stat:nth-child(2){animation-delay:.08s}
+.fn-stat:nth-child(3){animation-delay:.16s}
+.fn-stat:nth-child(4){animation-delay:.24s}
+.fn-stat:hover{transform:translateY(-5px);border-color:rgba(76,145,255,.34)}
+.fn-stat-icon{
+  width:43px;height:43px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  font-size:20px;
+  background:rgba(65,133,255,.14);
+  border:1px solid rgba(92,157,255,.12);
+}
+.fn-stat:nth-child(2) .fn-stat-icon{background:rgba(140,99,255,.14)}
+.fn-stat:nth-child(3) .fn-stat-icon{background:rgba(32,214,154,.14)}
+.fn-stat:nth-child(4) .fn-stat-icon{background:rgba(255,77,112,.13)}
+.fn-stat-label{
+  color:#a4b6d1;
+  font-size:11px;
+  margin-top:12px;
+}
+.fn-stat-number{
+  font-size:30px;
+  font-weight:850;
+  letter-spacing:-1.5px;
+  margin-top:4px;
+}
+.fn-stat-meta{
+  margin-top:4px;
+  font-size:9px;
+  font-weight:750;
+}
+.fn-up{color:#25d69a}
+.fn-work{color:#ffb547}
+.fn-down{color:#ff5f78}
+.fn-wave{
+  position:absolute;
+  right:-10px;
+  bottom:5px;
+  width:135px;
+  height:55px;
+  opacity:.45;
+  border-bottom:2px solid currentColor;
+  border-radius:50%;
+  transform:rotate(-5deg);
+}
+
+/* =========================================================
+   CONTENT GRID
+   ========================================================= */
+
+.fn-content-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(300px,.78fr);
+  gap:16px;
+  margin-top:16px;
+}
+.fn-panel{
+  border:1px solid var(--line);
+  border-radius:19px;
+  background:rgba(7,18,35,.80);
+  box-shadow:0 20px 60px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(18px);
+  overflow:hidden;
+}
+.fn-panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:19px 20px 14px;
+}
+.fn-panel-title{
+  font-size:18px;
+  font-weight:800;
+}
+.fn-panel-sub{
+  color:#7186a5;
+  font-size:10px;
+  margin-top:4px;
+}
+.fn-see{
+  color:#72a8ff;
+  font-size:10px;
+  text-decoration:none;
+  padding:8px 11px;
+  border:1px solid rgba(76,145,255,.18);
+  border-radius:10px;
+  background:rgba(61,139,255,.06);
+}
+.fn-see:hover{background:rgba(61,139,255,.14)}
+
+/* Quick actions */
+.fn-quick-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  padding:0 14px 16px;
+}
+.fn-action{
+  position:relative;
+  min-height:105px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  border:1px solid rgba(100,153,230,.13);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(15,32,60,.76),rgba(8,19,37,.66));
+  text-decoration:none;
+  color:white;
+  transition:.24s ease;
+}
+.fn-action:hover{transform:translateY(-4px);border-color:rgba(76,145,255,.35);background:rgba(22,42,76,.8)}
+.fn-action-icon{
+  flex:0 0 52px;
+  width:52px;height:52px;
+  display:grid;place-items:center;
+  border-radius:14px;
+  font-size:22px;
+  background:linear-gradient(145deg,#2f6fff,#2450b7);
+  box-shadow:0 10px 25px rgba(45,105,255,.22);
+}
+.fn-action:nth-child(2) .fn-action-icon{background:linear-gradient(145deg,#496dff,#6446c8)}
+.fn-action:nth-child(3) .fn-action-icon{background:linear-gradient(145deg,#16bfa0,#1589b5)}
+.fn-action:nth-child(4) .fn-action-icon{background:linear-gradient(145deg,#d58b25,#9e5b12)}
+.fn-action h3{font-size:13px;margin:0 0 5px}
+.fn-action p{color:#7f93b2;font-size:9px;line-height:1.45;margin:0}
+.fn-action-arrow{
+  margin-left:auto;
+  width:30px;height:30px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  color:#9cb8e3;
+}
+
+/* Recent reports */
+.fn-reports{padding:0 12px 12px}
+.fn-report{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:11px 7px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.fn-report:last-child{border-bottom:0}
+.fn-report-img{
+  width:55px;height:46px;
+  flex:0 0 55px;
+  border-radius:10px;
+  object-fit:cover;
+  background:linear-gradient(145deg,#142b4e,#0a1528);
+}
+.fn-report-info{min-width:0;flex:1}
+.fn-report-title{
+  color:#e8f0fc;
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fn-report-meta{
+  color:#7185a4;
+  font-size:9px;
+  margin-top:4px;
+}
+.fn-status{
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:8px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.fn-status.pending{color:#79b0ff;background:rgba(61,139,255,.13)}
+.fn-status.progress{color:#ffc15b;background:rgba(255,181,71,.13)}
+.fn-status.resolved{color:#35dda4;background:rgba(32,214,154,.13)}
+.fn-report-arrow{
+  width:29px;height:29px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:50%;
+  color:#91a9cb;
+}
+
+/* location/weather panel */
+.fn-location{
+  margin:0 14px 14px;
+  padding:17px;
+  border:1px solid rgba(110,147,220,.15);
+  border-radius:16px;
+  background:
+    radial-gradient(circle at 100% 100%,rgba(91,76,255,.18),transparent 45%),
+    linear-gradient(145deg,rgba(18,31,60,.78),rgba(8,18,35,.74));
+}
+.fn-location-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#8da4c7;
+  font-size:10px;
+}
+.fn-location strong{
+  display:block;
+  color:#f1f6ff;
+  font-size:14px;
+  margin-top:4px;
+}
+.fn-weather{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:20px;
+}
+.fn-temp{
+  font-size:39px;
+  font-weight:850;
+  letter-spacing:-2px;
+}
+.fn-weather-icon{font-size:44px;animation:float 4s ease-in-out infinite}
+.fn-weather-note{color:#8297b6;font-size:10px;margin-top:4px}
+.fn-map-mini{
+  height:105px;
+  margin-top:16px;
+  border:1px solid rgba(76,145,255,.14);
+  border-radius:13px;
+  background:
+    linear-gradient(30deg,transparent 46%,rgba(75,140,255,.22) 47% 49%,transparent 50%),
+    linear-gradient(150deg,transparent 42%,rgba(61,214,178,.18) 43% 45%,transparent 46%),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+    #0a172c;
+  background-size:auto,auto,24px 24px,24px 24px;
+  position:relative;
+  overflow:hidden;
+}
+.fn-map-pin{
+  position:absolute;
+  left:57%;top:43%;
+  width:13px;height:13px;
+  border-radius:50%;
+  background:#ff4d70;
+  box-shadow:0 0 0 7px rgba(255,77,112,.13),0 0 20px rgba(255,77,112,.7);
+  animation:glow 2s infinite;
+}
+
+/* =========================================================
+   NOTIFICATIONS + ACCOUNT — dark glass
+   ========================================================= */
+
+.notification-panel,
+.account-dropdown{
+  background:rgba(7,17,32,.97)!important;
+  color:#eaf2ff!important;
+  border:1px solid rgba(105,153,230,.18)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.55)!important;
+  backdrop-filter:blur(25px)!important;
+}
+.notification-header,
+.account-dropdown-header,
+.account-info-box,
+.notification-item{
+  border-color:rgba(255,255,255,.07)!important;
+}
+.notification-header strong,
+.account-dropdown-header strong,
+.account-info-row strong{
+  color:#edf4ff!important;
+}
+.notification-time,
+.notification-empty,
+.notification-loading,
+.account-dropdown-header span,
+.account-info-row span{
+  color:#778ba9!important;
+}
+.notification-item:hover,
+.account-dropdown-item:hover{
+  background:rgba(61,139,255,.08)!important;
+}
+/* Modern notification color system */
+.notification-panel{
+  background:linear-gradient(160deg,rgba(7,18,37,.985),rgba(4,11,24,.985))!important;
+  border:1px solid rgba(83,145,255,.28)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.62),0 0 35px rgba(42,105,255,.10)!important;
+}
+.notification-header{
+  background:linear-gradient(90deg,rgba(26,63,118,.30),rgba(11,25,51,.18));
+  border-bottom:1px solid rgba(93,146,231,.18)!important;
+}
+.notification-header strong{color:#f4f8ff!important;font-size:15px;letter-spacing:.1px}
+.mark-all-btn{color:#72a9ff!important;font-weight:700;transition:.2s ease}
+.mark-all-btn:hover{color:#a9cbff!important}
+#closeNotificationButton{color:#9fb5d5!important;border-color:rgba(130,165,215,.18)!important;background:rgba(255,255,255,.045)!important;transition:.2s ease}
+#closeNotificationButton:hover{color:#fff!important;background:rgba(255,255,255,.10)!important;transform:rotate(90deg)}
+.notification-list{padding:8px}
+.notification-item{
+  position:relative;width:100%;display:flex;align-items:center;gap:10px;
+  margin:4px 0;padding:11px 12px 11px 15px!important;
+  border:1px solid rgba(110,150,210,.10)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.025)!important;color:#dce8f8!important;
+  text-align:left;cursor:pointer;transition:.2s ease;
+}
+.notification-item:hover{transform:translateX(3px);border-color:rgba(79,145,255,.34)!important;background:rgba(61,139,255,.09)!important}
+.notification-item.unread{background:linear-gradient(90deg,rgba(52,122,255,.14),rgba(255,255,255,.035))!important;border-color:rgba(72,143,255,.24)!important}
+.notification-item.unread::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:#4b91ff;box-shadow:0 0 12px rgba(75,145,255,.65)}
+.notification-item.read{opacity:.78}
+.notification-message{flex:1;min-width:0;color:#dce8f8!important;font-size:11px!important;font-weight:600!important;line-height:1.35}
+.notification-time{flex:0 0 auto;color:#8095b4!important;font-size:10px!important;white-space:nowrap}
+.notification-item.resolved{border-left:3px solid #20d69a!important}
+.notification-item.resolved .notification-message{color:#9af0d0!important}
+.notification-item.progress{border-left:3px solid #ffb547!important}
+.notification-item.progress .notification-message{color:#ffd18a!important}
+.notification-item.new-report{border-left:3px solid #58a0ff!important}
+.notification-item.new-report .notification-message{color:#a9caff!important}
+.notification-empty,.notification-loading{color:#8ca2c0!important;text-align:center}
+.account-dropdown-item{color:#c7d5e8!important}
+
+
+.notification-panel{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translateY(-8px) scale(.98);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
+}
+.notification-panel.open{
+  display:block!important;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:none;
+}
+
+/* =========================================================
+   PROFILE PHOTO LIGHTBOX
+   ========================================================= */
+.fn-photo-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:12000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(0,5,15,.82);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:.22s ease;
+}
+.fn-photo-lightbox.open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.fn-photo-lightbox-inner{
+  position:relative;
+  max-width:min(88vw,720px);
+  max-height:88vh;
+  padding:8px;
+  border:1px solid rgba(120,175,255,.28);
+  border-radius:22px;
+  background:rgba(7,17,34,.72);
+  box-shadow:0 35px 100px rgba(0,0,0,.65),0 0 45px rgba(61,139,255,.14);
+  transform:scale(.9);
+  transition:.25s cubic-bezier(.2,.8,.2,1);
+}
+.fn-photo-lightbox.open .fn-photo-lightbox-inner{transform:scale(1)}
+.fn-photo-lightbox img{
+  display:block;
+  max-width:min(84vw,680px);
+  max-height:82vh;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  border-radius:16px;
+}
+.fn-photo-lightbox-close{
+  position:absolute;
+  top:-13px;
+  right:-13px;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(120,175,255,.3);
+  border-radius:50%;
+  background:#0a1930;
+  color:#fff;
+  font-size:20px;
+  cursor:pointer;
+  box-shadow:0 10px 25px rgba(0,0,0,.4);
+  transition:.2s ease;
+}
+.fn-photo-lightbox-close:hover{
+  transform:rotate(90deg) scale(1.05);
+  background:#142b50;
+}
+@media(max-width:480px){
+  .fn-photo-lightbox{padding:16px}
+  .fn-photo-lightbox-inner{max-width:94vw}
+  .fn-photo-lightbox img{max-width:90vw;max-height:78vh}
+}
+
+
+/* =========================================================
+   FINAL DASHBOARD POLISH
+   Compact hero + real-data impact strip
+   ========================================================= */
+.fn-impact{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:13px;
+  padding:10px 11px;
+  border:1px solid rgba(61,139,255,.14);
+  border-radius:12px;
+  background:rgba(61,139,255,.055);
+}
+.fn-impact-copy{
+  min-width:0;
+}
+.fn-impact-label{
+  color:#8095b3;
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.55px;
+  font-weight:800;
+}
+.fn-impact-text{
+  margin-top:3px;
+  color:#d9e7fb;
+  font-size:10px;
+  line-height:1.35;
+  font-weight:650;
+}
+.fn-impact-value{
+  flex:0 0 auto;
+  min-width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  color:#fff;
+  font-size:13px;
+  font-weight:850;
+  background:linear-gradient(135deg,#3d8bff,#695cff);
+  box-shadow:0 8px 20px rgba(61,139,255,.20);
+}
+body.fn-light-mode .fn-impact{
+  border-color:rgba(61,139,255,.14);
+  background:rgba(61,139,255,.055);
+}
+body.fn-light-mode .fn-impact-label{color:#71809a}
+body.fn-light-mode .fn-impact-text{color:#263954}
+@media(max-width:480px){
+  .fn-impact{padding:9px 10px}
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media(max-width:1120px){
+  .dashboard-page{grid-template-columns:205px minmax(0,1fr)}
+  .fn-stats{grid-template-columns:repeat(2,1fr)}
+  .fn-content-grid{grid-template-columns:1fr}
+  .fn-hero-note{display:none}
+}
+
+@media(max-width:780px){
+  .dashboard-page{
+    width:calc(100% - 20px);
+    display:block;
+    padding-top:10px;
+  }
+  .fn-sidebar{
+    position:relative;
+    top:0;
+    height:auto;
+    margin-bottom:12px;
+    padding:12px;
+  }
+  .fn-brand{padding:4px 7px 12px}
+  .fn-side-nav{
+    flex-direction:row;
+    overflow-x:auto;
+    padding-bottom:3px;
+  }
+  .fn-side-link{
+    flex:0 0 auto;
+    padding:9px 11px;
+  }
+  .fn-help{display:none}
+  /* Mobile top actions: keep notification + profile visible */
+  .fn-topbar{
+    position:absolute;
+    top:8px;
+    right:8px;
+    left:auto;
+    z-index:60;
+    height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    pointer-events:none;
+  }
+
+  .fn-top-actions{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    pointer-events:auto;
+  }
+
+  .fn-top-btn,
+  .fn-profile-photo-button{
+    width:40px;
+    height:40px;
+    min-width:40px;
+    padding:0;
+    border-radius:12px;
+  }
+
+  .fn-profile-photo-button .fn-avatar{
+    width:100%;
+    height:100%;
+    min-width:0;
+    border-radius:50%;
+  }
+
+  .fn-top-notify{
+    right:-3px;
+    top:-4px;
+    min-width:18px;
+    height:18px;
+    font-size:8px;
+  }
+
+  .fn-hero{
+    min-height:360px;
+    padding:78px 22px 28px;
+  }
+  .fn-hero-content{width:100%}
+  .fn-city{width:85%;opacity:.45}
+  .fn-hero h1{font-size:39px}
+  .fn-stats{grid-template-columns:1fr 1fr}
+  .fn-quick-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:480px){
+  .dashboard-page{width:calc(100% - 12px)}
+  .fn-sidebar{border-radius:17px}
+  .fn-side-link{font-size:10px}
+  .fn-side-icon{font-size:14px}
+  .fn-hero{border-radius:18px}
+  .fn-hero h1{font-size:31px;letter-spacing:-1.7px}
+  .fn-hero-copy{font-size:11px}
+  .fn-hero-actions{flex-direction:column}
+  .fn-primary,.fn-secondary{width:100%}
+  .fn-stats{grid-template-columns:1fr}
+  .fn-stat{min-height:130px}
+  .fn-action{min-height:96px}
+}
+
+@media(max-width:480px){
+  .fn-topbar{
+    top:6px;
+    right:6px;
+  }
+
+  .fn-top-actions{
+    gap:6px;
+  }
+
+  .fn-top-btn,
+  .fn-profile-photo-button{
+    width:38px;
+    height:38px;
+    min-width:38px;
+  }
+
+  .fn-hero{
+    padding-top:72px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+
+/* User preference states */
+html.fn-no-animation *,
+html.fn-no-animation *::before,
+html.fn-no-animation *::after{
+  animation:none!important;
+  transition:none!important;
+}
+body.fn-compact-mode .fn-stat{min-height:118px;padding:14px}
+body.fn-compact-mode .fn-hero{min-height:245px;padding:27px}
+body.fn-compact-mode .fn-action{min-height:86px;padding:11px}
+
+/* =========================================================
+   PROFILE + SETTINGS OVERLAY PANELS
+   ========================================================= */
+.fn-overlay{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  justify-content:flex-end;
+  background:rgba(1,6,15,.55);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:.25s ease;
+}
+.fn-overlay.open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.fn-drawer{
+  width:min(430px,calc(100vw - 18px));
+  height:100%;
+  overflow:auto;
+  padding:22px;
+  border-left:1px solid rgba(110,165,255,.18);
+  background:
+    radial-gradient(circle at 100% 0,rgba(65,130,255,.15),transparent 28%),
+    linear-gradient(160deg,#08152b,#050c19 70%);
+  box-shadow:-25px 0 80px rgba(0,0,0,.48);
+  transform:translateX(35px);
+  transition:.3s cubic-bezier(.2,.8,.2,1);
+}
+.fn-overlay.open .fn-drawer{transform:none}
+.fn-drawer-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:24px;
+}
+.fn-drawer-title{
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:-.8px;
+}
+.fn-drawer-sub{
+  color:#7185a5;
+  font-size:10px;
+  margin-top:4px;
+}
+.fn-close{
+  width:38px;height:38px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(110,165,255,.15);
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  color:#b8c9e2;
+  cursor:pointer;
+  font-size:18px;
+  transition:.2s ease;
+}
+.fn-close:hover{
+  color:white;
+  background:rgba(255,255,255,.09);
+  transform:rotate(90deg);
+}
+.fn-profile-card{
+  padding:19px;
+  border:1px solid rgba(110,165,255,.16);
+  border-radius:18px;
+  background:rgba(255,255,255,.035);
+  margin-bottom:16px;
+}
+
+.fn-profile-avatar-wrap{position:relative;flex:0 0 60px;width:60px;height:60px}
+.fn-profile-avatar{overflow:hidden}
+.fn-profile-avatar img{width:100%;height:100%;object-fit:cover;display:none}
+.fn-profile-avatar.has-image{padding:0}
+.fn-profile-avatar.has-image img{display:block}
+.fn-profile-avatar.has-image .fn-profile-initial{display:none}
+.fn-profile-image-actions{display:flex;gap:8px;margin-top:14px}
+.fn-profile-image-btn{
+  flex:1;min-height:36px;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;padding:0 10px;border:1px solid rgba(76,145,255,.28);border-radius:10px;
+  background:rgba(61,139,255,.07);color:#a9c9ff;cursor:pointer;font:inherit;
+  font-size:9px;font-weight:800;transition:.2s ease
+}
+.fn-profile-image-btn:hover{background:rgba(61,139,255,.15);border-color:rgba(76,145,255,.5);transform:translateY(-1px)}
+.fn-profile-image-btn.danger{color:#ff9aac;border-color:rgba(255,77,112,.2);background:rgba(255,77,112,.05)}
+.fn-profile-image-note{margin-top:8px;color:#607796;font-size:8px;line-height:1.45}
+.fn-top-avatar-image{width:100%;height:100%;object-fit:cover;display:none;border-radius:inherit}
+.fn-avatar.has-image .fn-top-avatar-image{display:block}
+.fn-avatar.has-image .fn-top-avatar-initial{display:none}
+.account-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:none}
+.account-avatar.has-image img{display:block}
+.account-avatar.has-image .account-avatar-initial{display:none}
+
+.fn-profile-main{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding-bottom:17px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.fn-profile-avatar{
+  width:60px;height:60px;
+  display:grid;
+  place-items:center;
+  border-radius:18px;
+  color:white;
+  font-size:21px;
+  font-weight:850;
+  background:linear-gradient(145deg,#5d9fff,#5364ff);
+  box-shadow:0 12px 30px rgba(67,112,255,.25);
+}
+.fn-profile-name{
+  font-size:18px;
+  font-weight:800;
+}
+.fn-profile-role{
+  color:#7d92b0;
+  font-size:10px;
+  margin-top:4px;
+}
+.fn-info-list{
+  margin-top:13px;
+}
+.fn-info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+.fn-info-row:last-child{border-bottom:0}
+.fn-info-label{
+  color:#7085a3;
+  font-size:10px;
+}
+.fn-info-value{
+  color:#e5eefb;
+  font-size:11px;
+  font-weight:700;
+  text-align:right;
+  word-break:break-word;
+}
+.fn-status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 9px;
+  border-radius:999px;
+  color:#43dda7;
+  background:rgba(32,214,154,.10);
+  font-size:9px;
+  font-weight:800;
+}
+.fn-status-pill::before{
+  content:"";
+  width:6px;height:6px;
+  border-radius:50%;
+  background:#20d69a;
+  box-shadow:0 0 9px #20d69a;
+}
+.fn-settings-section{
+  padding:17px;
+  border:1px solid rgba(110,165,255,.14);
+  border-radius:18px;
+  background:rgba(255,255,255,.032);
+  margin-bottom:12px;
+}
+.fn-setting-heading{
+  font-size:12px;
+  font-weight:800;
+  color:#e9f1fc;
+  margin-bottom:11px;
+}
+.fn-setting-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+.fn-setting-row:last-child{border-bottom:0}
+.fn-setting-copy strong{
+  display:block;
+  color:#dce8f8;
+  font-size:11px;
+}
+.fn-setting-copy span{
+  display:block;
+  color:#6f84a3;
+  font-size:9px;
+  line-height:1.4;
+  margin-top:3px;
+}
+.fn-setting-button{
+  min-width:80px;
+  padding:8px 10px;
+  border:1px solid rgba(91,151,255,.18);
+  border-radius:10px;
+  background:rgba(61,139,255,.08);
+  color:#8dbaff;
+  cursor:pointer;
+  font:inherit;
+  font-size:9px;
+  font-weight:800;
+}
+.fn-setting-button.active{
+  color:white;
+  background:linear-gradient(135deg,#3d8bff,#695cff);
+  border-color:rgba(112,171,255,.35);
+}
+.fn-toggle{
+  position:relative;
+  width:42px;height:23px;
+  flex:0 0 42px;
+  border:0;
+  border-radius:99px;
+  background:#243450;
+  cursor:pointer;
+  transition:.2s ease;
+}
+.fn-toggle::after{
+  content:"";
+  position:absolute;
+  width:17px;height:17px;
+  top:3px;left:3px;
+  border-radius:50%;
+  background:#91a5c1;
+  transition:.2s ease;
+}
+.fn-toggle.on{
+  background:#2e75ee;
+}
+.fn-toggle.on::after{
+  left:22px;
+  background:white;
+}
+.fn-theme-options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.fn-theme-option{
+  padding:12px;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:13px;
+  background:rgba(255,255,255,.03);
+  color:#9bb0cd;
+  cursor:pointer;
+  text-align:left;
+  font:inherit;
+  transition:.2s ease;
+}
+.fn-theme-option:hover{
+  border-color:rgba(89,151,255,.3);
+  transform:translateY(-2px);
+}
+.fn-theme-option.active{
+  color:#fff;
+  border-color:#4c91ff;
+  background:rgba(61,139,255,.13);
+}
+.fn-theme-preview{
+  width:100%;
+  height:45px;
+  border-radius:9px;
+  margin-bottom:8px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.fn-theme-preview.dark{
+  background:linear-gradient(135deg,#020610,#102b59);
+}
+.fn-theme-preview.light{
+  background:linear-gradient(135deg,#eef5ff,#cbdcff);
+}
+.fn-account-actions{
+  display:grid;
+  gap:8px;
+}
+.fn-danger{
+  color:#ff8095!important;
+  border-color:rgba(255,77,112,.18)!important;
+  background:rgba(255,77,112,.06)!important;
+}
+body.fn-light-mode{
+  color:#142039;
+  background:
+    radial-gradient(circle at 15% 0,rgba(71,129,255,.18),transparent 27%),
+    linear-gradient(135deg,#eef4ff,#dfe9f8 55%,#edf0ff);
+}
+body.fn-light-mode::before{
+  background-image:
+    linear-gradient(rgba(47,87,145,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(47,87,145,.045) 1px,transparent 1px);
+}
+body.fn-light-mode .fn-sidebar,
+body.fn-light-mode .fn-panel,
+body.fn-light-mode .fn-stat,
+body.fn-light-mode .fn-search,
+body.fn-light-mode .fn-top-btn,
+body.fn-light-mode .fn-user{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(64,103,165,.15);
+  color:#182640;
+}
+body.fn-light-mode .fn-side-link{color:#61718b}
+body.fn-light-mode .fn-side-link.active{color:#fff}
+body.fn-light-mode .fn-panel-title,
+body.fn-light-mode .fn-stat-number,
+body.fn-light-mode .fn-action h3{
+  color:#142039;
+}
+body.fn-light-mode .fn-stat-label,
+body.fn-light-mode .fn-action p,
+body.fn-light-mode .fn-panel-sub{
+  color:#71809a;
+}
+body.fn-light-mode .fn-hero{
+  box-shadow:0 25px 70px rgba(50,80,130,.18);
+}
+body.fn-light-mode .fn-overlay{
+  background:rgba(15,28,53,.28);
+}
+body.fn-light-mode .fn-drawer{
+  background:linear-gradient(160deg,#f4f8ff,#e8effa);
+  border-left-color:rgba(62,104,172,.15);
+}
+body.fn-light-mode .fn-profile-card,
+body.fn-light-mode .fn-settings-section{
+  background:rgba(255,255,255,.7);
+  border-color:rgba(64,103,165,.13);
+}
+body.fn-light-mode .fn-profile-name,
+body.fn-light-mode .fn-setting-heading,
+body.fn-light-mode .fn-setting-copy strong{
+  color:#17243b;
+}
+body.fn-light-mode .fn-info-value{color:#273651}
+body.fn-light-mode .fn-setting-copy span,
+body.fn-light-mode .fn-drawer-sub,
+body.fn-light-mode .fn-info-label{color:#70809a}
+
+@media(max-width:480px){
+  .fn-drawer{padding:17px}
+}
+
+
+
+/* =========================================================
+   DAY MODE — COMPLETE TYPOGRAPHY / CONTRAST OVERRIDES
+   Dark mode remains unchanged.
+   ========================================================= */
+body.fn-light-mode{
+  --text:#15213a;
+  --muted:#64748b;
+  --line:rgba(45,76,120,.16);
+}
+
+/* Brand + top navigation */
+body.fn-light-mode .fn-brand strong,
+body.fn-light-mode .fn-user-name{
+  color:#17233b;
+}
+body.fn-light-mode .fn-brand small,
+body.fn-light-mode .fn-user-role,
+body.fn-light-mode .fn-user-arrow{
+  color:#71809a;
+}
+body.fn-light-mode .fn-top-btn{
+  color:#334968;
+}
+
+/* Sidebar */
+body.fn-light-mode .fn-side-link{
+  color:#40536f;
+}
+body.fn-light-mode .fn-side-link:hover{
+  color:#17233b;
+  background:rgba(61,139,255,.08);
+}
+body.fn-light-mode .fn-side-link.active{
+  color:#fff;
+}
+body.fn-light-mode .fn-help{
+  border-top-color:rgba(45,76,120,.12);
+}
+body.fn-light-mode .fn-help strong{
+  color:#1b2942;
+}
+body.fn-light-mode .fn-help p{
+  color:#71819a;
+}
+body.fn-light-mode .fn-help-chip{
+  color:#42628e;
+  background:linear-gradient(135deg,rgba(61,139,255,.10),rgba(110,83,255,.08));
+}
+
+/* Hero intentionally stays dark in Day Mode,
+   therefore its typography must remain light. */
+body.fn-light-mode .fn-hero{
+  color:#f5f8ff;
+}
+body.fn-light-mode .fn-hero .fn-greeting{
+  color:#a9c3e9;
+}
+body.fn-light-mode .fn-hero h1,
+body.fn-light-mode .fn-hero h1 span{
+  color:#f8fbff;
+}
+body.fn-light-mode .fn-hero-copy{
+  color:#a9bad3;
+}
+body.fn-light-mode .fn-hero-note strong{
+  color:#eef5ff;
+}
+body.fn-light-mode .fn-hero-note p{
+  color:#91a8c8;
+}
+
+/* Statistics cards */
+body.fn-light-mode .fn-stat{
+  color:#182640;
+}
+body.fn-light-mode .fn-stat-label{
+  color:#667995;
+}
+body.fn-light-mode .fn-stat-number{
+  color:#142039;
+}
+body.fn-light-mode .fn-stat-meta.fn-up{
+  color:#07966b;
+}
+body.fn-light-mode .fn-stat-meta.fn-work{
+  color:#b66b00;
+}
+body.fn-light-mode .fn-stat-meta.fn-down{
+  color:#d93654;
+}
+
+/* Panel headings */
+body.fn-light-mode .fn-panel-title{
+  color:#17243c;
+}
+body.fn-light-mode .fn-panel-sub{
+  color:#72819a;
+}
+body.fn-light-mode .fn-see{
+  color:#236bd1;
+  background:rgba(61,139,255,.06);
+  border-color:rgba(61,139,255,.18);
+}
+
+/* Quick action cards */
+body.fn-light-mode .fn-action{
+  color:#17243c;
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(242,247,253,.88));
+  border-color:rgba(68,105,157,.14);
+  box-shadow:0 12px 30px rgba(50,78,120,.08);
+}
+body.fn-light-mode .fn-action:hover{
+  background:linear-gradient(145deg,#fff,#edf5ff);
+  border-color:rgba(61,139,255,.30);
+}
+body.fn-light-mode .fn-action h3{
+  color:#17243c;
+}
+body.fn-light-mode .fn-action p{
+  color:#697b95;
+}
+body.fn-light-mode .fn-action-arrow{
+  color:#45617f;
+  background:rgba(30,67,110,.07);
+}
+
+/* Your Area / location */
+body.fn-light-mode .fn-location{
+  color:#17243c;
+  background:
+    radial-gradient(circle at 100% 100%,rgba(91,76,255,.10),transparent 45%),
+    linear-gradient(145deg,rgba(255,255,255,.94),rgba(238,245,254,.9));
+  border-color:rgba(68,105,157,.14);
+}
+body.fn-light-mode .fn-location-top{
+  color:#637893;
+}
+body.fn-light-mode .fn-location strong{
+  color:#182640;
+}
+body.fn-light-mode .fn-temp{
+  color:#17243c;
+}
+body.fn-light-mode .fn-weather-note{
+  color:#71819a;
+}
+body.fn-light-mode .fn-map-mini{
+  border-color:rgba(68,105,157,.14);
+}
+
+/* Recent reports */
+body.fn-light-mode .fn-report{
+  border-bottom-color:rgba(45,76,120,.09);
+}
+body.fn-light-mode .fn-report-title{
+  color:#1a2942;
+}
+body.fn-light-mode .fn-report-meta{
+  color:#71819a;
+}
+body.fn-light-mode .fn-report-arrow{
+  color:#526a87;
+  border-color:rgba(45,76,120,.10);
+}
+
+/* Footer */
+body.fn-light-mode footer{
+  color:#687b95!important;
+  border-top-color:rgba(45,76,120,.10)!important;
+}
+
+/* Profile + Settings drawers */
+body.fn-light-mode .fn-drawer{
+  color:#17243c;
+}
+body.fn-light-mode .fn-drawer-title{
+  color:#17243c;
+}
+body.fn-light-mode .fn-close{
+  color:#60728d;
+  background:rgba(38,70,110,.05);
+}
+body.fn-light-mode .fn-close:hover{
+  color:#17243c;
+}
+body.fn-light-mode .fn-profile-role{
+  color:#70819a;
+}
+body.fn-light-mode .fn-info-row{
+  border-bottom-color:rgba(45,76,120,.08);
+}
+body.fn-light-mode .fn-info-label{
+  color:#71819a;
+}
+body.fn-light-mode .fn-info-value{
+  color:#253650;
+}
+body.fn-light-mode .fn-setting-heading{
+  color:#182640;
+}
+body.fn-light-mode .fn-setting-copy strong{
+  color:#20304a;
+}
+body.fn-light-mode .fn-setting-copy span{
+  color:#71819a;
+}
+body.fn-light-mode .fn-theme-option{
+  color:#5c708c;
+  background:rgba(255,255,255,.55);
+  border-color:rgba(45,76,120,.10);
+}
+body.fn-light-mode .fn-theme-option.active{
+  color:#17315a;
+  background:rgba(61,139,255,.09);
+  border-color:#4c91ff;
+}
+
+/* Notification panel in Day Mode */
+body.fn-light-mode .notification-panel{
+  background:rgba(248,251,255,.98)!important;
+  color:#182640!important;
+  border-color:rgba(50,88,137,.16)!important;
+}
+body.fn-light-mode .notification-header,
+body.fn-light-mode .notification-item{
+  border-color:rgba(45,76,120,.09)!important;
+}
+body.fn-light-mode .notification-header strong{
+  color:#182640!important;
+}
+body.fn-light-mode .notification-message{
+  color:#344967!important;
+}
+body.fn-light-mode .notification-time,
+body.fn-light-mode .notification-empty,
+body.fn-light-mode .notification-loading{
+  color:#73839a!important;
+}
+body.fn-light-mode .notification-item:hover{
+  background:rgba(61,139,255,.07)!important;
+}
+body.fn-light-mode .mark-all-btn{
+  color:#246bd0!important;
+}
+
+/* Account dropdown in Day Mode */
+body.fn-light-mode .account-dropdown{
+  background:rgba(248,251,255,.98)!important;
+  color:#182640!important;
+  border-color:rgba(50,88,137,.16)!important;
+}
+body.fn-light-mode .account-dropdown-header strong,
+body.fn-light-mode .account-info-row strong{
+  color:#182640!important;
+}
+body.fn-light-mode .account-dropdown-header span,
+body.fn-light-mode .account-info-row span{
+  color:#71819a!important;
+}
+body.fn-light-mode .account-dropdown-item{
+  color:#40536e!important;
+}
+body.fn-light-mode .account-dropdown-item:hover{
+  background:rgba(61,139,255,.07)!important;
+}
+
+/* Account/profile action buttons */
+body.fn-light-mode .fn-secondary{
+  color:#245a9e;
+  background:rgba(255,255,255,.65);
+}
+body.fn-light-mode .fn-secondary:hover{
+  color:#173e72;
+}
+
+
+/* ============================================================
+   FIXNEAR — DAY MODE TYPOGRAPHY / CONTRAST UPGRADE
+   Dark mode remains unchanged.
+   ============================================================ */
+
+body.fn-light-mode{
+  color:#17243b !important;
+}
+
+/* Global text */
+body.fn-light-mode,
+body.fn-light-mode p,
+body.fn-light-mode span,
+body.fn-light-mode div,
+body.fn-light-mode li,
+body.fn-light-mode label{
+  text-shadow:none;
+}
+
+/* Sidebar */
+body.fn-light-mode .fn-sidebar,
+body.fn-light-mode .fn-sidebar *{
+  color:#243653;
+}
+body.fn-light-mode .fn-brand-name{
+  color:#15243d !important;
+}
+body.fn-light-mode .fn-brand-sub{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-side-link{
+  color:#52647f !important;
+}
+body.fn-light-mode .fn-side-link:hover{
+  color:#17345e !important;
+}
+body.fn-light-mode .fn-side-link.active{
+  color:#ffffff !important;
+}
+body.fn-light-mode .fn-side-icon{
+  color:#55708f !important;
+}
+body.fn-light-mode .fn-side-link.active .fn-side-icon{
+  color:#ffffff !important;
+}
+
+/* Search / top controls */
+body.fn-light-mode .fn-search{
+  color:#263957 !important;
+}
+body.fn-light-mode .fn-search input,
+body.fn-light-mode .fn-search input::placeholder{
+  color:#516684 !important;
+}
+body.fn-light-mode .fn-search kbd{
+  color:#557091 !important;
+}
+body.fn-light-mode .fn-top-btn{
+  color:#334b6c !important;
+}
+body.fn-light-mode .fn-user{
+  color:#243653 !important;
+}
+body.fn-light-mode .fn-user-name{
+  color:#1d2d47 !important;
+}
+body.fn-light-mode .fn-user-role{
+  color:#71819a !important;
+}
+
+/* Hero intentionally stays dark, but enforce readable hero text. */
+body.fn-light-mode .fn-hero,
+body.fn-light-mode .fn-hero *{
+  color:#f4f8ff !important;
+}
+body.fn-light-mode .fn-hero p,
+body.fn-light-mode .fn-hero .fn-panel-sub{
+  color:#b8c9df !important;
+}
+body.fn-light-mode .fn-hero .fn-secondary{
+  color:#f4f8ff !important;
+}
+
+/* Main panel headings */
+body.fn-light-mode .fn-panel,
+body.fn-light-mode .fn-stat,
+body.fn-light-mode .fn-action{
+  color:#1b2b44;
+}
+body.fn-light-mode .fn-panel-title{
+  color:#162640 !important;
+}
+body.fn-light-mode .fn-panel-sub{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-panel a{
+  color:#2563c7;
+}
+body.fn-light-mode .fn-panel a:hover{
+  color:#174b9e;
+}
+
+/* Statistic cards */
+body.fn-light-mode .fn-stat-label{
+  color:#667993 !important;
+}
+body.fn-light-mode .fn-stat-number{
+  color:#14233c !important;
+}
+body.fn-light-mode .fn-stat-meta{
+  color:#5f728d !important;
+}
+body.fn-light-mode .fn-stat-meta.success{
+  color:#0c9d70 !important;
+}
+body.fn-light-mode .fn-stat-meta.warning{
+  color:#b56a00 !important;
+}
+body.fn-light-mode .fn-stat-meta.danger{
+  color:#d33b54 !important;
+}
+
+/* Quick Actions */
+body.fn-light-mode .fn-action h3{
+  color:#17263f !important;
+}
+body.fn-light-mode .fn-action p{
+  color:#6a7b93 !important;
+}
+body.fn-light-mode .fn-action-arrow{
+  color:#375777 !important;
+  background:#edf3fa !important;
+  border-color:#d8e2ee !important;
+}
+body.fn-light-mode .fn-action:hover .fn-action-arrow{
+  color:#ffffff !important;
+}
+
+/* Section buttons / secondary controls */
+body.fn-light-mode .fn-secondary{
+  color:#264a75 !important;
+  border-color:#6ba3ee !important;
+  background:rgba(255,255,255,.58) !important;
+}
+body.fn-light-mode .fn-secondary:hover{
+  color:#ffffff !important;
+  background:#347ff0 !important;
+}
+body.fn-light-mode .fn-primary{
+  color:#ffffff !important;
+}
+
+/* Your Area */
+body.fn-light-mode .fn-area,
+body.fn-light-mode .fn-area *{
+  color:#243653;
+}
+body.fn-light-mode .fn-area-title{
+  color:#17263f !important;
+}
+body.fn-light-mode .fn-area-sub{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-location-label{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-location-name{
+  color:#182943 !important;
+}
+body.fn-light-mode .fn-temperature{
+  color:#13233d !important;
+}
+body.fn-light-mode .fn-location-meta{
+  color:#71819a !important;
+}
+
+/* Help / footer area */
+body.fn-light-mode .fn-help-title{
+  color:#1c2d47 !important;
+}
+body.fn-light-mode .fn-help-text{
+  color:#6d7e97 !important;
+}
+body.fn-light-mode .fn-help-card{
+  color:#526783 !important;
+}
+
+/* Notification panel */
+body.fn-light-mode .notification-panel,
+body.fn-light-mode .notification-panel *{
+  color:#263a57;
+}
+body.fn-light-mode .notification-panel .notification-header,
+body.fn-light-mode .notification-panel h3{
+  color:#172740 !important;
+}
+body.fn-light-mode .notification-panel .notification-item{
+  color:#2d4260 !important;
+  background:#f8fbff !important;
+  border-color:#d9e5f2 !important;
+}
+body.fn-light-mode .notification-panel .notification-time{
+  color:#75869d !important;
+}
+body.fn-light-mode .notification-panel .mark-all{
+  color:#2d72d8 !important;
+}
+
+/* Profile / Settings drawers */
+body.fn-light-mode .fn-drawer{
+  color:#243653 !important;
+}
+body.fn-light-mode .fn-drawer-title{
+  color:#172640 !important;
+}
+body.fn-light-mode .fn-drawer-sub{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-close{
+  color:#516985 !important;
+}
+body.fn-light-mode .fn-profile-name{
+  color:#172640 !important;
+}
+body.fn-light-mode .fn-profile-role{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-info-label{
+  color:#71819a !important;
+}
+body.fn-light-mode .fn-info-value{
+  color:#243653 !important;
+}
+body.fn-light-mode .fn-setting-heading{
+  color:#172640 !important;
+}
+body.fn-light-mode .fn-setting-copy strong{
+  color:#263a57 !important;
+}
+body.fn-light-mode .fn-setting-copy span{
+  color:#74849a !important;
+}
+body.fn-light-mode .fn-theme-option{
+  color:#526783 !important;
+}
+body.fn-light-mode .fn-theme-option.active{
+  color:#173d70 !important;
+}
+body.fn-light-mode .fn-setting-button{
+  color:#2e68b8 !important;
+}
+body.fn-light-mode .fn-status-pill{
+  color:#0b9c70 !important;
+}
+body.fn-light-mode .fn-danger{
+  color:#dc4c68 !important;
+}
+
+/* Form-like text and muted helper text anywhere on dashboard */
+body.fn-light-mode small,
+body.fn-light-mode .muted,
+body.fn-light-mode .text-muted{
+  color:#75859b !important;
+}
+
+/* Preserve icon visibility */
+body.fn-light-mode .fn-stat-icon,
+body.fn-light-mode .fn-action-icon{
+  text-shadow:none !important;
+}
+
+/* Slightly stronger card contrast in Day Mode */
+body.fn-light-mode .fn-stat,
+body.fn-light-mode .fn-panel,
+body.fn-light-mode .fn-action{
+  box-shadow:0 12px 32px rgba(42,72,115,.08);
+}
+
+
+/* Final spacing refinement */
+.fn-main{
+  padding-top:0;
+}
+.fn-hero + .fn-stats{
+  margin-top:14px;
+}
+@media(min-width:1121px){
+  .fn-hero-content{
+    padding-top:1px;
+  }
+}
+@media(max-width:780px){
+  .fn-hero{
+    min-height:330px;
+    padding:26px 22px;
+  }
+}
+
+</style>
+
+
+<style id="fixnear-day-notification-colors">
+/* =========================================================
+   FIXNEAR — DAY MODE NOTIFICATION COLORS
+   Dark mode is intentionally untouched.
+   ========================================================= */
+
+body.fn-light-mode .notification-panel{
+  background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%) !important;
+  color:#172a46 !important;
+  border:1px solid #c8d9ee !important;
+  box-shadow:0 24px 60px rgba(35,67,110,.22) !important;
+}
+
+body.fn-light-mode .notification-header{
+  background:linear-gradient(90deg,#f4f8ff,#eaf2fc) !important;
+  border-bottom:1px solid #cfdeef !important;
+}
+
+body.fn-light-mode .notification-header strong{
+  color:#172a46 !important;
+  font-weight:850 !important;
+}
+
+body.fn-light-mode .mark-all-btn{
+  color:#1769d2 !important;
+  font-weight:800 !important;
+}
+
+body.fn-light-mode #closeNotificationButton{
+  color:#58708e !important;
+  background:#edf3fa !important;
+  border-color:#cbd9e9 !important;
+}
+
+/* Every notification card */
+body.fn-light-mode .notification-item{
+  background:#ffffff !important;
+  color:#263b58 !important;
+  border:1px solid #d5e2f0 !important;
+  box-shadow:0 2px 8px rgba(43,76,118,.045) !important;
+}
+
+body.fn-light-mode .notification-item:hover{
+  background:#f1f7ff !important;
+  border-color:#8db9ed !important;
+  box-shadow:0 5px 14px rgba(45,104,178,.10) !important;
+}
+
+/* Read notifications */
+body.fn-light-mode .notification-item.read{
+  opacity:1 !important;
+}
+
+/* Unread notifications */
+body.fn-light-mode .notification-item.unread{
+  background:linear-gradient(90deg,#eef6ff,#ffffff) !important;
+  border-color:#b7d3f3 !important;
+}
+
+body.fn-light-mode .notification-item.unread::before{
+  background:#287be0 !important;
+  box-shadow:0 0 9px rgba(40,123,224,.35) !important;
+}
+
+/* Main notification text — strong readable navy */
+body.fn-light-mode .notification-message{
+  color:#263e5d !important;
+  font-weight:750 !important;
+}
+
+/* Resolved = dark green */
+body.fn-light-mode .notification-item.resolved{
+  border-left:4px solid #0aaf78 !important;
+  background:linear-gradient(90deg,#effcf7,#ffffff) !important;
+}
+
+body.fn-light-mode .notification-item.resolved .notification-message{
+  color:#087a59 !important;
+}
+
+/* In Progress = dark orange */
+body.fn-light-mode .notification-item.progress{
+  border-left:4px solid #e58a00 !important;
+  background:linear-gradient(90deg,#fff8eb,#ffffff) !important;
+}
+
+body.fn-light-mode .notification-item.progress .notification-message{
+  color:#a85d00 !important;
+}
+
+/* New report = strong blue */
+body.fn-light-mode .notification-item.new-report{
+  border-left:4px solid #287be0 !important;
+  background:linear-gradient(90deg,#eef6ff,#ffffff) !important;
+}
+
+body.fn-light-mode .notification-item.new-report .notification-message{
+  color:#175cae !important;
+}
+
+/* Timestamp */
+body.fn-light-mode .notification-time{
+  color:#607693 !important;
+  font-weight:600 !important;
+}
+
+/* Empty/loading state */
+body.fn-light-mode .notification-empty,
+body.fn-light-mode .notification-loading{
+  color:#607693 !important;
+}
+
+/* Keep notification colors readable on small screens */
+@media(max-width:480px){
+  body.fn-light-mode .notification-message{
+    color:#263e5d !important;
+    font-size:11px !important;
+  }
+
+  body.fn-light-mode .notification-time{
+    color:#607693 !important;
+    font-size:9px !important;
+  }
+}
+</style>
+
+
+<style id="fixnear-day-profile-settings-polish">
+/* =========================================================
+   FIXNEAR — DAY MODE PROFILE + SETTINGS POLISH
+   Dark mode is intentionally untouched.
+   ========================================================= */
+
+/* Drawer shell */
+body.fn-light-mode .fn-drawer{
+  color:#17233b !important;
+  background:
+    radial-gradient(circle at 100% 0,rgba(61,139,255,.10),transparent 30%),
+    linear-gradient(160deg,#f8fbff 0%,#edf3fb 100%) !important;
+  border-left-color:rgba(55,91,137,.14) !important;
+  box-shadow:-24px 0 70px rgba(35,61,96,.18) !important;
+}
+
+body.fn-light-mode .fn-drawer-head{
+  margin-bottom:22px;
+}
+
+body.fn-light-mode .fn-drawer-title{
+  color:#12213a !important;
+  font-size:23px !important;
+  font-weight:850 !important;
+  letter-spacing:-.7px;
+}
+
+body.fn-light-mode .fn-drawer-sub{
+  color:#60738e !important;
+}
+
+body.fn-light-mode .fn-close{
+  color:#506682 !important;
+  background:#ffffff !important;
+  border:1px solid #cfdaea !important;
+  box-shadow:0 3px 12px rgba(42,72,112,.07);
+}
+
+body.fn-light-mode .fn-close:hover{
+  color:#17345c !important;
+  background:#eef5ff !important;
+  border-color:#8db8ed !important;
+}
+
+/* Profile card */
+body.fn-light-mode .fn-profile-card{
+  background:linear-gradient(145deg,#ffffff,#f8fbff) !important;
+  border:1px solid #d5e1ef !important;
+  box-shadow:0 10px 28px rgba(40,70,110,.07) !important;
+}
+
+body.fn-light-mode .fn-profile-main{
+  border-bottom-color:#e0e8f2 !important;
+}
+
+body.fn-light-mode .fn-profile-avatar{
+  background:linear-gradient(145deg,#4d91ff,#5966e8) !important;
+  box-shadow:0 10px 25px rgba(67,112,255,.20) !important;
+}
+
+body.fn-light-mode .fn-profile-name{
+  color:#12213a !important;
+  font-size:18px !important;
+  font-weight:850 !important;
+}
+
+body.fn-light-mode .fn-profile-role{
+  color:#647892 !important;
+}
+
+/* Profile image controls */
+body.fn-light-mode .fn-profile-image-btn{
+  color:#2468bd !important;
+  background:#f2f7ff !important;
+  border:1px solid #a9c9f5 !important;
+}
+
+body.fn-light-mode .fn-profile-image-btn:hover{
+  color:#164f98 !important;
+  background:#e7f1ff !important;
+  border-color:#6fa5ed !important;
+}
+
+body.fn-light-mode .fn-profile-image-btn.danger{
+  color:#c83e5b !important;
+  background:#fff4f6 !important;
+  border-color:#f0b8c4 !important;
+}
+
+body.fn-light-mode .fn-profile-image-btn.danger:hover{
+  color:#a72d48 !important;
+  background:#ffecef !important;
+  border-color:#e98fa2 !important;
+}
+
+body.fn-light-mode .fn-profile-image-note{
+  color:#71839a !important;
+}
+
+/* Profile information rows */
+body.fn-light-mode .fn-info-row{
+  border-bottom-color:#e1e8f1 !important;
+}
+
+body.fn-light-mode .fn-info-label{
+  color:#617590 !important;
+  font-weight:600;
+}
+
+body.fn-light-mode .fn-info-value{
+  color:#1b2e4a !important;
+  font-weight:800 !important;
+}
+
+body.fn-light-mode .fn-status-pill{
+  color:#087c5b !important;
+  background:#e5f9f1 !important;
+  border:1px solid #b9ead9;
+}
+
+body.fn-light-mode .fn-status-pill::before{
+  background:#0db982 !important;
+  box-shadow:0 0 8px rgba(13,185,130,.35) !important;
+}
+
+/* Settings sections */
+body.fn-light-mode .fn-settings-section{
+  background:linear-gradient(145deg,#ffffff,#f9fbfe) !important;
+  border:1px solid #d5e1ef !important;
+  box-shadow:0 9px 25px rgba(40,70,110,.055) !important;
+}
+
+body.fn-light-mode .fn-setting-heading{
+  color:#142640 !important;
+  font-size:12px !important;
+  font-weight:850 !important;
+}
+
+body.fn-light-mode .fn-setting-row{
+  border-bottom-color:#e1e8f1 !important;
+}
+
+body.fn-light-mode .fn-setting-copy strong{
+  color:#203451 !important;
+  font-weight:800 !important;
+}
+
+body.fn-light-mode .fn-setting-copy span{
+  color:#687b94 !important;
+}
+
+/* Day/Dark theme selector */
+body.fn-light-mode .fn-theme-option{
+  color:#4e6683 !important;
+  background:#f8fbff !important;
+  border:1px solid #d6e1ef !important;
+}
+
+body.fn-light-mode .fn-theme-option:hover{
+  color:#23476f !important;
+  background:#f0f6ff !important;
+  border-color:#9bbfec !important;
+}
+
+body.fn-light-mode .fn-theme-option.active{
+  color:#174b8e !important;
+  background:linear-gradient(145deg,#edf5ff,#e4efff) !important;
+  border-color:#4b91ff !important;
+  box-shadow:0 6px 18px rgba(61,139,255,.10) !important;
+}
+
+body.fn-light-mode .fn-theme-preview.dark{
+  border-color:#29456d !important;
+}
+
+body.fn-light-mode .fn-theme-preview.light{
+  border-color:#c2d5ed !important;
+}
+
+/* Toggle controls */
+body.fn-light-mode .fn-toggle{
+  background:#c5d1e1 !important;
+  box-shadow:inset 0 1px 2px rgba(30,55,90,.12);
+}
+
+body.fn-light-mode .fn-toggle::after{
+  background:#ffffff !important;
+  box-shadow:0 2px 5px rgba(30,55,90,.18);
+}
+
+body.fn-light-mode .fn-toggle.on{
+  background:linear-gradient(135deg,#347ff0,#4e69e9) !important;
+}
+
+/* Account actions */
+body.fn-light-mode .fn-account-actions .fn-secondary{
+  color:#195cae !important;
+  background:#ffffff !important;
+  border:1px solid #6da5ef !important;
+  box-shadow:0 4px 12px rgba(44,100,170,.05);
+}
+
+body.fn-light-mode .fn-account-actions .fn-secondary:hover{
+  color:#ffffff !important;
+  background:#347ff0 !important;
+  border-color:#347ff0 !important;
+}
+
+body.fn-light-mode .fn-account-actions .fn-secondary.fn-danger{
+  color:#c63e59 !important;
+  background:#fff7f8 !important;
+  border-color:#efb9c5 !important;
+}
+
+body.fn-light-mode .fn-account-actions .fn-secondary.fn-danger:hover{
+  color:#ffffff !important;
+  background:#d94d68 !important;
+  border-color:#d94d68 !important;
+}
+
+/* Make drawer dividers slightly clearer in Day Mode */
+body.fn-light-mode .fn-settings-section .fn-info-row:last-child{
+  border-bottom:0 !important;
+}
+</style>
+
+<style id="citizen-dashboard-reference-layout">
+/* Citizen dashboard layout matching the supplied reference. */
+.dashboard-page{width:100%;max-width:none;min-height:100vh;grid-template-columns:286px minmax(0,1fr);gap:28px;padding:0 32px 20px 0}
+.fn-sidebar{top:0;height:100vh;min-height:720px;padding:24px 23px;border-radius:0 22px 22px 0;background:rgba(3,15,32,.94);box-shadow:8px 0 34px rgba(0,0,0,.2)}
+.fn-brand{padding:0 9px 28px;gap:10px}.fn-brand-mark{width:36px;height:42px;border-radius:0;background:transparent;box-shadow:none;animation:none;font-size:0}
+.fn-brand-mark svg{width:36px;height:42px;display:block}
+.fn-brand strong{font-size:26px;letter-spacing:-1.1px}.fn-brand small{font-size:10px;letter-spacing:.15px}
+.fn-side-nav{gap:6px}.fn-side-link{min-height:54px;padding:0 15px;gap:16px;border-radius:14px;color:#c1d0e6;font-size:14px;font-weight:650}
+.fn-side-link:hover{background:rgba(255,255,255,.055);transform:translateX(2px)}
+.fn-side-link.active{background:linear-gradient(105deg,#086dff,#1037a2);border-color:rgba(59,137,255,.28);box-shadow:0 9px 22px rgba(0,89,255,.18),inset 0 1px rgba(255,255,255,.12)}
+.fn-side-icon{width:20px;flex:none;color:#b8d9ff;font-size:20px}.fn-notification-link{position:relative;width:100%;text-align:left;font-family:inherit}.fn-notification-link .fn-top-notify{position:static;margin-left:auto;min-width:22px;height:22px;border:0;animation:none}
+.fn-sidebar-divider{height:1px;margin:14px 8px 12px;background:rgba(168,196,235,.14)}
+.fn-side-link[aria-controls="profilePanel"],.fn-side-link[aria-controls="settingsPanel"]{background:transparent!important;border:0!important;box-shadow:none!important}
+.fn-side-link[aria-controls="profilePanel"]{margin-top:3px}
+.fn-help{display:none}
+.fn-main{padding-top:14px;display:flex;flex-direction:column;min-width:0}
+.fn-topbar{position:relative;inset:auto;height:56px;justify-content:flex-end;margin:0 0 14px;animation:none}
+.fn-top-actions{gap:9px}.fn-top-user-copy{min-width:88px;display:flex;flex-direction:column;gap:2px;color:#edf4ff;font-size:12px}.fn-top-user-copy strong{font-size:12px}.fn-top-user-copy small{color:#8da5c6;font-size:10px}.fn-user-arrow{color:#b7c8e0;font-size:18px;margin-left:0}.fn-account-trigger{display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer}.fn-account-trigger:hover,.fn-account-trigger[aria-expanded="true"]{border-color:rgba(105,153,230,.2);background:rgba(255,255,255,.045)}.account-dropdown.open{display:block!important;animation:up .16s ease both}
+.fn-profile-photo-button{width:42px;height:42px;min-width:42px;border:0;background:transparent;padding:0}
+.fn-hero{min-height:228px;align-items:flex-start;padding:19px 30px;border:1px solid rgba(24,118,255,.45);border-radius:20px;background:linear-gradient(90deg,rgba(2,12,28,.98) 0%,rgba(4,18,39,.91) 37%,rgba(4,18,39,.26) 78%,rgba(4,18,39,.24) 100%),url("{{ url_for('static', filename='images/dashboard-citizen-hero.png') }}") center 56%/cover no-repeat;box-shadow:0 16px 38px rgba(0,0,0,.22);animation:up .55s ease both}
+.fn-hero::before{background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 68%);background-size:auto}
+.fn-city{display:none}.fn-hero-content{width:62%;padding:0!important}.fn-greeting{color:#e0e9f7;font-size:16px;margin:0 0 6px}.fn-hero h1{font-size:45px;line-height:1.02;letter-spacing:-2.5px}.fn-hero-copy{max-width:460px;margin:8px 0 0;color:#d2def0;font-size:13px;line-height:1.5}
+.fn-hero-note{right:28px;top:70px;width:185px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;text-align:center;transform:rotate(-5deg);animation:none}
+.fn-hero-note strong{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:19px;line-height:1.25;font-weight:500}.fn-hero-note p{display:none}.fn-hero-note strong::after{content:"";display:block;width:76px;height:3px;margin:10px auto 0;border-radius:50%;background:#087bff;transform:rotate(-8deg)}
+.fn-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:13px}
+.fn-stat{min-height:122px;padding:15px;border-radius:17px;background:linear-gradient(145deg,rgba(9,27,51,.93),rgba(5,18,36,.9));box-shadow:0 12px 30px rgba(0,0,0,.16);display:block}
+.fn-stat-icon{float:left;width:48px;height:48px;margin:1px 12px 0 0;border-radius:14px;font-size:21px}
+.fn-stat-label{height:48px;margin:0;display:flex;align-items:center;color:#afc3df;font-size:12px}
+.fn-stat-number{clear:both;margin:3px 0 0 60px;font-size:27px;line-height:1.05}.fn-stat-meta{margin:5px 0 0 60px;font-size:10px;white-space:nowrap}
+.fn-wave{right:12px;bottom:14px;width:76px;height:25px;border-bottom:2px solid currentColor;opacity:.85}
+.fn-content-grid{grid-template-columns:minmax(0,1.55fr) minmax(330px,.92fr);gap:13px;margin-top:13px;align-items:start}
+.fn-panel{border-radius:18px;background:rgba(5,19,37,.88);box-shadow:0 12px 32px rgba(0,0,0,.17);backdrop-filter:blur(16px)}
+.fn-panel-head{padding:14px 16px 10px}.fn-panel-title{font-size:15px}.fn-panel-sub{margin-top:3px;font-size:11px;color:#9cb1cf}.fn-see{font-size:11px;padding:7px 11px;border-radius:11px;color:#d7e7ff;background:rgba(16,81,165,.16)}
+.fn-reports{padding:0 10px 10px}.fn-report{min-height:66px;margin:0 0 6px;padding:6px 7px;gap:10px;border:1px solid rgba(102,153,226,.13);border-radius:13px;background:rgba(8,26,49,.65);color:inherit;transition:background .18s,border-color .18s}.fn-report:hover{background:rgba(19,46,82,.76);border-color:rgba(72,143,255,.3)}.fn-report:last-child{border-bottom:1px solid rgba(102,153,226,.13);margin-bottom:0}
+.fn-report-img{width:92px;height:56px;flex-basis:92px;border-radius:9px;object-fit:cover}.fn-report-placeholder{display:grid;place-items:center;color:#9bc6ff;font-size:20px}.fn-report-title{font-size:12px;color:#f1f5fc}.fn-report-meta{font-size:10px;color:#b0c1d9}.fn-report-date{min-width:86px;color:#b4c5dc;font-size:10px;white-space:nowrap}.fn-status{padding:7px 10px;font-size:10px}.fn-status.submitted,.fn-status.pending{color:#d8e9ff;background:rgba(16,104,255,.55)}.fn-status.in-progress,.fn-status.progress{color:#ffd07c;background:rgba(255,165,33,.19)}.fn-status.resolved{color:#2fe2b0;background:rgba(4,183,136,.22)}.fn-status.rejected{color:#ff8291;background:rgba(238,64,94,.2)}.fn-report-arrow{border:0;background:rgba(73,132,211,.12);color:#bad2f4}
+.fn-empty-reports{min-height:215px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#9eb3d1}.fn-empty-reports>span{font-size:27px;color:#5b9cff}.fn-empty-reports strong{font-size:14px;color:#e9f2ff}.fn-empty-reports small{font-size:11px}.fn-empty-reports a{margin-top:3px;color:#73b0ff;font-size:11px;font-weight:750}
+.fn-right-stack{display:grid;gap:12px}.fn-impact-panel .fn-panel-head,.fn-category-panel .fn-panel-head{padding-bottom:11px}.fn-period{padding:7px 10px;border:1px solid rgba(63,137,255,.24);border-radius:10px;color:#d1e1f7;background:rgba(7,55,123,.24);font-size:10px;white-space:nowrap}
+.fn-impact-grid{padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.fn-impact-tile{min-height:55px;padding:8px 10px;display:grid;grid-template-columns:29px 1fr;grid-template-rows:20px 15px;column-gap:7px;align-items:center;border-radius:12px}.fn-impact-tile>span{grid-row:1/3;width:29px;height:34px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.1);font-size:16px}.fn-impact-tile b{font-size:15px;line-height:1}.fn-impact-tile small{font-size:9px;color:#c5d5e9;white-space:nowrap}.fn-impact-tile.blue{background:rgba(18,90,200,.31);color:#e7f2ff}.fn-impact-tile.green{background:rgba(0,143,117,.24);color:#d8fff0}.fn-impact-tile.amber{background:rgba(190,119,26,.24);color:#fff0d1}.fn-impact-tile.red{background:rgba(174,37,66,.25);color:#ffe3e8}
+.fn-category-content{padding:0 16px 15px;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px}.fn-donut{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:var(--category-chart);position:relative}.fn-donut::before{content:"";position:absolute;inset:19px;border-radius:50%;background:#08182d;border:1px solid rgba(110,157,221,.14)}.fn-donut>span{z-index:1;display:flex;flex-direction:column;align-items:center}.fn-donut b{font-size:22px}.fn-donut small{color:#b4c6df;font-size:10px}.fn-category-legend{display:grid;gap:12px}.fn-category-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;color:#c9d7eb}.fn-category-row i{width:10px;height:10px;border-radius:50%;background:var(--category-color)}.fn-category-row small{color:#adc0da;font-size:10px;white-space:nowrap}.fn-category-empty{color:#aabbd2;font-size:11px;line-height:1.5}
+.fn-dashboard-footer{display:flex;justify-content:space-between;gap:15px;margin-top:auto;padding:18px 2px 0;border-top:1px solid rgba(255,255,255,.06);color:#7186a5;font-size:10px}
+@media(max-width:1240px){.dashboard-page{grid-template-columns:245px minmax(0,1fr);gap:20px;padding-right:20px}.fn-hero-note{right:16px}.fn-content-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr)}.fn-report-date{display:none}.fn-report-img{width:72px;flex-basis:72px}}
+@media(max-width:940px){.dashboard-page{grid-template-columns:215px minmax(0,1fr);gap:15px;padding-right:14px}.fn-sidebar{padding:20px 13px}.fn-side-link{font-size:12px;gap:10px}.fn-hero{padding:19px}.fn-hero-content{width:72%}.fn-hero-note{right:12px;width:140px}.fn-hero-note strong{font-size:15px}.fn-content-grid{grid-template-columns:1fr}.fn-right-stack{grid-template-columns:1fr 1fr}.fn-category-content{grid-template-columns:112px 1fr;gap:10px}.fn-donut{width:105px;height:105px}.fn-donut::before{inset:15px}.fn-category-legend{gap:8px}}
+@media(max-width:700px){.dashboard-page{display:block;width:100%;padding:0 12px 18px}.fn-sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;margin:0 -12px 8px;width:calc(100% + 24px);padding:12px 14px 10px;border-radius:0 0 18px 18px}.fn-brand{padding:0 5px 12px}.fn-brand-mark,.fn-brand-mark svg{width:29px;height:34px}.fn-brand strong{font-size:21px}.fn-brand small{font-size:8px}.fn-side-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.fn-side-link{min-height:42px;padding:0 7px;justify-content:center;gap:6px;font-size:10px}.fn-side-icon{width:auto;font-size:15px}.fn-notification-link{width:auto}.fn-side-link[aria-controls="profilePanel"],.fn-side-link[aria-controls="settingsPanel"]{margin:0}.fn-sidebar-divider{display:none}.fn-main{padding-top:3px}.fn-topbar{height:44px;margin:0 0 9px}.fn-profile-photo-button{width:38px;height:38px;min-width:38px}.fn-top-user-copy{font-size:10px}.fn-top-user-copy strong{font-size:10px}.fn-top-user-copy small{font-size:8px}.fn-hero{min-height:220px;padding:21px 18px;background-position:59% center}.fn-hero-content{width:80%}.fn-hero h1{font-size:35px}.fn-greeting{font-size:13px}.fn-hero-copy{font-size:11px;max-width:330px}.fn-hero-note{display:none}.fn-stats{grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.fn-stat{min-height:105px;padding:11px}.fn-stat-icon{width:38px;height:38px;margin-right:8px;font-size:17px}.fn-stat-label{height:39px;font-size:10px}.fn-stat-number{margin-left:46px;font-size:22px}.fn-stat-meta{margin-left:46px;font-size:8px}.fn-wave{width:48px;right:6px}.fn-content-grid{margin-top:9px;gap:9px}.fn-panel-head{padding:12px 12px 9px}.fn-panel-title{font-size:13px}.fn-panel-sub{font-size:9px}.fn-report{gap:7px;min-height:60px;padding:5px}.fn-report-img{width:58px;height:47px;flex-basis:58px}.fn-report-title{font-size:10px}.fn-report-meta{font-size:8px}.fn-status{padding:5px 6px;font-size:8px}.fn-report-arrow{display:none}.fn-right-stack{grid-template-columns:1fr}.fn-category-content{grid-template-columns:115px 1fr}.fn-donut{width:105px;height:105px}.fn-dashboard-footer{font-size:8px}}
+@media(max-width:390px){.fn-side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.fn-side-link{justify-content:flex-start;padding:0 10px}.fn-report-img{display:none}.fn-status{font-size:7px}.fn-category-row{font-size:10px}.fn-category-row small{font-size:9px}}
+/* Final readability pass: keep supporting text legible without changing the layout. */
+.fn-side-link{font-size:15px}
+.fn-stat-label{font-size:14px}
+.fn-stat-meta{font-size:11px}
+.fn-panel-title{font-size:16px}
+.fn-panel-sub{font-size:12px}
+.fn-report-info{min-width:0;flex:1;overflow:hidden}
+.fn-report-title,.fn-report-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn-report-title{font-size:13px;font-weight:700}
+.fn-report-meta{font-size:11px;line-height:1.45}
+.fn-report-date,.fn-status{font-size:11px}
+.fn-period{font-size:11px;color:#d9e8fb}
+.fn-impact-tile b{font-size:16px}
+.fn-impact-tile small{font-size:10px}
+.fn-category-row{font-size:12px}
+.fn-category-row small,.fn-donut small{font-size:11px}
+.fn-category-empty{font-size:12px}
+.fn-top-user-copy,.fn-top-user-copy strong{font-size:13px}
+.fn-top-user-copy small{font-size:11px}
+body.fn-light-mode .fn-side-link{color:#334b69}
+body.fn-light-mode .fn-side-icon{color:#476a94}
+body.fn-light-mode .fn-side-link:hover,body.fn-light-mode .fn-notification-link:hover{background:#edf4ff;color:#173b70}
+body.fn-light-mode .fn-side-link.active{color:#fff}
+body.fn-light-mode .fn-side-link.active .fn-side-icon{color:#fff}
+body.fn-light-mode .fn-notification-link{color:#334b69!important}
+body.fn-light-mode .fn-top-user-copy{color:#243954}
+body.fn-light-mode .fn-top-user-copy small{color:#637894}
+body.fn-light-mode .fn-user-arrow{color:#526b89}
+body.fn-light-mode .fn-account-trigger:hover,body.fn-light-mode .fn-account-trigger[aria-expanded="true"]{background:#eaf2ff;border-color:#c8d9f0}
+body.fn-light-mode .fn-report{background:#f5f8fd;border-color:#dbe5f1;color:#1d304a}
+body.fn-light-mode .fn-report:hover{background:#edf4fd;border-color:#b9cce4}
+body.fn-light-mode .fn-report-title{color:#1b2d47}
+body.fn-light-mode .fn-report-meta{color:#536984}
+body.fn-light-mode .fn-report-date{color:#405875}
+body.fn-light-mode .fn-report-arrow{background:#e5eefb;color:#31567f}
+body.fn-light-mode .fn-status.submitted,body.fn-light-mode .fn-status.pending{background:#dceaff;color:#124a9b}
+body.fn-light-mode .fn-status.in-progress,body.fn-light-mode .fn-status.progress{background:#fff0d5;color:#805000}
+body.fn-light-mode .fn-status.resolved{background:#d8f5eb;color:#08674e}
+body.fn-light-mode .fn-status.rejected{background:#ffe1e6;color:#9b2940}
+body.fn-light-mode .fn-impact-tile.blue{background:#e3efff;color:#17477f}
+body.fn-light-mode .fn-impact-tile.green{background:#dcf5ed;color:#075b48}
+body.fn-light-mode .fn-impact-tile.amber{background:#fff0d8;color:#754800}
+body.fn-light-mode .fn-impact-tile.red{background:#ffe6eb;color:#85283d}
+body.fn-light-mode .fn-impact-tile small{color:inherit;opacity:.88}
+body.fn-light-mode .fn-impact-tile>span{background:rgba(255,255,255,.7)}
+body.fn-light-mode .fn-period{background:#eff5ff;color:#294e79;border-color:#c8d9ef}
+body.fn-light-mode .fn-category-row{color:#263d5a}
+body.fn-light-mode .fn-category-row small{color:#4b6380}
+body.fn-light-mode .fn-category-empty{color:#526985}
+body.fn-light-mode .fn-donut::before{background:#fff;border-color:#d6e1ef}
+body.fn-light-mode .fn-donut b{color:#172b46}
+body.fn-light-mode .fn-donut small{color:#526985}
+body.fn-light-mode .fn-empty-reports{color:#526985}
+body.fn-light-mode .fn-empty-reports strong{color:#1c304b}
+@media(max-width:940px){.fn-side-link{font-size:13px}}
+@media(max-width:700px){.fn-side-link{font-size:11px}.fn-stat-label{font-size:11px}.fn-stat-meta{font-size:9px}.fn-panel-title{font-size:14px}.fn-panel-sub{font-size:10px}.fn-report-title{font-size:11px}.fn-report-meta{font-size:9px}.fn-report-date,.fn-status{font-size:9px}.fn-impact-tile b{font-size:15px}.fn-impact-tile small{font-size:9px}.fn-category-row{font-size:11px}.fn-category-row small,.fn-donut small{font-size:10px}}
+@media(max-width:390px){.fn-status{font-size:8px}.fn-category-row{font-size:10px}.fn-category-row small{font-size:9px}}
+.fn-period{font-family:inherit;cursor:pointer;max-width:125px}
+select.fn-period option{color:#172b46;background:#fff}
+</style>
+
+</head>
+
+<body data-fixnear-theme="{{ fixnear_theme|default('dark') }}">
+
+<!-- Profile photo lightbox -->
+<div class="fn-photo-lightbox" id="profilePhotoLightbox" aria-hidden="true">
+  <div class="fn-photo-lightbox-inner">
+    <button class="fn-photo-lightbox-close" id="closeProfilePhotoLightbox"
+            type="button" aria-label="Close profile photo">×</button>
+    <img id="profilePhotoLightboxImage" alt="Profile photo">
+  </div>
+</div>
+
+<div class="dashboard-page">
+
+  <!-- SIDEBAR -->
+  <aside class="fn-sidebar">
+
+    <div class="fn-brand">
+      <div class="fn-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 42" fill="none"><path d="M18 40S2 23.2 2 15.3a16 16 0 1 1 32 0C34 23.2 18 40 18 40Z" fill="#10c7a2"/><circle cx="18" cy="15" r="10.5" fill="#0878ff"/><circle cx="18" cy="15" r="4.5" fill="#fff"/></svg></div>
+      <div>
+        <strong>Fix<span>Near</span></strong>
+        <small>Civic Issue Reporting</small>
+      </div>
+    </div>
+
+    <nav class="fn-side-nav">
+
+      <a class="fn-side-link active" href="/dashboard">
+        <span class="fn-side-icon">⌂</span>
+        Dashboard
+      </a>
+
+      <a class="fn-side-link" href="/report">
+        <span class="fn-side-icon">➤</span>
+        Report Issue
+      </a>
+
+      <a class="fn-side-link" href="/my-reports">
+        <span class="fn-side-icon">▤</span>
+        My Reports
+      </a>
+
+      <button class="fn-side-link fn-notification-link"
+              type="button"
+              id="notificationButton"
+              aria-label="Notifications"
+              title="Notifications">
+        <span class="fn-side-icon">♧</span>
+        <span>Notifications</span>
+        <span class="fn-top-notify" id="notificationBadge">0</span>
+      </button>
+
+      <span class="fn-sidebar-divider" aria-hidden="true"></span>
+
+      <button class="fn-side-link"
+              type="button"
+              id="sidebarAccountButton"
+              aria-controls="profilePanel"
+              aria-expanded="false"
+              style="border:0;background:transparent;cursor:pointer;text-align:left;">
+        <span class="fn-side-icon">♙</span>
+        Profile
+      </button>
+
+      <button class="fn-side-link"
+              type="button"
+              id="sidebarSettingsButton"
+              aria-controls="settingsPanel"
+              aria-expanded="false"
+              style="border:0;background:transparent;cursor:pointer;text-align:left;">
+        <span class="fn-side-icon">⚙</span>
+        Settings
+      </button>
+
+    </nav>
+
+  </aside>
+
+
+  <!-- MAIN -->
+  <main class="fn-main">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div role="status" style="margin:0 0 12px;padding:11px 14px;border:1px solid rgba(82,190,150,.35);border-radius:12px;background:rgba(29,145,105,.12);color:#dff9ee;font-size:12px;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- TOP BAR -->
+    <header class="fn-topbar">
+
+      <div class="fn-top-actions">
+
+        <button class="fn-user fn-profile-photo-button"
+                id="topProfilePhotoButton"
+                type="button"
+                aria-label="View profile photo"
+                title="View profile photo">
+          <div class="fn-avatar{% if profile_image %} has-image{% endif %}" id="topAvatarPreview">
+            <img class="fn-top-avatar-image" id="topAvatarImage"
+                 {% if profile_image %}src="{{ url_for('static', filename=profile_image) }}"{% endif %}
+                 alt="Profile image">
+            <span class="fn-top-avatar-initial">{{ session["user_name"][0]|upper }}</span>
+          </div>
+        </button>
+        <button class="fn-account-trigger" id="accountMenuButton" type="button"
+                aria-controls="accountDropdown" aria-haspopup="true" aria-expanded="false">
+          <span class="fn-top-user-copy">
+            <strong>{{ session["user_name"] }}</strong>
+            <small>Citizen</small>
+          </span>
+          <span class="fn-user-arrow" aria-hidden="true">⌄</span>
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- HERO -->
+    <section class="fn-hero">
+
+      <div class="fn-city"></div>
+
+      <div class="fn-hero-content">
+
+        <div class="fn-greeting">
+          Good evening,
+        </div>
+
+        <h1>
+          {{ session["user_name"] }}! 👋
+        </h1>
+
+        <p class="fn-hero-copy">
+          Together, let's make our neighborhood cleaner,
+          safer and better. Report civic issues, share their
+          location and track what happens next.
+        </p>
+</div>
+
+      <div class="fn-hero-note">
+        <strong>“A Cleaner City<br>Starts With You”</strong>
+        <p>
+          A cleaner tomorrow starts with your report.
+          Help your neighborhood become better, one issue at a time.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- STATS -->
+    <section class="fn-stats">
+
+      <div class="fn-stat">
+        <div class="fn-stat-icon">▤</div>
+        <div class="fn-stat-label">Total Reports</div>
+        <div class="fn-stat-number">
+          {{ stats.total_reports or 0 }}
+        </div>
+        <div class="fn-stat-meta fn-up">
+          ↗ Your submitted reports
+        </div>
+        <div class="fn-wave" style="color:#3d8bff"></div>
+      </div>
+
+      <div class="fn-stat">
+        <div class="fn-stat-icon">🛠️</div>
+        <div class="fn-stat-label">In Progress</div>
+        <div class="fn-stat-number">
+          {{ stats.issues_being_fixed or 0 }}
+        </div>
+        <div class="fn-stat-meta fn-work">
+          ◉ In Progress
+        </div>
+        <div class="fn-wave" style="color:#9b68ff"></div>
+      </div>
+
+      <div class="fn-stat">
+        <div class="fn-stat-icon">✓</div>
+        <div class="fn-stat-label">Resolved Issues</div>
+        <div class="fn-stat-number">
+          {{ stats.resolved_issues or 0 }}
+        </div>
+        <div class="fn-stat-meta fn-up">
+          ↗ Successfully resolved
+        </div>
+        <div class="fn-wave" style="color:#20d69a"></div>
+      </div>
+
+      <div class="fn-stat">
+        <div class="fn-stat-icon">×</div>
+        <div class="fn-stat-label">Rejected</div>
+        <div class="fn-stat-number">
+          {{ stats.rejected_issues or 0 }}
+        </div>
+        <div class="fn-stat-meta fn-down">
+          × Reports declined
+        </div>
+        <div class="fn-wave" style="color:#ff4d70"></div>
+      </div>
+
+    </section>
+
+
+    <!-- REPORTS AND IMPACT -->
+    <section class="fn-content-grid">
+      <div class="fn-panel fn-recent-panel">
+        <div class="fn-panel-head">
+          <div>
+            <div class="fn-panel-title">▣ &nbsp;Recent Reports</div>
+            <div class="fn-panel-sub">Your recently submitted civic issues.</div>
+          </div>
+          <a href="/my-reports" class="fn-see">View All →</a>
+        </div>
+        <div class="fn-reports">
+          {% for report in recent_reports %}
+          {% set status_key = (report.status or 'submitted')|lower|replace(' ', '-')|replace('_', '-') %}
+          <a class="fn-report" href="{{ url_for('report_details', issue_id=report.issue_id) }}">
+            {% if report.image_path %}
+            <img class="fn-report-img" src="{{ url_for('static', filename=report.image_path) }}" alt="{{ report.category }} report photo">
+            {% else %}
+            <span class="fn-report-img fn-report-placeholder" aria-hidden="true">▧</span>
+            {% endif %}
+            <span class="fn-report-info">
+              <span class="fn-report-title">{{ report.category }}{% if report.location_name %} at {{ report.location_name }}{% else %} report{% endif %}</span>
+              <span class="fn-report-meta">⌖ {{ report.location_name or 'Location not provided' }}</span>
+            </span>
+            <span class="fn-report-date">▣ {{ report.created_at.strftime('%d %b %Y') if report.created_at else '' }}</span>
+            <span class="fn-status {{ status_key }}">{{ report.status or 'Submitted' }}</span>
+            <span class="fn-report-arrow">→</span>
+          </a>
+          {% else %}
+          <div class="fn-empty-reports">
+            <span>▤</span><strong>No reports yet</strong>
+            <small>Your civic reports will appear here.</small>
+            <a href="/report">Submit your first report →</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="fn-right-stack">
+        <section class="fn-panel fn-impact-panel">
+          <div class="fn-panel-head">
+            <div><div class="fn-panel-title">🍃 &nbsp;My Impact</div><div class="fn-panel-sub">Your contribution to a better city.</div></div>
+            <select class="fn-period" data-period-filter="impact_period" aria-label="Filter my impact by period">
+              <option value="this_month" {{ 'selected' if impact_period == 'this_month' else '' }}>This Month</option>
+              <option value="last_month" {{ 'selected' if impact_period == 'last_month' else '' }}>Last Month</option>
+              <option value="this_year" {{ 'selected' if impact_period == 'this_year' else '' }}>This Year</option>
+              <option value="all_time" {{ 'selected' if impact_period == 'all_time' else '' }}>All Time</option>
+            </select>
+          </div>
+          <div class="fn-impact-grid">
+            <div class="fn-impact-tile blue"><span>▤</span><b>{{ stats.total_reports or 0 }}</b><small>Reports Submitted</small></div>
+            <div class="fn-impact-tile green"><span>✓</span><b>{{ stats.resolved_issues or 0 }}</b><small>Issues Resolved</small></div>
+            <div class="fn-impact-tile amber"><span>◷</span><b>{{ stats.issues_being_fixed or 0 }}</b><small>Under Progress</small></div>
+            <div class="fn-impact-tile red"><span>×</span><b>{{ stats.rejected_issues or 0 }}</b><small>Rejected</small></div>
+          </div>
+        </section>
+
+        <section class="fn-panel fn-category-panel">
+          <div class="fn-panel-head">
+            <div><div class="fn-panel-title">▣ &nbsp;Issues by Category</div></div>
+            <select class="fn-period" data-period-filter="category_period" aria-label="Filter report categories by period">
+              <option value="this_month" {{ 'selected' if category_period == 'this_month' else '' }}>This Month</option>
+              <option value="last_month" {{ 'selected' if category_period == 'last_month' else '' }}>Last Month</option>
+              <option value="this_year" {{ 'selected' if category_period == 'this_year' else '' }}>This Year</option>
+              <option value="all_time" {{ 'selected' if category_period == 'all_time' else '' }}>All Time</option>
+            </select>
+          </div>
+          <div class="fn-category-content">
+            <div class="fn-donut" style="--category-chart: {{ category_gradient }}">
+              <span><b>{{ category_total }}</b><small>Total</small></span>
+            </div>
+            <div class="fn-category-legend">
+              {% for category in category_stats %}
+              <div class="fn-category-row"><i style="--category-color:{{ category.color }}"></i><span>{{ category.category }}</span><small>{{ category.total }} ({{ category.percent }}%)</small></div>
+              {% else %}
+              <div class="fn-category-empty">Your report categories will appear here.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <footer class="fn-dashboard-footer"><span>✦ FixNear • Civic Issue Reporting Platform</span><span>Report. Track. Resolve.</span></footer>
+
+  </main>
+
+</div>
+
+
+<!-- EXISTING NOTIFICATION PANEL / ACCOUNT DROPDOWN -->
+<!-- These are kept separately so the original JS selectors continue to work. -->
+
+
+<!-- =========================================================
+     PROFILE DRAWER
+========================================================= -->
+<div class="fn-overlay" id="profilePanel" aria-hidden="true">
+  <aside class="fn-drawer" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+
+    <div class="fn-drawer-head">
+      <div>
+        <div class="fn-drawer-title" id="profileTitle">My Profile</div>
+        <div class="fn-drawer-sub">Your FixNear citizen account</div>
+      </div>
+      <button class="fn-close" type="button" data-close-panel="profilePanel">×</button>
+    </div>
+
+    <div class="fn-profile-card">
+      <div class="fn-profile-main">
+        <div class="fn-profile-avatar{% if profile_image %} has-image{% endif %}" id="profileAvatarPreview">
+          <img id="profileImagePreview"
+               {% if profile_image %}src="{{ url_for('static', filename=profile_image) }}"{% endif %}
+               alt="Profile image">
+          <span class="fn-profile-initial">{{ session["user_name"][0]|upper }}</span>
+        </div>
+        <div>
+          <div class="fn-profile-name">{{ session["user_name"] }}</div>
+          <div class="fn-profile-role">Citizen • FixNear Community</div>
+        </div>
+      </div>
+
+      <div class="fn-profile-image-actions">
+        <label class="fn-profile-image-btn" for="profileImageInput">
+          🖼️ Add Profile Image
+        </label>
+        <button type="button"
+                class="fn-profile-image-btn danger"
+                id="removeProfileImage">
+          Remove
+        </button>
+        <input type="file"
+               id="profileImageInput"
+               accept="image/*"
+               hidden>
+      </div>
+      <div class="fn-profile-image-note">
+        Your profile picture is securely saved for your FixNear account and appears on your dashboard whenever you log in.
+      </div>
+
+      <div class="fn-info-list">
+        <div class="fn-info-row">
+          <span class="fn-info-label">Full Name</span>
+          <span class="fn-info-value">{{ session["user_name"] }}</span>
+        </div>
+        <div class="fn-info-row">
+          <span class="fn-info-label">User ID</span>
+          <span class="fn-info-value">#{{ session["user_id"] }}</span>
+        </div>
+        <div class="fn-info-row">
+          <span class="fn-info-label">Role</span>
+          <span class="fn-info-value">{{ session["user_role"] }}</span>
+        </div>
+        <div class="fn-info-row">
+          <span class="fn-info-label">Account Status</span>
+          <span class="fn-info-value">
+            <span class="fn-status-pill">Active</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-settings-section">
+      <div class="fn-setting-heading">Your FixNear Activity</div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">Reports Submitted</span>
+        <span class="fn-info-value">{{ stats.total_reports or 0 }}</span>
+      </div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">Issues Being Fixed</span>
+        <span class="fn-info-value">{{ stats.issues_being_fixed or 0 }}</span>
+      </div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">Resolved Issues</span>
+        <span class="fn-info-value">{{ stats.resolved_issues or 0 }}</span>
+      </div>
+    </div>
+</aside>
+</div>
+
+
+<!-- =========================================================
+     SETTINGS DRAWER
+========================================================= -->
+<div class="fn-overlay" id="settingsPanel" aria-hidden="true">
+  <aside class="fn-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+
+    <div class="fn-drawer-head">
+      <div>
+        <div class="fn-drawer-title" id="settingsTitle">Settings</div>
+        <div class="fn-drawer-sub">Personalize your FixNear dashboard</div>
+      </div>
+      <button class="fn-close" type="button" data-close-panel="settingsPanel">×</button>
+    </div>
+
+    <div class="fn-settings-section">
+      <div class="fn-setting-heading">Appearance</div>
+
+      <div class="fn-theme-options">
+
+        <button type="button"
+                class="fn-theme-option active"
+                id="darkThemeOption">
+          <div class="fn-theme-preview dark"></div>
+          🌙 Dark Mode
+        </button>
+
+        <button type="button"
+                class="fn-theme-option"
+                id="lightThemeOption">
+          <div class="fn-theme-preview light"></div>
+          ☀️ Day Mode
+        </button>
+
+      </div>
+    </div>
+
+    <div class="fn-settings-section">
+
+      <div class="fn-setting-heading">Dashboard Preferences</div>
+
+      <div class="fn-setting-row">
+        <div class="fn-setting-copy">
+          <strong>Animated Interface</strong>
+          <span>Enable dashboard motion and hover effects.</span>
+        </div>
+        <button type="button"
+                class="fn-toggle on"
+                id="animationToggle"
+                aria-label="Toggle animations"></button>
+      </div>
+
+      <div class="fn-setting-row">
+        <div class="fn-setting-copy">
+          <strong>Notification Alerts</strong>
+          <span>Keep notification indicators visible.</span>
+        </div>
+        <button type="button"
+                class="fn-toggle on"
+                id="notificationToggle"
+                aria-label="Toggle notification alerts"></button>
+      </div>
+
+      <div class="fn-setting-row">
+        <div class="fn-setting-copy">
+          <strong>Compact View</strong>
+          <span>Use a tighter dashboard layout.</span>
+        </div>
+        <button type="button"
+                class="fn-toggle"
+                id="compactToggle"
+                aria-label="Toggle compact view"></button>
+      </div>
+
+    </div>
+
+    <div class="fn-settings-section">
+      <div class="fn-setting-heading">Connected Accounts</div>
+      <div class="fn-setting-row">
+        <div class="fn-setting-copy">
+          <strong>Google</strong>
+          <span>{{ 'Connected' if 'google' in connected_providers else 'Not connected' }}</span>
+        </div>
+        {% if 'google' in connected_providers %}
+        <form method="post" action="{{ url_for('disconnect_social_account', provider='google') }}">
+          <input type="hidden" name="csrf_token" value="{{ settings_csrf_token }}">
+          <button class="fn-secondary" type="submit">Disconnect</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('connect_google') }}">
+          <input type="hidden" name="csrf_token" value="{{ settings_csrf_token }}">
+          <button class="fn-secondary" type="submit">Connect</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="fn-setting-row">
+        <div class="fn-setting-copy">
+          <strong>Facebook</strong>
+          <span>{{ 'Connected' if 'facebook' in connected_providers else 'Not connected' }}</span>
+        </div>
+        {% if 'facebook' in connected_providers %}
+        <form method="post" action="{{ url_for('disconnect_social_account', provider='facebook') }}">
+          <input type="hidden" name="csrf_token" value="{{ settings_csrf_token }}">
+          <button class="fn-secondary" type="submit">Disconnect Facebook</button>
+        </form>
+        {% else %}
+          {% if facebook_configured %}
+          <form method="post" action="{{ url_for('connect_facebook') }}">
+            <input type="hidden" name="csrf_token" value="{{ settings_csrf_token }}">
+            <button class="fn-secondary" type="submit">Connect Facebook</button>
+          </form>
+          {% else %}
+          <a class="fn-secondary" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer" aria-label="Open Meta for Developers to configure Facebook Login">Facebook setup required ↗</a>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if not facebook_configured and 'facebook' not in connected_providers %}
+      <div style="margin:-8px 0 14px;color:#8ea2bf;font-size:11px;">
+        {% if facebook_redirect_uri %}
+        Add this exact URL to your Meta app's Valid OAuth Redirect URIs: <code>{{ facebook_redirect_uri }}</code>.
+        {% else %}
+        {{ facebook_redirect_uri_error or 'Open FixNear through its public HTTPS address to see the callback URL.' }}
+        {% endif %}
+        Then set <code>FACEBOOK_APP_ID</code>, <code>FACEBOOK_APP_SECRET</code>, and <code>FACEBOOK_GRAPH_VERSION</code> in <code>.env</code>, and restart FixNear.
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="fn-settings-section">
+
+      <div class="fn-setting-heading">About FixNear</div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">Platform</span>
+        <span class="fn-info-value">Civic Issue Reporting</span>
+      </div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">AI Categories</span>
+        <span class="fn-info-value">5</span>
+      </div>
+
+      <div class="fn-info-row">
+        <span class="fn-info-label">Dashboard</span>
+        <span class="fn-info-value">Citizen</span>
+      </div>
+
+    </div>
+
+    <div class="fn-settings-section">
+
+      <div class="fn-setting-heading">Account Actions</div>
+
+      <div class="fn-account-actions">
+
+        <a href="/logout"
+           class="fn-secondary"
+           style="text-decoration:none">
+          ↪ Logout
+        </a>
+
+        <a href="/deactivate-account"
+           class="fn-secondary fn-danger"
+           style="text-decoration:none">
+          🛡️ Deactivate Account
+        </a>
+
+        <a href="{{ url_for('delete_account') }}"
+           class="fn-secondary fn-danger"
+           style="text-decoration:none">
+          🗑️ Delete Account
+        </a>
+
+      </div>
+
+    </div>
+
+  </aside>
+</div>
+
+<div class="notification-panel"
+     id="notificationPanel"
+     aria-hidden="true"
+     style="display:none;position:fixed;right:25px;top:82px;width:370px;max-width:calc(100vw - 30px);z-index:9000;max-height:75vh;overflow:auto;border-radius:18px;">
+
+  <div class="notification-header"
+       style="display:flex;justify-content:space-between;align-items:center;padding:15px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <strong>Notifications</strong>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button type="button"
+              class="mark-all-btn"
+              id="markAllReadButton"
+              style="border:0;background:transparent;color:#70a3ff;cursor:pointer">
+        Mark all as read
+      </button>
+      <button type="button"
+              id="closeNotificationButton"
+              aria-label="Close notifications"
+              style="width:28px;height:28px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.04);color:#9fb3d0;cursor:pointer">
+        ×
+      </button>
+    </div>
+  </div>
+
+  <div class="notification-list"
+       id="notificationList">
+    <div class="notification-loading" style="padding:18px">
+      Loading notifications...
+    </div>
+  </div>
+
+</div>
+
+
+<div class="account-dropdown"
+     id="accountDropdown"
+     aria-hidden="true"
+     aria-labelledby="accountMenuButton"
+     style="display:none;position:fixed;right:25px;top:82px;width:280px;z-index:9000;border-radius:18px;overflow:hidden;">
+
+  <div class="account-dropdown-header"
+       style="display:flex;gap:11px;align-items:center;padding:17px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="account-avatar account-avatar-large"
+         id="accountAvatarPreview"
+         style="width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:#4f8cff;color:#fff;overflow:hidden">
+      <img id="accountAvatarImage" alt="Profile image">
+      <span class="account-avatar-initial">{{ session["user_name"][0]|upper }}</span>
+    </div>
+    <div>
+      <strong>{{ session["user_name"] }}</strong>
+      <span style="display:block;font-size:10px">Citizen</span>
+    </div>
+  </div>
+
+  <div class="account-info-box" style="padding:13px 17px">
+    <div class="account-info-row" style="display:flex;justify-content:space-between;padding:7px 0">
+      <span>Name</span>
+      <strong>{{ session["user_name"] }}</strong>
+    </div>
+    <div class="account-info-row" style="display:flex;justify-content:space-between;padding:7px 0">
+      <span>User ID</span>
+      <strong>#{{ session["user_id"] }}</strong>
+    </div>
+    <div class="account-info-row" style="display:flex;justify-content:space-between;padding:7px 0">
+      <span>Role</span>
+      <strong>{{ session["user_role"] }}</strong>
+    </div>
+  </div>
+
+  <div style="padding:8px 10px 11px;border-top:1px solid rgba(255,255,255,.08)">
+    <a href="/deactivate-account"
+       class="account-dropdown-item"
+       style="display:flex;gap:8px;padding:10px;border-radius:10px;text-decoration:none">
+      🛡️ Deactivate Account
+    </a>
+    <a href="/logout"
+       class="account-dropdown-item"
+       style="display:flex;gap:8px;padding:10px;border-radius:10px;text-decoration:none">
+      ↪ Logout
+    </a>
+  </div>
+
+</div>
+
+
+<script>
+/* =========================================================
+   UI ENHANCEMENTS
+   Existing notification/account JS from the current dashboard
+   is appended below and remains the source of API behavior.
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function(){
+
+  /* Notification open/close behavior is handled by the notification
+     module below. Avoid forwarding the click twice. */
+
+  /* ---------------------------------------------------------
+     Profile + Settings drawers
+  --------------------------------------------------------- */
+  const sideProfile = document.getElementById("sidebarAccountButton");
+  const sideSettings = document.getElementById("sidebarSettingsButton");
+  const profilePanel = document.getElementById("profilePanel");
+  const settingsPanel = document.getElementById("settingsPanel");
+
+  function openDrawer(panel){
+    if(!panel) return;
+    document.querySelectorAll(".fn-overlay.open").forEach(function(other){
+      if(other !== panel) other.classList.remove("open");
+    });
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+
+    if(sideProfile){
+      sideProfile.setAttribute(
+        "aria-expanded",
+        panel === profilePanel ? "true" : "false"
+      );
+    }
+    if(sideSettings){
+      sideSettings.setAttribute(
+        "aria-expanded",
+        panel === settingsPanel ? "true" : "false"
+      );
+    }
+  }
+
+  function closeDrawers(){
+    document.querySelectorAll(".fn-overlay.open").forEach(function(panel){
+      panel.classList.remove("open");
+      panel.setAttribute("aria-hidden","true");
+    });
+    document.body.style.overflow = "";
+
+    if(sideProfile) sideProfile.setAttribute("aria-expanded","false");
+    if(sideSettings) sideSettings.setAttribute("aria-expanded","false");
+  }
+
+  if(sideProfile){
+    sideProfile.addEventListener("click", function(){
+      openDrawer(profilePanel);
+    });
+  }
+
+  if(sideSettings){
+    sideSettings.addEventListener("click", function(){
+      openDrawer(settingsPanel);
+    });
+  }
+
+  document.querySelectorAll("[data-close-panel]").forEach(function(button){
+    button.addEventListener("click", closeDrawers);
+  });
+
+  document.querySelectorAll(".fn-overlay").forEach(function(overlay){
+    overlay.addEventListener("click", function(event){
+      if(event.target === overlay) closeDrawers();
+    });
+  });
+
+  document.addEventListener("keydown", function(event){
+    if(event.key === "Escape") closeDrawers();
+  });
+
+  /* ---------------------------------------------------------
+     Appearance settings — ACCOUNT BASED
+     Theme is saved in MySQL for the logged-in user.
+  --------------------------------------------------------- */
+  const darkThemeOption =
+    document.getElementById("darkThemeOption");
+
+  const lightThemeOption =
+    document.getElementById("lightThemeOption");
+
+  const serverTheme =
+    document.body.dataset.fixnearTheme === "light"
+      ? "light"
+      : "dark";
+
+  function applyTheme(theme, saveToAccount = true){
+
+    const light = theme === "light";
+
+    document.body.classList.toggle(
+      "fn-light-mode",
+      light
+    );
+
+    document.body.dataset.fixnearTheme = theme;
+
+    if(darkThemeOption){
+      darkThemeOption.classList.toggle(
+        "active",
+        !light
+      );
+    }
+
+    if(lightThemeOption){
+      lightThemeOption.classList.toggle(
+        "active",
+        light
+      );
+    }
+
+    if(saveToAccount){
+
+      fetch("{{ url_for('save_user_theme') }}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({
+          theme: theme
+        })
+      })
+      .then(function(response){
+        if(!response.ok){
+          throw new Error("Theme could not be saved.");
+        }
+        return response.json();
+      })
+      .then(function(result){
+        if(!result.success){
+          throw new Error(
+            result.message || "Theme could not be saved."
+          );
+        }
+      })
+      .catch(function(error){
+        console.error(
+          "FixNear theme save error:",
+          error
+        );
+      });
+    }
+  }
+
+  /*
+   * IMPORTANT:
+   * Never read a shared localStorage theme here.
+   * The server-rendered value belongs to the logged-in account.
+   */
+  applyTheme(serverTheme, false);
+
+  if(darkThemeOption){
+    darkThemeOption.addEventListener(
+      "click",
+      function(){
+        applyTheme("dark", true);
+      }
+    );
+  }
+
+  if(lightThemeOption){
+    lightThemeOption.addEventListener(
+      "click",
+      function(){
+        applyTheme("light", true);
+      }
+    );
+  }
+
+  /* ---------------------------------------------------------
+     Animation setting
+  --------------------------------------------------------- */
+  const animationToggle = document.getElementById("animationToggle");
+  const savedAnimation =
+    localStorage.getItem("fixnear-dashboard-animations");
+
+  if(savedAnimation === "off"){
+    document.documentElement.classList.add("fn-no-animation");
+    animationToggle?.classList.remove("on");
+  }
+
+  if(animationToggle){
+    animationToggle.addEventListener("click", function(){
+      const enabled = animationToggle.classList.toggle("on");
+
+      document.documentElement.classList.toggle(
+        "fn-no-animation",
+        !enabled
+      );
+
+      localStorage.setItem(
+        "fixnear-dashboard-animations",
+        enabled ? "on" : "off"
+      );
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Notification preference
+  --------------------------------------------------------- */
+  const notificationToggle =
+    document.getElementById("notificationToggle");
+
+  const savedNotifications =
+    localStorage.getItem("fixnear-dashboard-notifications");
+
+  if(savedNotifications === "off"){
+    notificationToggle?.classList.remove("on");
+    document.querySelectorAll(
+      "#notificationBadge,#sidebarNotificationBadge,#notificationButton"
+    ).forEach(function(el){
+      el.style.display = "none";
+    });
+  }
+
+  if(notificationToggle){
+    notificationToggle.addEventListener("click", function(){
+      const enabled = notificationToggle.classList.toggle("on");
+
+      localStorage.setItem(
+        "fixnear-dashboard-notifications",
+        enabled ? "on" : "off"
+      );
+
+      if(!enabled){
+        document.querySelectorAll(
+          "#notificationBadge,#sidebarNotificationBadge"
+        ).forEach(function(el){
+          el.style.display = "none";
+        });
+      }
+    });
+  }
+
+
+  /* ---------------------------------------------------------
+     Profile photo — account/server based
+     Each logged-in user gets their own saved image.
+  --------------------------------------------------------- */
+  const topProfilePhotoButton =
+    document.getElementById("topProfilePhotoButton");
+  const profilePhotoLightbox =
+    document.getElementById("profilePhotoLightbox");
+  const profilePhotoLightboxImage =
+    document.getElementById("profilePhotoLightboxImage");
+  const closeProfilePhotoLightbox =
+    document.getElementById("closeProfilePhotoLightbox");
+
+  const profileImageInput =
+    document.getElementById("profileImageInput");
+  const profileImagePreview =
+    document.getElementById("profileImagePreview");
+  const profileAvatarPreview =
+    document.getElementById("profileAvatarPreview");
+  const topAvatarPreview =
+    document.getElementById("topAvatarPreview");
+  const topAvatarImage =
+    document.getElementById("topAvatarImage");
+  const accountAvatarPreview =
+    document.getElementById("accountAvatarPreview");
+  const accountAvatarImage =
+    document.getElementById("accountAvatarImage");
+  const removeProfileImage =
+    document.getElementById("removeProfileImage");
+
+  let currentProfileImage =
+    {% if profile_image %}{{ url_for('static', filename=profile_image)|tojson }}{% else %}null{% endif %};
+
+  function applyProfileImage(imageUrl){
+    const hasImage = !!imageUrl;
+    currentProfileImage = imageUrl || null;
+
+    if(profileImagePreview){
+      profileImagePreview.src = imageUrl || "";
+    }
+    if(profileAvatarPreview){
+      profileAvatarPreview.classList.toggle("has-image", hasImage);
+    }
+
+    if(topAvatarImage){
+      topAvatarImage.src = imageUrl || "";
+    }
+    if(topAvatarPreview){
+      topAvatarPreview.classList.toggle("has-image", hasImage);
+    }
+
+    if(accountAvatarImage){
+      accountAvatarImage.src = imageUrl || "";
+    }
+    if(accountAvatarPreview){
+      accountAvatarPreview.classList.toggle("has-image", hasImage);
+    }
+  }
+
+  function openProfilePhoto(){
+    if(!currentProfileImage) return;
+
+    if(profilePhotoLightboxImage){
+      profilePhotoLightboxImage.src = currentProfileImage;
+    }
+    if(profilePhotoLightbox){
+      profilePhotoLightbox.classList.add("open");
+      profilePhotoLightbox.setAttribute("aria-hidden","false");
+      document.body.style.overflow = "hidden";
+    }
+  }
+
+  function closeProfilePhoto(){
+    profilePhotoLightbox?.classList.remove("open");
+    profilePhotoLightbox?.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+  }
+
+  topProfilePhotoButton?.addEventListener("click", function(event){
+    event.preventDefault();
+    event.stopPropagation();
+    openProfilePhoto();
+  });
+
+  closeProfilePhotoLightbox?.addEventListener("click", closeProfilePhoto);
+
+  profilePhotoLightbox?.addEventListener("click", function(event){
+    if(event.target === profilePhotoLightbox) closeProfilePhoto();
+  });
+
+  document.addEventListener("keydown", function(event){
+    if(event.key === "Escape") closeProfilePhoto();
+  });
+
+  if(profileImageInput){
+    profileImageInput.addEventListener("change", async function(){
+      const file = this.files && this.files[0];
+      if(!file) return;
+
+      if(!file.type.startsWith("image/")){
+        alert("Please select an image file.");
+        this.value = "";
+        return;
+      }
+
+      if(file.size > 4 * 1024 * 1024){
+        alert("Please choose an image smaller than 4 MB.");
+        this.value = "";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("profile_image", file);
+
+      const button = document.querySelector(
+        'label[for="profileImageInput"]'
+      );
+      const originalText = button ? button.innerHTML : "";
+
+      try{
+        if(button){
+          button.innerHTML = "⏳ Saving...";
+          button.style.pointerEvents = "none";
+        }
+
+        const response = await fetch(
+          "{{ url_for('upload_profile_image') }}",
+          {
+            method: "POST",
+            body: formData,
+            headers: {
+              "X-Requested-With": "XMLHttpRequest"
+            }
+          }
+        );
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+          throw new Error(
+            result.message || "Unable to save profile picture."
+          );
+        }
+
+        applyProfileImage(result.image_url);
+      }catch(error){
+        console.error("Profile image upload error:", error);
+        alert(error.message || "Unable to save profile picture.");
+      }finally{
+        if(button){
+          button.innerHTML = originalText;
+          button.style.pointerEvents = "";
+        }
+        this.value = "";
+      }
+    });
+  }
+
+  if(removeProfileImage){
+    removeProfileImage.addEventListener("click", async function(){
+      if(!currentProfileImage) return;
+
+      try{
+        removeProfileImage.disabled = true;
+        removeProfileImage.textContent = "Removing...";
+
+        const response = await fetch(
+          "{{ url_for('remove_profile_image') }}",
+          {
+            method: "DELETE",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest"
+            }
+          }
+        );
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+          throw new Error(
+            result.message || "Unable to remove profile picture."
+          );
+        }
+
+        applyProfileImage("");
+        closeProfilePhoto();
+      }catch(error){
+        console.error("Profile image removal error:", error);
+        alert(error.message || "Unable to remove profile picture.");
+      }finally{
+        removeProfileImage.disabled = false;
+        removeProfileImage.textContent = "Remove";
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Compact view
+  --------------------------------------------------------- */
+  const compactToggle =
+    document.getElementById("compactToggle");
+
+  if(compactToggle){
+    compactToggle.addEventListener("click", function(){
+      const enabled = compactToggle.classList.toggle("on");
+      document.body.classList.toggle(
+        "fn-compact-mode",
+        enabled
+      );
+      localStorage.setItem(
+        "fixnear-dashboard-compact",
+        enabled ? "on" : "off"
+      );
+    });
+
+    if(localStorage.getItem("fixnear-dashboard-compact") === "on"){
+      compactToggle.classList.add("on");
+      document.body.classList.add("fn-compact-mode");
+    }
+  }
+
+  /* Count-up effect */
+  document.querySelectorAll(".fn-stat-number").forEach(function(el){
+    const target = Number(el.textContent.trim());
+    if(!Number.isFinite(target) || target <= 0) return;
+
+    let start = null;
+    const duration = 850;
+
+    function frame(now){
+      if(!start) start = now;
+      const p = Math.min((now-start)/duration,1);
+      const eased = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(target*eased);
+      if(p<1) requestAnimationFrame(frame);
+    }
+
+    el.textContent = "0";
+    requestAnimationFrame(frame);
+  });
+
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const accountButton = document.getElementById("accountMenuButton");
+    const accountDropdown = document.getElementById("accountDropdown");
+
+    if (accountButton && accountDropdown) {
+
+        accountButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen =
+                accountDropdown.classList.toggle("open");
+
+            accountButton.setAttribute(
+                "aria-expanded",
+                isOpen ? "true" : "false"
+            );
+
+            accountDropdown.setAttribute(
+                "aria-hidden",
+                isOpen ? "false" : "true"
+            );
+        });
+
+        accountDropdown.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+
+        document.addEventListener("click", function () {
+            accountDropdown.classList.remove("open");
+            accountButton.setAttribute("aria-expanded", "false");
+            accountDropdown.setAttribute("aria-hidden", "true");
+        });
+    }
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const button = document.getElementById("notificationButton");
+    const panel = document.getElementById("notificationPanel");
+    const badge = document.getElementById("notificationBadge");
+    const list = document.getElementById("notificationList");
+    const markAllButton = document.getElementById("markAllReadButton");
+
+    if (!button || !panel || !badge || !list || !markAllButton) {
+        return;
+    }
+
+    function escapeHtml(value) {
+        const div = document.createElement("div");
+        div.textContent = value ?? "";
+        return div.innerHTML;
+    }
+
+    function formatNotificationTime(value) {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString([], {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function updateBadge(count) {
+        const unread = Number(count) || 0;
+
+        if (unread > 0) {
+            badge.textContent = unread > 99 ? "99+" : unread;
+            badge.style.display = "inline-flex";
+        } else {
+            badge.textContent = "0";
+            badge.style.display = "none";
+        }
+    }
+
+    async function loadUnreadCount() {
+        try {
+            const response = await fetch("/notifications/unread-count", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            updateBadge(data.unread_count);
+        } catch (error) {
+            console.error("Notification count error:", error);
+        }
+    }
+
+    async function loadNotifications() {
+        list.innerHTML = `
+            <div class="notification-loading">
+                Loading notifications...
+            </div>
+        `;
+
+        try {
+            const response = await fetch("/notifications", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to load notifications");
+            }
+
+            const data = await response.json();
+            const notifications = data.notifications || [];
+
+            updateBadge(data.unread_count);
+
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="notification-empty">
+                        🔔 No notifications yet.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = notifications.map(notification => {
+                const messageText = String(notification.message || "").toLowerCase();
+                const statusClass = messageText.includes("resolved")
+                    ? "resolved"
+                    : (messageText.includes("in progress") || messageText.includes("progress")
+                        ? "progress"
+                        : "new-report");
+                const stateClass = `${notification.is_read ? "read" : "unread"} ${statusClass}`;
+
+                return `
+                    <button type="button"
+                            class="notification-item ${stateClass}"
+                            data-id="${Number(notification.notification_id)}"
+                            data-issue-id="${Number(notification.issue_id)}"
+                            data-read="${notification.is_read ? "1" : "0"}">
+
+                        <span class="notification-message">
+                            ${escapeHtml(notification.message)}
+                        </span>
+
+                        <span class="notification-time">
+                            ${escapeHtml(formatNotificationTime(notification.created_at))}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".notification-item").forEach(item => {
+                item.addEventListener("click", handleNotificationClick);
+            });
+
+        } catch (error) {
+            console.error("Notification loading error:", error);
+
+            list.innerHTML = `
+                <div class="notification-empty">
+                    Unable to load notifications right now.
+                </div>
+            `;
+        }
+    }
+
+    async function markAsRead(notificationId) {
+        try {
+            const response = await fetch(
+                `/notifications/mark-read/${notificationId}`,
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            return response.ok;
+        } catch (error) {
+            console.error("Mark notification read error:", error);
+            return false;
+        }
+    }
+
+    async function handleNotificationClick(event) {
+        const item = event.currentTarget;
+        const notificationId = item.dataset.id;
+        const issueId = item.dataset.issueId;
+        const alreadyRead = item.dataset.read === "1";
+
+        if (!alreadyRead) {
+            await markAsRead(notificationId);
+        }
+
+        // Open the citizen's related report.
+        window.location.href = `/report-details/${issueId}`;
+    }
+
+    async function markAllAsRead() {
+        try {
+            const response = await fetch("/notifications/mark-all-read", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to mark all notifications as read");
+            }
+
+            updateBadge(0);
+            await loadNotifications();
+
+        } catch (error) {
+            console.error("Mark all notifications read error:", error);
+        }
+    }
+
+    function openNotifications(){
+        const accountDropdown = document.getElementById("accountDropdown");
+
+        if(accountDropdown){
+            accountDropdown.style.display = "none";
+            accountDropdown.setAttribute("aria-hidden","true");
+        }
+
+        panel.classList.add("open");
+        panel.style.display = "block";
+        button.setAttribute("aria-expanded", "true");
+        panel.setAttribute("aria-hidden", "false");
+        loadNotifications();
+    }
+
+    function closeNotifications(){
+        panel.classList.remove("open");
+        panel.style.display = "none";
+        button.setAttribute("aria-expanded", "false");
+        panel.setAttribute("aria-hidden", "true");
+    }
+
+    button.addEventListener("click", function(event){
+        event.stopPropagation();
+
+        if(panel.classList.contains("open")){
+            closeNotifications();
+        }else{
+            openNotifications();
+        }
+    });
+
+    const sideNotificationButton =
+        document.getElementById("sidebarNotificationButton");
+
+    if(sideNotificationButton){
+        sideNotificationButton.addEventListener("click", function(event){
+            event.stopPropagation();
+
+            if(panel.classList.contains("open")){
+                closeNotifications();
+            }else{
+                openNotifications();
+            }
+        });
+    }
+
+    const closeNotificationButton =
+        document.getElementById("closeNotificationButton");
+
+    if(closeNotificationButton){
+        closeNotificationButton.addEventListener("click", function(event){
+            event.stopPropagation();
+            closeNotifications();
+        });
+    }
+
+    panel.addEventListener("click", function(event){
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click", function(){
+        closeNotifications();
+    });
+
+    markAllButton.addEventListener("click", markAllAsRead);
+
+    // Show the unread count when the dashboard loads.
+    loadUnreadCount();
+
+    // Refresh the count periodically while the dashboard is open.
+    setInterval(loadUnreadCount, 30000);
+});
+</script>
+
+
+<script>
+/* =========================================================
+   FIXNEAR DASHBOARD MICRO-INTERACTIONS
+   Visual only — existing notification/account logic stays.
+========================================================= */
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* Gentle number count-up for dashboard statistics. */
+    document.querySelectorAll(".stat-number").forEach(function (element) {
+        const raw = element.textContent.trim();
+        const target = Number(raw);
+
+        if (!Number.isFinite(target) || target < 1) {
+            return;
+        }
+
+        const duration = 750;
+        const startTime = performance.now();
+
+        function animateNumber(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            element.textContent = Math.round(target * eased);
+
+            if (progress < 1) {
+                requestAnimationFrame(animateNumber);
+            } else {
+                element.textContent = target;
+            }
+        }
+
+        element.textContent = "0";
+        requestAnimationFrame(animateNumber);
+    });
+
+    /* Add a small ripple-like feedback to dashboard buttons. */
+    document.querySelectorAll(".primary-btn, .secondary-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            button.classList.add("fn-clicked");
+
+            setTimeout(function () {
+                button.classList.remove("fn-clicked");
+            }, 260);
+        });
+    });
+
+});
+</script>
+
+
+
+<script>
+/* =========================================================
+   FIXNEAR — CURRENT LOCATION
+   Uses the browser's geolocation and reverse geocoding.
+   No Gangavathi fallback is used, so the dashboard will not
+   silently display a wrong hard-coded location.
+========================================================= */
+document.addEventListener("DOMContentLoaded", function () {
+
+    const locationName = document.getElementById("fn-current-location");
+    const locationStatus = document.getElementById("fn-location-status");
+
+    if (!locationName || !locationStatus) {
+        return;
+    }
+
+    function setLocationStatus(message) {
+        locationStatus.textContent = message;
+    }
+
+    function showLocationFailure(message) {
+        locationName.textContent = "Location unavailable";
+        setLocationStatus(message);
+    }
+
+    function getBestAddress(address) {
+        if (!address) {
+            return "";
+        }
+
+        const place =
+            address.city ||
+            address.town ||
+            address.municipality ||
+            address.village ||
+            address.suburb ||
+            address.county ||
+            "";
+
+        const state = address.state || "";
+
+        if (place && state) {
+            return place + ", " + state;
+        }
+
+        return place || state || "";
+    }
+
+    async function reverseGeocode(latitude, longitude) {
+
+        const url =
+            "https://nominatim.openstreetmap.org/reverse" +
+            "?format=jsonv2" +
+            "&lat=" + encodeURIComponent(latitude) +
+            "&lon=" + encodeURIComponent(longitude) +
+            "&zoom=12" +
+            "&addressdetails=1";
+
+        const response = await fetch(url, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Reverse geocoding failed");
+        }
+
+        const data = await response.json();
+        const place = getBestAddress(data.address);
+
+        if (!place) {
+            throw new Error("Location name unavailable");
+        }
+
+        return place;
+    }
+
+    function useCurrentPosition(position) {
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = Math.round(position.coords.accuracy || 0);
+
+        locationName.textContent = "Finding location...";
+        setLocationStatus(
+            accuracy > 0
+                ? "📍 GPS detected • accuracy about " + accuracy + " m"
+                : "📍 GPS location detected"
+        );
+
+        reverseGeocode(latitude, longitude)
+            .then(function (place) {
+                locationName.textContent = place;
+                setLocationStatus("✓ Current browser location");
+            })
+            .catch(function (error) {
+                console.warn("FixNear dashboard reverse geocoding error:", error);
+                locationName.textContent = "Current location detected";
+                setLocationStatus(
+                    "📍 GPS coordinates detected, but the area name could not be loaded."
+                );
+            });
+    }
+
+    function locationError(error) {
+
+        console.warn("FixNear dashboard location error:", error);
+
+        if (error && error.code === 1) {
+            showLocationFailure(
+                "🔒 Location permission is blocked. Allow location access in your browser."
+            );
+            return;
+        }
+
+        if (error && error.code === 2) {
+            showLocationFailure(
+                "⚠️ Your device could not determine the current location."
+            );
+            return;
+        }
+
+        showLocationFailure(
+            "⚠️ Could not detect the current location. Please allow location access and refresh."
+        );
+    }
+
+    if (!navigator.geolocation) {
+        showLocationFailure(
+            "⚠️ Geolocation is not supported by this browser."
+        );
+        return;
+    }
+
+    setLocationStatus("📡 Detecting your current location...");
+
+    navigator.geolocation.getCurrentPosition(
+        useCurrentPosition,
+        locationError,
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+
+});
+</script>
+
+
+<script>
+document.querySelectorAll("[data-period-filter]").forEach(function (selector) {
+  selector.addEventListener("change", function () {
+    const url = new URL(window.location.href);
+    url.searchParams.set(selector.dataset.periodFilter, selector.value);
+    window.location.assign(url.toString());
+  });
+});
+</script>
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

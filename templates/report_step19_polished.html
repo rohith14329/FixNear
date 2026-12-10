@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report an Issue | FixNear</title>
+
+    <!-- FixNear CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        /* ==============================
+           MAP
+        ============================== */
+
+        #issue-map {
+            width: 100%;
+            height: 430px;
+            margin: 12px 0 20px;
+            border: 1px solid #dfe3e8;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .location-status {
+            margin: -8px 0 14px;
+            font-size: 13px;
+            color: #667085;
+        }
+
+        #location_name,
+        #latitude,
+        #longitude {
+            background: #f8fafc;
+        }
+
+        /* Map controls */
+        .leaflet-control-layers {
+            border: 0 !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        .leaflet-control-layers-toggle {
+            width: 42px !important;
+            height: 42px !important;
+        }
+
+        .locate-button {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            font-size: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s ease;
+        }
+
+        .locate-button:hover {
+            transform: scale(1.05);
+            background: #f5f7fa;
+        }
+
+        .locate-button:active {
+            transform: scale(0.96);
+        }
+
+        @media (max-width: 600px) {
+            #issue-map {
+                height: 350px;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card report-form-card">
+
+            <div class="auth-logo">
+                ✦ FixNear
+            </div>
+
+            <h1>Report an Issue</h1>
+
+            <p class="auth-subtitle">
+                Help us identify and fix a problem in your community.
+            </p>
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="report-form">
+
+                <!-- ISSUE CATEGORY -->
+                <label for="category">
+                    Issue Category
+                </label>
+
+                <select id="category"
+                        name="category"
+                        required>
+
+                    <option value="">Select an issue</option>
+
+                    <option value="Pothole">
+                        🕳️ Pothole / Road Damage
+                    </option>
+
+                    <option value="Garbage">
+                        🗑️ Garbage / Waste
+                    </option>
+
+                    <option value="Streetlight">
+                        💡 Broken Streetlight
+                    </option>
+
+                    <option value="Water">
+                        💧 Water Leakage
+                    </option>
+
+                    <option value="Drainage">
+                        🌊 Drainage Problem
+                    </option>
+
+                    <option value="Traffic">
+                        🚦 Traffic / Signal Issue
+                    </option>
+
+                    <option value="Other">
+                        📌 Other
+                    </option>
+                </select>
+
+
+                <!-- DESCRIPTION -->
+                <label for="description">
+                    Describe the Problem
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Tell us what happened and where you noticed it..."
+                    required></textarea>
+
+
+                <!-- LOCATION -->
+                <label for="issue-map">
+                    📍 Select Issue Location
+                </label>
+
+                <p class="location-status" id="location-status">
+                    📡 Detecting your current location...
+                </p>
+
+                <div id="issue-map"></div>
+
+
+                <!-- LOCATION NAME -->
+                <label for="location_name">
+                    📍 Location Name
+                </label>
+
+                <input
+                    type="text"
+                    id="location_name"
+                    name="location_name"
+                    placeholder="Detecting location..."
+                    readonly
+                    required
+                >
+
+
+                <!-- PHOTO -->
+                <label for="image">
+                    Upload Photo
+                </label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/*"
+                >
+                <!-- ==========================================
+     AI DETECTION RESULT
+========================================== -->
+
+<div id="ai-result"
+     style="
+        display: none;
+        margin: 18px 0;
+        padding: 18px;
+        border-radius: 16px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+     ">
+
+    <div style="
+        font-size: 14px;
+        font-weight: 700;
+        color: #0369a1;
+        margin-bottom: 8px;
+    ">
+        🤖 FixNear AI Detection
+    </div>
+
+    <div id="ai-status"
+         style="
+            font-size: 15px;
+            color: #334155;
+         ">
+        Analyzing image...
+    </div>
+
+</div>
+
+
+                <!-- COORDINATES -->
+                <div class="location-grid">
+
+                    <div>
+                        <label for="latitude">
+                            Latitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="latitude"
+                            name="latitude"
+                            placeholder="Select location"
+                            readonly
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="longitude">
+                            Longitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="longitude"
+                            name="longitude"
+                            placeholder="Select location"
+                            readonly
+                            required
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+                <button type="submit" id="submit-button">
+                    Submit Report →
+                </button>
+
+            </form>
+
+
+            <p class="auth-footer">
+                <a href="/">
+                    ← Back to FixNear
+                </a>
+            </p>
+
+        </div>
+    </div>
+
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            /* =========================================
+               ELEMENTS
+            ========================================= */
+
+            const locationName =
+                document.getElementById("location_name");
+
+            const latitudeInput =
+                document.getElementById("latitude");
+
+            const longitudeInput =
+                document.getElementById("longitude");
+
+            const locationStatus =
+                document.getElementById("location-status");
+
+            const submitButton =
+                document.getElementById("submit-button");
+
+            const reportForm =
+                document.getElementById("report-form");
+
+
+            /* =========================================
+               DEFAULT LOCATION
+               Gangavathi area
+            ========================================= */
+
+            const defaultLatitude = 15.4320;
+            const defaultLongitude = 75.6380;
+
+
+            /* =========================================
+               CREATE MAP
+            ========================================= */
+
+            const map = L.map("issue-map", {
+                zoomControl: true,
+                attributionControl: true
+            }).setView(
+                [defaultLatitude, defaultLongitude],
+                14
+            );
+
+
+            /* =========================================
+               STREET MAP
+            ========================================= */
+
+            const streetMap = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    maxZoom: 19,
+                    attribution:
+                        "&copy; OpenStreetMap contributors"
+                }
+            );
+
+
+            /* =========================================
+               SATELLITE MAP
+            ========================================= */
+
+            const satelliteMap = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+                    maxZoom: 19,
+                    attribution:
+                        "Tiles &copy; Esri"
+                }
+            );
+
+
+            /* Show street map first */
+            streetMap.addTo(map);
+
+
+            /* =========================================
+               MAP TYPE SWITCHER
+            ========================================= */
+
+            L.control.layers(
+                {
+                    "🗺️ Street": streetMap,
+                    "🛰️ Satellite": satelliteMap
+                },
+                null,
+                {
+                    position: "topright"
+                }
+            ).addTo(map);
+
+
+            /* =========================================
+               MARKER
+            ========================================= */
+
+            let marker = null;
+
+
+            /* =========================================
+               REQUEST CONTROL
+            ========================================= */
+
+            let requestNumber = 0;
+            let lastGeocodeTime = 0;
+
+
+            /* =========================================
+               REVERSE GEOCODE
+            ========================================= */
+
+            async function reverseGeocode(latitude, longitude) {
+
+                const currentRequest = ++requestNumber;
+
+                const elapsed =
+                    Date.now() - lastGeocodeTime;
+
+                const wait =
+                    Math.max(0, 1100 - elapsed);
+
+                if (wait > 0) {
+                    await new Promise(resolve =>
+                        setTimeout(resolve, wait)
+                    );
+                }
+
+                /* Ignore an older request */
+                if (currentRequest !== requestNumber) {
+                    return;
+                }
+
+                lastGeocodeTime = Date.now();
+
+                const url =
+                    "https://nominatim.openstreetmap.org/reverse" +
+                    "?format=jsonv2" +
+                    "&lat=" + encodeURIComponent(latitude) +
+                    "&lon=" + encodeURIComponent(longitude) +
+                    "&zoom=18" +
+                    "&addressdetails=1";
+
+                try {
+
+                    const response =
+                        await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Location lookup failed"
+                        );
+                    }
+
+                    const data =
+                        await response.json();
+
+                    /* Ignore stale response */
+                    if (currentRequest !== requestNumber) {
+                        return;
+                    }
+
+                    const readableLocation =
+                        data.display_name ||
+                        "Selected map location";
+
+                    locationName.value =
+                        readableLocation;
+
+                    locationStatus.textContent =
+                        "✅ Location selected successfully";
+
+                    submitButton.disabled = false;
+
+                    if (marker) {
+                        marker
+                            .bindPopup(
+                                "<strong>📍 FixNear Location</strong><br>" +
+                                escapeHtml(readableLocation)
+                            )
+                            .openPopup();
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "Reverse geocoding error:",
+                        error
+                    );
+
+                    if (currentRequest !== requestNumber) {
+                        return;
+                    }
+
+                    locationName.value =
+                        "Selected map location";
+
+                    locationStatus.textContent =
+                        "⚠️ Location selected, but address could not be found";
+
+                    submitButton.disabled = false;
+
+                    if (marker) {
+                        marker
+                            .bindPopup(
+                                "📍 Selected issue location"
+                            )
+                            .openPopup();
+                    }
+                }
+            }
+
+
+            /* =========================================
+               UPDATE LOCATION
+            ========================================= */
+
+            function updateLocation(
+                latitude,
+                longitude,
+                moveMap = true
+            ) {
+
+                latitudeInput.value =
+                    Number(latitude).toFixed(6);
+
+                longitudeInput.value =
+                    Number(longitude).toFixed(6);
+
+
+                /* Move map */
+                if (moveMap) {
+                    map.setView(
+                        [latitude, longitude],
+                        17
+                    );
+                }
+
+
+                /* Create marker */
+                if (!marker) {
+
+                    marker = L.marker(
+                        [latitude, longitude],
+                        {
+                            draggable: true
+                        }
+                    ).addTo(map);
+
+
+                    /* Marker drag */
+                    marker.on(
+                        "dragend",
+                        function (event) {
+
+                            const position =
+                                event.target.getLatLng();
+
+                            updateLocation(
+                                position.lat,
+                                position.lng,
+                                false
+                            );
+                        }
+                    );
+
+                } else {
+
+                    marker.setLatLng(
+                        [latitude, longitude]
+                    );
+                }
+
+
+                /* Loading state */
+                locationName.value =
+                    "Finding location...";
+
+                locationStatus.textContent =
+                    "🔎 Finding the selected location...";
+
+                submitButton.disabled = true;
+
+
+                /* Find address */
+                reverseGeocode(
+                    latitude,
+                    longitude
+                );
+            }
+
+
+            /* =========================================
+               MAP CLICK
+            ========================================= */
+
+            map.on("click", function (event) {
+
+                updateLocation(
+                    event.latlng.lat,
+                    event.latlng.lng,
+                    false
+                );
+
+            });
+
+
+            /* =========================================
+               MY LOCATION BUTTON
+            ========================================= */
+
+            const LocateControl =
+                L.Control.extend({
+
+                    options: {
+                        position: "topleft"
+                    },
+
+                    onAdd: function () {
+
+                        const container =
+                            L.DomUtil.create(
+                                "div"
+                            );
+
+                        const button =
+                            L.DomUtil.create(
+                                "button",
+                                "locate-button",
+                                container
+                            );
+
+                        button.type = "button";
+                        button.innerHTML = "🎯";
+                        button.title =
+                            "Use my current location";
+                        button.setAttribute(
+                            "aria-label",
+                            "Use my current location"
+                        );
+
+
+                        L.DomEvent.disableClickPropagation(
+                            button
+                        );
+
+
+                        L.DomEvent.on(
+                            button,
+                            "click",
+                            function () {
+                                detectCurrentLocation();
+                            }
+                        );
+
+
+                        return container;
+                    }
+                });
+
+
+            map.addControl(
+                new LocateControl()
+            );
+
+
+            /* =========================================
+               DETECT CURRENT LOCATION
+            ========================================= */
+
+            function detectCurrentLocation() {
+
+                if (!navigator.geolocation) {
+
+                    locationStatus.textContent =
+                        "⚠️ GPS is not supported. Select your location manually.";
+
+                    updateLocation(
+                        defaultLatitude,
+                        defaultLongitude,
+                        true
+                    );
+
+                    return;
+                }
+
+
+                locationStatus.textContent =
+                    "📡 Detecting your current location...";
+
+                submitButton.disabled = true;
+
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (position) {
+
+                        const latitude =
+                            position.coords.latitude;
+
+                        const longitude =
+                            position.coords.longitude;
+
+
+                        updateLocation(
+                            latitude,
+                            longitude,
+                            true
+                        );
+
+                    },
+
+
+                    function (error) {
+
+                        console.warn(
+                            "GPS error:",
+                            error
+                        );
+
+
+                        locationStatus.textContent =
+                            "📍 GPS unavailable. Select your location manually on the map.";
+
+
+                        updateLocation(
+                            defaultLatitude,
+                            defaultLongitude,
+                            true
+                        );
+
+                    },
+
+
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            }
+
+
+            /* =========================================
+               FORM VALIDATION
+            ========================================= */
+
+            reportForm.addEventListener(
+                "submit",
+                function (event) {
+
+                    if (
+                        !latitudeInput.value ||
+                        !longitudeInput.value ||
+                        !locationName.value ||
+                        locationName.value ===
+                            "Finding location..."
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please wait for the location to finish loading."
+                        );
+                    }
+                }
+            );
+
+
+            /* =========================================
+               SIMPLE HTML ESCAPE
+            ========================================= */
+
+            function escapeHtml(text) {
+
+                const div =
+                    document.createElement("div");
+
+                div.textContent = text;
+
+                return div.innerHTML;
+            }
+
+
+            /* =========================================
+               START GPS DETECTION
+            ========================================= */
+
+            detectCurrentLocation();
+
+        });
+    </script>
+    <script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const imageInput = document.getElementById("image");
+    const aiResult = document.getElementById("ai-result");
+    const aiStatus = document.getElementById("ai-status");
+
+    if (!imageInput) {
+        return;
+    }
+
+    imageInput.addEventListener("change", async function () {
+
+        const file = imageInput.files[0];
+
+        if (!file) {
+            aiResult.style.display = "none";
+            return;
+        }
+
+        // Show AI result box
+        aiResult.style.display = "block";
+
+        // Show loading message
+        aiStatus.innerHTML =
+            "⏳ Analyzing your image...";
+
+        const formData = new FormData();
+
+        formData.append("image", file);
+
+        try {
+
+            const response = await fetch("/ai-preview", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+
+                let displayCategory =
+                    data.category
+                        .replace("_", " ")
+                        .replace(/\b\w/g, function(letter) {
+                            return letter.toUpperCase();
+                        });
+
+                        
+// Automatically select AI detected category
+const categorySelect = document.getElementById("category");
+
+const categoryMap = {
+    "pothole": "Pothole",
+    "garbage": "Garbage",
+    "streetlight": "Streetlight",
+    "water_leakage": "Water",
+    "drainage": "Drainage",
+    "traffic": "Traffic",
+    "other": "Other"
+};
+
+if (categoryMap[data.category]) {
+    categorySelect.value = categoryMap[data.category];
+}
+
+                aiStatus.innerHTML =
+                    "✅ <strong>Detected Category:</strong> "
+                    + displayCategory
+                    + "<br>"
+                    + "📊 <strong>Confidence:</strong> "
+                    + data.confidence
+                    + "%";
+
+            } else {
+
+                aiStatus.innerHTML =
+                    "⚠️ " + data.message;
+
+            }
+
+        } catch (error) {
+
+            console.error("AI Preview Error:", error);
+
+            aiStatus.innerHTML =
+                "⚠️ AI analysis failed. You can still submit the report.";
+
+        }
+
+    });
+
+});
+
+</script>
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Account Deletion | FixNear</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/otp-experience.css') }}">
+<style>
+
+:root{
+  --blue:#347cff; --blue2:#6a58f5; --cyan:#38bdf8;
+  --green:#19b77a; --red:#ed5570; --text:#14213d; --muted:#71809a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  min-height:100vh; overflow-x:hidden;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 8% 12%,rgba(62,130,255,.20),transparent 29%),
+    radial-gradient(circle at 92% 15%,rgba(118,87,255,.18),transparent 28%),
+    radial-gradient(circle at 50% 100%,rgba(56,189,248,.12),transparent 30%),
+    linear-gradient(135deg,#f7faff 0%,#edf4ff 50%,#f8f5ff 100%);
+}
+.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.grid{
+  position:absolute;inset:0;opacity:.42;
+  background-image:linear-gradient(rgba(60,110,190,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(60,110,190,.055) 1px,transparent 1px);
+  background-size:44px 44px; mask-image:linear-gradient(to bottom,#000,transparent 90%);
+}
+.orb{position:absolute;border-radius:50%;filter:blur(3px);animation:float 10s ease-in-out infinite}
+.orb.one{width:290px;height:290px;left:-120px;top:8%;background:radial-gradient(circle,rgba(62,130,255,.25),transparent 70%)}
+.orb.two{width:330px;height:330px;right:-140px;top:5%;background:radial-gradient(circle,rgba(118,87,255,.21),transparent 70%);animation-delay:-3s}
+.orb.three{width:220px;height:220px;left:42%;bottom:-120px;background:radial-gradient(circle,rgba(56,189,248,.18),transparent 70%);animation-delay:-6s}
+@keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-25px,0) scale(1.06)}}
+.page{
+  position:relative;z-index:2;min-height:100vh;width:min(1160px,calc(100% - 42px));
+  margin:auto;display:grid;grid-template-columns:1fr 500px;gap:82px;align-items:center;padding:55px 0;
+}
+.intro{animation:introIn .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes introIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:38px}
+.brand-icon{
+  width:54px;height:54px;display:grid;place-items:center;border-radius:17px;color:#fff;
+  font-size:25px;font-weight:900;background:linear-gradient(145deg,#4b91ff,#376fe8);
+  box-shadow:0 15px 32px rgba(47,116,255,.28);animation:brandFloat 3.5s ease-in-out infinite;
+}
+@keyframes brandFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(2deg)}}
+.brand strong{display:block;font-size:27px;letter-spacing:-1px}
+.brand small{display:block;color:#7b8ca6;font-size:12px;margin-top:2px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+  color:#2867d8;background:rgba(255,255,255,.72);border:1px solid rgba(86,139,235,.18);
+  box-shadow:0 9px 25px rgba(50,90,150,.07);font-size:12px;font-weight:850;
+}
+.intro h1{
+  max-width:580px;margin-top:23px;font-size:clamp(46px,5.1vw,72px);line-height:.97;
+  letter-spacing:-4px;font-weight:950;
+}
+.gradient{background:linear-gradient(90deg,#2879ff,#7257ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{max-width:540px;margin-top:24px;color:#657590;font-size:16px;line-height:1.75}
+.features{display:grid;gap:14px;margin-top:30px}
+.feature{display:flex;align-items:center;gap:13px}
+.feature-icon{
+  width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(70,120,220,.13);
+  box-shadow:0 10px 25px rgba(50,90,150,.07);font-size:18px;
+}
+.feature b{display:block;font-size:13px}.feature small{display:block;color:#7b8ca6;font-size:11px;margin-top:2px}
+.card-wrap{perspective:1200px;animation:cardIn .85s cubic-bezier(.16,.85,.2,1) .08s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(35px) rotateX(5deg) rotateY(-3deg) scale(.96)}to{opacity:1;transform:none}}
+.card{
+  position:relative;overflow:hidden;padding:40px;border-radius:31px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 35px 90px rgba(30,55,100,.15),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+.card:before{content:"";position:absolute;width:270px;height:270px;right:-135px;top:-135px;border-radius:50%;background:radial-gradient(circle,rgba(75,137,255,.19),transparent 68%);animation:glow 5s ease-in-out infinite}
+.card:after{content:"";position:absolute;width:190px;height:190px;left:-125px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,rgba(105,86,245,.13),transparent 70%)}
+@keyframes glow{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.2);opacity:1}}
+.card-content{position:relative;z-index:1}
+.mini-brand{display:flex;justify-content:center;align-items:center;gap:9px;margin-bottom:24px;font-weight:900;font-size:17px}
+.mini-icon{
+  width:38px;height:38px;display:grid;place-items:center;color:#fff;border-radius:11px;
+  background:linear-gradient(145deg,#4c8eff,#356de9);box-shadow:0 9px 20px rgba(54,124,255,.22)
+}
+.security{
+  position:relative;width:74px;height:74px;margin:0 auto 19px;display:grid;place-items:center;border-radius:24px;
+  font-size:33px;background:linear-gradient(145deg,#f0f4ff,#e8ecff);border:1px solid #dce5ff;
+  box-shadow:0 16px 34px rgba(69,100,190,.12);animation:keyFloat 3.4s ease-in-out infinite
+}
+.security:before{
+  content:"";position:absolute;inset:-9px;border-radius:31px;border:1px solid rgba(66,126,255,.15);
+  animation:ring 2.5s ease-out infinite
+}
+@keyframes keyFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes ring{0%{transform:scale(.88);opacity:.8}100%{transform:scale(1.18);opacity:0}}
+.card h2{text-align:center;font-size:31px;letter-spacing:-1.2px}
+.subtitle{max-width:390px;margin:9px auto 27px;text-align:center;color:var(--muted);font-size:13px;line-height:1.65}
+.alert{
+  display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 14px;margin-bottom:17px;
+  border-radius:13px;font-size:12px;font-weight:750;text-align:center;
+  color:#b72f49;background:rgba(239,85,112,.09);border:1px solid rgba(239,85,112,.18);
+  animation:alertIn .4s ease both,shake .45s ease .1s;
+}
+.alert-icon{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:50%;color:#fff;background:var(--red);font-size:11px;font-weight:900}
+@keyframes alertIn{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.otp-label{display:block;text-align:center;margin-bottom:11px;color:#2a3b59;font-size:13px;font-weight:850}
+.otp-inputs{display:flex;justify-content:center;gap:9px}
+.otp-box{
+  width:57px;height:63px;border-radius:16px;border:1px solid rgba(91,116,155,.25);outline:none;
+  background:rgba(255,255,255,.70);color:#152443;text-align:center;font-size:24px;font-weight:850;
+  caret-color:var(--blue);transition:border-color .22s,box-shadow .22s,transform .22s,background .22s;
+}
+.otp-box:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(52,124,255,.10),0 12px 25px rgba(50,100,180,.08);transform:translateY(-3px)}
+.otp-box.filled{border-color:#4b87ff;background:rgba(239,246,255,.95);box-shadow:0 8px 20px rgba(52,124,255,.09)}
+.otp-box.complete{border-color:var(--green);background:rgba(236,253,245,.96);color:#087a50;box-shadow:0 0 0 4px rgba(25,183,122,.08)}
+.otp-box.error{border-color:var(--red);animation:shake .35s ease}
+.otp-status{min-height:20px;margin-top:10px;text-align:center;font-size:12px;font-weight:750}
+.otp-status.error{color:#df4661}.otp-status.success{color:#119668}
+.submit{
+  position:relative;width:100%;height:58px;margin-top:17px;border:0;border-radius:16px;cursor:pointer;
+  color:#fff;font-size:14px;font-weight:850;background:linear-gradient(100deg,#297cff,#6858ef);
+  box-shadow:0 18px 35px rgba(67,103,230,.25);overflow:hidden;transition:transform .25s,box-shadow .25s,opacity .25s
+}
+.submit:before{
+  content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.36) 50%,transparent 80%);
+  transform:translateX(-120%);transition:transform .65s
+}
+.submit:hover{transform:translateY(-3px);box-shadow:0 23px 45px rgba(67,103,230,.34)}
+.submit:hover:before{transform:translateX(120%)}
+.submit:disabled{opacity:.72;cursor:not-allowed;transform:none}
+.submit span{position:relative;z-index:1}
+.spinner{display:none!important;width:18px;height:18px;margin:auto;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.submit.loading .button-text{display:none}.submit.loading .spinner{display:block!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.helper{margin-top:15px;text-align:center;color:#8493a8;font-size:11px;line-height:1.55}
+.back{display:block;width:fit-content;margin:18px auto 0;color:#3275ed;text-decoration:none;font-size:12px;font-weight:800}
+.back:hover{text-decoration:underline}
+.security-note{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:20px;padding-top:16px;border-top:1px solid #e4eaf3;color:#8493a8;font-size:10px}
+@media(max-width:900px){
+  .page{grid-template-columns:1fr;max-width:560px;gap:22px;padding:35px 0}
+  .intro{text-align:center}.brand{justify-content:center}.intro h1,.intro p{margin-left:auto;margin-right:auto}
+  .features{display:none}
+}
+@media(max-width:560px){
+  .page{width:calc(100% - 24px);padding:20px 0}
+  .intro h1{font-size:42px;letter-spacing:-2.5px}.intro p{font-size:13px}
+  .card{padding:28px 18px;border-radius:25px}.card h2{font-size:27px}
+  .otp-inputs{gap:6px}.otp-box{width:46px;height:56px;font-size:22px;border-radius:13px}
+}
+@media(max-width:370px){.otp-box{width:41px;height:52px;font-size:20px}.card{padding:25px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="grid"></div><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
+</div>
+
+<main class="page">
+  <section class="intro">
+    <div class="brand">
+      <div class="brand-icon">✦</div>
+      <div><strong>FixNear</strong><small>Civic Issue Reporting</small></div>
+    </div>
+    <div class="badge">🔐 Secure account verification</div>
+    <h1>Protect your account.<br><span class="gradient">Confirm deletion.</span></h1>
+    <p>Verify the code sent to your registered email to permanently delete your FixNear account and submitted reports.</p>
+    <div class="features">
+      <div class="feature"><div class="feature-icon">🛡️</div><div><b>Secure verification</b><small>Your OTP is checked before the account action.</small></div></div>
+      <div class="feature"><div class="feature-icon">⏱️</div><div><b>5-minute validity</b><small>Use the latest OTP before it expires.</small></div></div>
+      <div class="feature"><div class="feature-icon">🔒</div><div><b>Account protection</b><small>Only a verified request can continue.</small></div></div>
+    </div>
+  </section>
+
+  <section class="card-wrap">
+    <div class="card">
+      <div class="card-content">
+        <div class="mini-brand"><span class="mini-icon">✦</span>FixNear</div>
+        <div class="security">🔒</div>
+        <h2>Verify Account Deletion</h2>
+        <p class="subtitle">Enter the 6-digit OTP sent to your registered email address.</p>
+
+        {% if error %}
+        <div class="alert"><span class="alert-icon">!</span><span>{{ error }}</span></div>
+        {% endif %}
+
+        <form method="POST" id="otpForm" class="otp-form" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="otp-label" for="otp-1">Verification code</label>
+          <div class="otp-inputs" role="group" aria-label="6-digit OTP">
+            <input class="otp-box" id="otp-1" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" required>
+            <input class="otp-box" id="otp-2" maxlength="1" inputmode="numeric" aria-label="Digit 2" required>
+            <input class="otp-box" id="otp-3" maxlength="1" inputmode="numeric" aria-label="Digit 3" required>
+            <input class="otp-box" id="otp-4" maxlength="1" inputmode="numeric" aria-label="Digit 4" required>
+            <input class="otp-box" id="otp-5" maxlength="1" inputmode="numeric" aria-label="Digit 5" required>
+            <input class="otp-box" id="otp-6" maxlength="1" inputmode="numeric" aria-label="Digit 6" required>
+          </div>
+          <input type="hidden" name="otp" id="otpValue">
+          <div class="otp-status" id="otpStatus" aria-live="polite"></div>
+
+          <button class="submit" type="submit" id="submitBtn">
+            <span class="button-text">Verify & Permanently Delete</span>
+            <span class="spinner"></span>
+          </button>
+        </form>
+
+        <div class="helper">OTP is valid for 5 minutes. Request a new OTP if the current one expires.</div>
+        <a href="{{ url_for('delete_account') }}" class="back">← Back to deletion details</a>
+        <div class="security-note"><span>🛡️</span> Your account action is protected by FixNear.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const boxes = [...document.querySelectorAll(".otp-box")];
+const otpValue = document.getElementById("otpValue");
+const form = document.getElementById("otpForm");
+const submitBtn = document.getElementById("submitBtn");
+const status = document.getElementById("otpStatus");
+
+function syncOtp() {
+  const value = boxes.map(b => b.value).join("");
+  otpValue.value = value;
+  boxes.forEach(b => {
+    b.classList.toggle("filled", !!b.value);
+    b.classList.toggle("complete", value.length === 6);
+  });
+  if (value.length === 6) {
+    status.textContent = "✓ 6-digit code entered";
+    status.className = "otp-status success";
+  } else {
+    status.textContent = "";
+    status.className = "otp-status";
+  }
+}
+
+boxes.forEach((box, index) => {
+  box.addEventListener("input", () => {
+    box.value = box.value.replace(/\D/g, "").slice(0,1);
+    if (box.value && index < boxes.length - 1) boxes[index + 1].focus();
+    syncOtp();
+  });
+  box.addEventListener("keydown", event => {
+    if (event.key === "Backspace" && !box.value && index > 0) {
+      boxes[index - 1].focus(); boxes[index - 1].value = ""; syncOtp();
+    }
+    if (event.key === "ArrowLeft" && index > 0) boxes[index - 1].focus();
+    if (event.key === "ArrowRight" && index < boxes.length - 1) boxes[index + 1].focus();
+  });
+  box.addEventListener("paste", event => {
+    event.preventDefault();
+    const pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);
+    pasted.split("").forEach((digit, i) => { if (boxes[i]) boxes[i].value = digit; });
+    syncOtp();
+    boxes[Math.min(pasted.length, 5)].focus();
+  });
+});
+
+form.addEventListener("submit", event => {
+  syncOtp();
+  if (otpValue.value.length !== 6) {
+    event.preventDefault();
+    status.textContent = "Please enter the complete 6-digit OTP.";
+    status.className = "otp-status error";
+    boxes.forEach(b => b.classList.add("error"));
+    setTimeout(() => boxes.forEach(b => b.classList.remove("error")), 450);
+    boxes.find(b => !b.value)?.focus();
+    return;
+  }
+  submitBtn.classList.add("loading");
+  submitBtn.disabled = true;
+  boxes.forEach(b => b.disabled = true);
+});
+</script>
+{% include "_otp_experience.html" %}
+<script src="{{ url_for('static', filename='js/otp-experience.js') }}"></script>
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

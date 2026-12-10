@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Reports | FixNear</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .reports-page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .reports-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .reports-header p {
+            color: #667085;
+            margin: 0;
+        }
+
+        .new-report-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            background: #111827;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .new-report-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow:
+                0 8px 25px rgba(0,0,0,0.06);
+            transition: 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.10);
+        }
+
+        .report-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .report-category {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .report-description {
+            color: #475467;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .report-location {
+            color: #344054;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #eaecf0;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .report-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+
+        /* =========================
+           AI ANALYSIS
+        ========================= */
+
+        .ai-analysis-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-analysis-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #344054;
+            margin-bottom: 14px;
+        }
+
+        .ai-analysis-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .ai-analysis-label {
+            color: #667085;
+        }
+
+        .ai-analysis-value {
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .ai-confidence {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+
+        /* =========================
+           AI PRIORITY
+        ========================= */
+
+        .ai-priority-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+
+            padding-top: 12px;
+
+            border-top: 1px solid #e2e8f0;
+
+            font-size: 13px;
+        }
+
+        .ai-priority-label {
+            color: #344054;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .priority-medium {
+            background: #ffedd5;
+            color: #c2410c;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .priority-low {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .priority-none {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        /* =========================
+           STATUS TRACKING
+        ========================= */
+
+        .tracking-box {
+            margin-top: 20px;
+            padding: 18px 14px;
+            background: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+        }
+
+        .tracking-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #344054;
+            margin-bottom: 18px;
+        }
+
+        .tracking {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .tracking-step {
+            flex: 1;
+            position: relative;
+            text-align: center;
+        }
+
+        .tracking-step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: #d1d5db;
+            z-index: 0;
+        }
+
+        .tracking-step.completed:not(:last-child)::after {
+            background: #22c55e;
+        }
+
+        .tracking-dot {
+            width: 30px;
+            height: 30px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tracking-step.completed .tracking-dot {
+            background: #22c55e;
+            color: white;
+        }
+
+        .tracking-step.current .tracking-dot {
+            background: #f59e0b;
+            color: white;
+            box-shadow:
+                0 0 0 5px rgba(245,158,11,0.15);
+        }
+
+        .tracking-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #98a2b3;
+            line-height: 1.3;
+        }
+
+        .tracking-step.completed .tracking-label {
+            color: #15803d;
+        }
+
+        .tracking-step.current .tracking-label {
+            color: #c2410c;
+        }
+
+
+        /* =========================
+           EMPTY STATE
+        ========================= */
+
+        .empty-reports {
+            text-align: center;
+            background: white;
+            border: 1px dashed #d0d5dd;
+            border-radius: 18px;
+            padding: 60px 20px;
+        }
+
+        .empty-reports .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-reports h2 {
+            margin-bottom: 8px;
+        }
+
+        .empty-reports p {
+            color: #667085;
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .reports-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .new-report-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .tracking-label {
+                font-size: 10px;
+            }
+
+            .tracking-dot {
+                width: 27px;
+                height: 27px;
+                font-size: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="reports-page">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="reports-header">
+
+        <div>
+
+            <h1>
+                📋 My Reports
+            </h1>
+
+            <p>
+                Track the issues you have reported.
+            </p>
+
+        </div>
+
+
+        <a href="/report"
+           class="new-report-btn">
+
+            + Report New Issue
+
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         REPORTS
+    ========================= -->
+
+    {% if reports %}
+
+        <div class="reports-grid">
+
+            {% for report in reports %}
+
+                <div class="report-card">
+
+
+                    <!-- =========================
+                         IMAGE
+                    ========================= -->
+
+                    {% if report.image_path %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename=report.image_path
+                            ) }}"
+                            class="report-image"
+                            alt="Issue photo"
+                        >
+
+                    {% endif %}
+
+
+                    <!-- =========================
+                         TOP
+                    ========================= -->
+
+                    <div class="report-top">
+
+                        <div class="report-category">
+
+                            {% if report.category == "Pothole" %}
+
+                                🕳️
+
+                            {% elif report.category == "Garbage" %}
+
+                                🗑️
+
+                            {% elif report.category == "Streetlight" %}
+
+                                💡
+
+                            {% elif report.category == "Water" %}
+
+                                💧
+
+                            {% elif report.category == "Drainage" %}
+
+                                🌊
+
+                            {% elif report.category == "Traffic" %}
+
+                                🚦
+
+                            {% else %}
+
+                                📌
+
+                            {% endif %}
+
+                            {{ report.category }}
+
+                        </div>
+
+
+                        <div class="status">
+
+                            {{ report.status or "Pending" }}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         DESCRIPTION
+                    ========================= -->
+
+                    <div class="report-description">
+
+                        {{ report.description }}
+
+                    </div>
+
+
+                    <!-- =========================
+                         LOCATION
+                    ========================= -->
+
+                    <div class="report-location">
+
+                        📍
+
+                        {{ report.location_name or
+                           "Location not available" }}
+
+                    </div>
+
+
+                    <!-- =========================
+                         AI ANALYSIS
+                    ========================= -->
+
+                    <div class="ai-analysis-box">
+
+                        <div class="ai-analysis-title">
+
+                            🤖 AI Analysis
+
+                        </div>
+
+
+                        <!-- CATEGORY -->
+
+                        <div class="ai-analysis-row">
+
+                            <span class="ai-analysis-label">
+
+                                Detected Category
+
+                            </span>
+
+                            <span class="ai-analysis-value">
+
+                                {{ report.category }}
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- CONFIDENCE -->
+
+                        <div class="ai-analysis-row">
+
+                            <span class="ai-analysis-label">
+
+                                Confidence
+
+                            </span>
+
+
+                            {% if report.ai_confidence is not none %}
+
+                                <span class="ai-confidence">
+
+                                    {{ "%.2f"|format(report.ai_confidence) }}%
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="ai-analysis-value">
+
+                                    Not Available
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- PRIORITY -->
+
+                        <div class="ai-priority-row">
+
+                            <span class="ai-priority-label">
+
+                                AI Priority
+
+                            </span>
+
+
+                            {% if report.priority == "High" %}
+
+                                <span class="priority-high">
+
+                                    🔴 High
+
+                                </span>
+
+
+                            {% elif report.priority == "Medium" %}
+
+                                <span class="priority-medium">
+
+                                    🟠 Medium
+
+                                </span>
+
+
+                            {% elif report.priority == "Low" %}
+
+                                <span class="priority-low">
+
+                                    🟢 Low
+
+                                </span>
+
+
+                            {% else %}
+
+                                <span class="priority-none">
+
+                                    ⚪ Not Available
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         STATUS TRACKING
+                    ========================= -->
+
+                    <div class="tracking-box">
+
+                        <div class="tracking-title">
+
+                            📌 Issue Progress
+
+                        </div>
+
+
+                        <div class="tracking">
+
+
+                            <!-- SUBMITTED -->
+
+                            <div
+                                class="tracking-step
+                                {% if report.status in ['Submitted', 'In Progress', 'Resolved'] %}
+                                    completed
+                                {% endif %}
+                                {% if report.status == 'Submitted' %}
+                                    current
+                                {% endif %}"
+                            >
+
+                                <div class="tracking-dot">
+
+                                    {% if report.status in ['Submitted', 'In Progress', 'Resolved'] %}
+
+                                        ✓
+
+                                    {% else %}
+
+                                        1
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="tracking-label">
+
+                                    Submitted
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- IN PROGRESS -->
+
+                            <div
+                                class="tracking-step
+                                {% if report.status in ['In Progress', 'Resolved'] %}
+                                    completed
+                                {% endif %}
+                                {% if report.status == 'In Progress' %}
+                                    current
+                                {% endif %}"
+                            >
+
+                                <div class="tracking-dot">
+
+                                    {% if report.status in ['In Progress', 'Resolved'] %}
+
+                                        ✓
+
+                                    {% else %}
+
+                                        2
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="tracking-label">
+
+                                    In Progress
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- RESOLVED -->
+
+                            <div
+                                class="tracking-step
+                                {% if report.status == 'Resolved' %}
+                                    completed
+                                    current
+                                {% endif %}"
+                            >
+
+                                <div class="tracking-dot">
+
+                                    {% if report.status == 'Resolved' %}
+
+                                        ✓
+
+                                    {% else %}
+
+                                        3
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="tracking-label">
+
+                                    Resolved
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         ISSUE ID
+                    ========================= -->
+
+                    <div class="report-meta">
+
+                        <span>
+
+                            🆔 #{{ report.issue_id }}
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- =========================
+                         DATE
+                    ========================= -->
+
+                    <div class="report-meta">
+
+                        <span>
+
+                            📅
+                            {{ report.created_at }}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- =========================
+             EMPTY STATE
+        ========================= -->
+
+        <div class="empty-reports">
+
+            <div class="icon">
+
+                📋
+
+            </div>
+
+
+            <h2>
+
+                No reports yet
+
+            </h2>
+
+
+            <p>
+
+                You haven't reported any civic issues.
+
+            </p>
+
+
+            <a href="/report"
+               class="new-report-btn">
+
+                Report Your First Issue →
+
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+
+    <!-- =========================
+         BACK
+    ========================= -->
+
+    <p style="margin-top: 30px;">
+
+        <a href="/dashboard">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </p>
+
+
+</div>
+
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+
+</html>

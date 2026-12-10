@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Reports | FixNear</title>
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+<style>
+
+        body {
+            background: #f6f8fb;
+        }
+
+        .reports-page {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px 50px;
+        }
+
+        .reports-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 0 28px;
+        }
+
+        .reports-logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #111827;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .reports-logo span {
+            color: #2563eb;
+        }
+
+        .reports-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .reports-nav-links a {
+            color: #344054;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 650;
+            transition: 0.2s;
+        }
+
+        .reports-nav-links a:hover {
+            color: #2563eb;
+        }
+
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 28px;
+            padding: 30px 32px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #172033, #263a59);
+            color: white;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reports-header::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            right: -90px;
+            top: -120px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .reports-header > div {
+            position: relative;
+            z-index: 1;
+        }
+
+
+        .reports-header h1 {
+            margin: 0 0 8px;
+            color: white;
+            font-size: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .reports-header p {
+            color: #dbe5f2;
+            margin: 0;
+        }
+
+
+        .new-report-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            background: white;
+            color: #111827;
+            transition: 0.2s;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+
+        .new-report-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.96;
+        }
+
+        .report-count {
+            margin: 0 0 24px;
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .report-count strong {
+            color: #111827;
+        }
+
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+
+        .report-card {
+            background: white;
+            border: 1px solid #e6eaf0;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            transition: 0.22s;
+            overflow: hidden;
+        }
+
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.10);
+            border-color: #dbe4f0;
+        }
+
+
+        .report-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+
+        .report-category {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+
+        .status {
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .status-submitted {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .status-progress {
+            background: #ede9fe;
+            color: #7c3aed;
+            border-color: #ddd6fe;
+        }
+
+        .status-resolved {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .status-unknown {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #e2e8f0;
+        }
+
+
+        .report-description {
+            color: #475467;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+
+        .report-location {
+            color: #344054;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #eaecf0;
+            color: #667085;
+            font-size: 13px;
+        }
+
+
+        .report-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 17px;
+            display: block;
+            background: #eef2f7;
+        }
+
+
+        /* =========================
+           AI PRIORITY
+        ========================= */
+
+        .ai-priority-box {
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .ai-priority-label {
+            font-weight: 600;
+            color: #344054;
+        }
+
+
+        .priority-high {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .priority-medium {
+            background: #ffedd5;
+            color: #c2410c;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .priority-low {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .priority-none {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        /* =========================
+           AI ANALYSIS
+        ========================= */
+
+        .ai-analysis-box {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-analysis-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .ai-analysis-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+
+        .ai-analysis-label {
+            color: #667085;
+        }
+
+        .ai-analysis-value {
+            color: #111827;
+            font-weight: 750;
+            text-align: right;
+        }
+
+        .confidence-value {
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        /* =========================
+           STATUS TRACKING
+        ========================= */
+
+        .tracking-box {
+            margin-top: 20px;
+            padding: 18px 14px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 14px;
+        }
+
+
+        .tracking-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #344054;
+
+            margin-bottom: 18px;
+        }
+
+
+        .tracking {
+            display: flex;
+            align-items: flex-start;
+
+            width: 100%;
+        }
+
+
+        .tracking-step {
+            flex: 1;
+
+            position: relative;
+
+            text-align: center;
+        }
+
+
+        .tracking-step:not(:last-child)::after {
+            content: "";
+
+            position: absolute;
+
+            top: 15px;
+
+            left: 50%;
+
+            width: 100%;
+
+            height: 3px;
+
+            background: #d1d5db;
+
+            z-index: 0;
+        }
+
+
+        .tracking-step.completed:not(:last-child)::after {
+            background: #16a34a;
+        }
+
+
+        .tracking-dot {
+            width: 30px;
+            height: 30px;
+
+            margin: 0 auto 8px;
+
+            border-radius: 50%;
+
+            background: #e5e7eb;
+
+            color: #9ca3af;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            position: relative;
+
+            z-index: 1;
+        }
+
+
+        .tracking-step.completed .tracking-dot {
+            background: #16a34a;
+            color: white;
+        }
+
+
+        .tracking-step.current .tracking-dot {
+            background: #f59e0b;
+            color: white;
+
+            box-shadow:
+                0 0 0 5px rgba(245,158,11,0.15);
+        }
+
+
+        .tracking-label {
+            font-size: 11px;
+            font-weight: 600;
+
+            color: #98a2b3;
+
+            line-height: 1.3;
+        }
+
+
+        .tracking-step.completed .tracking-label {
+            color: #15803d;
+        }
+
+
+        .tracking-step.current .tracking-label {
+            color: #c2410c;
+        }
+
+
+        .tracking-time {
+            margin-top: 4px;
+            font-size: 10px;
+            line-height: 1.35;
+            color: #667085;
+        }
+
+        .tracking-step.completed .tracking-time {
+            color: #475467;
+        }
+
+        .tracking-step.current .tracking-time {
+            color: #c2410c;
+            font-weight: 700;
+        }
+
+        .tracking-pending {
+            margin-top: 4px;
+            font-size: 10px;
+            line-height: 1.35;
+            color: #98a2b3;
+        }
+
+
+
+        /* =========================
+           STATUS UPDATE NOTICE
+        ========================= */
+
+        .status-update-notice {
+            margin: 0 0 16px;
+            padding: 13px 14px;
+            border-radius: 13px;
+            border: 1px solid #dbe4f0;
+            background: #f8fafc;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+        }
+
+        .status-update-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #e0edff;
+            color: #2563eb;
+            font-size: 15px;
+        }
+
+        .status-update-content {
+            min-width: 0;
+        }
+
+        .status-update-title {
+            margin: 0 0 3px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .status-update-text {
+            margin: 0;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #667085;
+        }
+
+        .status-update-notice.progress {
+            background: #faf7ff;
+            border-color: #e9ddff;
+        }
+
+        .status-update-notice.progress .status-update-icon {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .status-update-notice.resolved {
+            background: #f3fcf6;
+            border-color: #ccefd8;
+        }
+
+        .status-update-notice.resolved .status-update-icon {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        @media (max-width: 600px) {
+            .status-update-notice {
+                padding: 12px;
+            }
+        }
+
+        /* =========================
+           EMPTY STATE
+        ========================= */
+
+        .empty-reports {
+            text-align: center;
+            background: white;
+            border: 1px dashed #d0d5dd;
+            border-radius: 18px;
+            padding: 60px 20px;
+        }
+
+
+        .empty-reports .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+
+        .empty-reports h2 {
+            margin-bottom: 8px;
+        }
+
+
+        .empty-reports p {
+            color: #667085;
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .reports-page {
+                padding: 18px 14px 35px;
+            }
+
+            .reports-nav {
+                padding-bottom: 20px;
+            }
+
+            .reports-logo {
+                font-size: 21px;
+            }
+
+            .reports-nav-links {
+                gap: 12px;
+            }
+
+            .reports-nav-links a {
+                font-size: 12px;
+            }
+
+            .reports-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 24px 20px;
+            }
+
+            .reports-header h1 {
+                font-size: 25px;
+            }
+
+
+            .new-report-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+
+            .tracking-label {
+                font-size: 10px;
+            }
+
+
+            .tracking-dot {
+                width: 27px;
+                height: 27px;
+                font-size: 12px;
+            }
+
+        }
+
+
+        /* =========================
+           STEP 25.1 - CITIZEN REPORTS POLISH
+        ========================= */
+
+        .report-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(15,23,42,.04);
+        }
+
+        .report-card {
+            position: relative;
+        }
+
+        .report-card::before {
+            content: "";
+            display: block;
+            width: 44px;
+            height: 4px;
+            border-radius: 999px;
+            background: #dbeafe;
+            margin-bottom: 16px;
+        }
+
+        .report-image {
+            border: 1px solid #eef2f7;
+            box-shadow: 0 4px 12px rgba(15,23,42,.04);
+        }
+
+        .report-description {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
+            min-height: 67px;
+        }
+
+        .report-location {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: #f8fafc;
+            border: 1px solid #edf1f5;
+            line-height: 1.45;
+        }
+
+        .tracking-box {
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+        }
+
+        .tracking-step.completed:not(:last-child)::after {
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+        }
+
+        .tracking-step.current .tracking-dot {
+            animation: trackingPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes trackingPulse {
+            0%, 100% { box-shadow: 0 0 0 5px rgba(245,158,11,.15); }
+            50% { box-shadow: 0 0 0 9px rgba(245,158,11,.05); }
+        }
+
+        .delete-report-form {
+            margin-top: 10px;
+        }
+
+        .delete-report-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1px solid #fecaca;
+            background: #fff7f7;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s ease;
+            box-sizing: border-box;
+        }
+
+        .delete-report-btn:hover {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            transform: translateY(-1px);
+        }
+
+        .delete-report-btn:active {
+            transform: translateY(0);
+        }
+
+        .report-details-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 11px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            box-sizing: border-box;
+            transition: .2s ease;
+            box-shadow: 0 7px 16px rgba(37,99,235,.16);
+        }
+
+        .report-details-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(37,99,235,.20);
+        }
+
+        .report-meta {
+            align-items: center;
+            flex-wrap: wrap;
+            row-gap: 7px;
+        }
+
+        .report-meta span:first-child {
+            font-weight: 750;
+            color: #475467;
+        }
+
+        .report-meta span:last-child {
+            text-align: right;
+        }
+
+        .reports-empty-note {
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 600px) {
+            .report-card { padding: 16px; }
+            .report-card::before { margin-bottom: 13px; }
+            .report-top { align-items: flex-start; }
+            .report-category { font-size: 17px; }
+            .report-description { min-height: 0; }
+            .report-location { font-size: 13px; }
+            .tracking-box { padding: 16px 10px; }
+            .tracking-time, .tracking-pending { font-size: 9px; }
+            .report-meta { font-size: 12px; }
+            .delete-report-btn { padding: 10px 12px; }
+        }
+
+
+        /* =========================
+           STEP 36 - CITIZEN FEEDBACK
+        ========================= */
+
+        .feedback-box {
+            margin-top: 18px;
+            padding: 15px;
+            border: 1px solid #dbe4f0;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        .feedback-title {
+            margin: 0 0 5px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .feedback-subtitle {
+            margin: 0 0 12px;
+            color: #667085;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 11px;
+        }
+
+        .rating-options input {
+            display: none;
+        }
+
+        .rating-options label {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            border: 1px solid #d0d5dd;
+            background: white;
+            color: #98a2b3;
+            font-size: 18px;
+            cursor: pointer;
+            transition: .18s ease;
+        }
+
+        .rating-options input:checked + label {
+            background: #fff7ed;
+            border-color: #f59e0b;
+            color: #f59e0b;
+            transform: translateY(-1px);
+        }
+
+        .feedback-comment {
+            width: 100%;
+            min-height: 72px;
+            resize: vertical;
+            box-sizing: border-box;
+            padding: 10px 11px;
+            border: 1px solid #d0d5dd;
+            border-radius: 10px;
+            background: white;
+            font: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .feedback-submit {
+            width: 100%;
+            margin-top: 9px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .feedback-done {
+            margin-top: 18px;
+            padding: 13px 14px;
+            border-radius: 13px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .feedback-done-title {
+            color: #15803d;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .feedback-stars {
+            margin-top: 4px;
+            color: #f59e0b;
+            letter-spacing: 1px;
+            font-size: 15px;
+        }
+
+        .feedback-done-comment {
+            margin-top: 5px;
+            color: #475467;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+
+        /* =========================================================
+           FINAL MY REPORTS RESPONSIVE POLISH
+        ========================================================= */
+
+        .reports-page {
+            width: 100%;
+        }
+
+        .report-card {
+            min-width: 0;
+        }
+
+        .report-category {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .report-description,
+        .report-location,
+        .report-meta,
+        .tracking-time,
+        .tracking-pending {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .report-image {
+            max-width: 100%;
+        }
+
+        .report-details-btn,
+        .delete-report-btn,
+        .feedback-submit {
+            min-height: 44px;
+        }
+
+        @media (max-width: 700px) {
+            .reports-page {
+                padding: 18px 14px 40px;
+            }
+
+            .reports-nav {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding-bottom: 20px;
+            }
+
+            .reports-logo {
+                font-size: 21px;
+            }
+
+            .reports-nav-links {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                width: 100%;
+            }
+
+            .reports-nav-links a {
+                padding: 9px 6px;
+                border: 1px solid #e5e7eb;
+                border-radius: 9px;
+                background: white;
+                text-align: center;
+                font-size: 12px;
+            }
+
+            .reports-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 18px;
+                padding: 24px 20px;
+                margin-bottom: 20px;
+            }
+
+            .reports-header h1 {
+                font-size: 25px;
+            }
+
+            .reports-header p {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .new-report-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .report-card {
+                padding: 16px;
+                border-radius: 17px;
+            }
+
+            .report-top {
+                align-items: flex-start;
+            }
+
+            .report-category {
+                font-size: 17px;
+                padding-right: 4px;
+            }
+
+            .status {
+                flex-shrink: 0;
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+
+            .report-image {
+                height: 205px;
+                border-radius: 12px;
+            }
+
+            .report-description {
+                min-height: 0;
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            .report-location {
+                font-size: 13px;
+            }
+
+            .ai-priority-box,
+            .ai-analysis-box,
+            .feedback-box,
+            .feedback-done,
+            .tracking-box {
+                width: 100%;
+            }
+
+            .tracking-box {
+                padding: 15px 9px;
+            }
+
+            .tracking-title {
+                font-size: 13px;
+            }
+
+            .tracking {
+                min-width: 0;
+            }
+
+            .tracking-label {
+                font-size: 9px;
+            }
+
+            .tracking-dot {
+                width: 27px;
+                height: 27px;
+                font-size: 12px;
+            }
+
+            .tracking-step:not(:last-child)::after {
+                top: 13px;
+            }
+
+            .tracking-time,
+            .tracking-pending {
+                font-size: 9px;
+            }
+
+            .report-meta {
+                font-size: 11px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .report-meta span:last-child {
+                text-align: left;
+            }
+
+            .rating-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .reports-page {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .reports-nav-links {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .reports-nav-links a {
+                font-size: 11px;
+            }
+
+            .reports-header {
+                padding: 20px 17px;
+                border-radius: 18px;
+            }
+
+            .reports-header h1 {
+                font-size: 23px;
+            }
+
+            .report-count {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
+
+            .report-card {
+                padding: 14px;
+            }
+
+            .report-image {
+                height: 185px;
+            }
+
+            .report-top {
+                gap: 7px;
+            }
+
+            .report-category {
+                font-size: 16px;
+            }
+
+            .status {
+                font-size: 9px;
+                padding: 5px 7px;
+            }
+
+            .tracking-box {
+                padding: 14px 7px;
+            }
+
+            .tracking-label {
+                font-size: 8px;
+            }
+
+            .tracking-time,
+            .tracking-pending {
+                font-size: 8px;
+            }
+
+            .feedback-box {
+                padding: 13px;
+            }
+
+            .feedback-comment {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .reports-nav-links {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-nav-links a {
+                width: 100%;
+            }
+
+            .reports-header h1 {
+                font-size: 21px;
+            }
+
+            .report-image {
+                height: 165px;
+            }
+
+            .tracking-label {
+                font-size: 7px;
+            }
+
+            .tracking-time,
+            .tracking-pending {
+                font-size: 7px;
+            }
+        }
+
+    
+/* =========================================================
+   FIXNEAR ACCOUNT THEME — DARK MODE
+   The selected dashboard appearance is shared across
+   Dashboard, Report Issue and My Reports.
+   ========================================================= */
+
+body.fn-dark-mode{
+    color:#e8eef9 !important;
+    background:
+        radial-gradient(circle at 7% 8%,rgba(69,111,214,.15),transparent 23%),
+        radial-gradient(circle at 94% 11%,rgba(104,76,214,.13),transparent 22%),
+        linear-gradient(135deg,#050d1d 0%,#071426 52%,#0a1326 100%) !important;
+}
+
+body.fn-dark-mode .report-logo,
+body.fn-dark-mode .reports-logo{
+    color:#eef5ff !important;
+}
+body.fn-dark-mode .report-logo span,
+body.fn-dark-mode .reports-logo span{
+    color:#69a0ff !important;
+}
+body.fn-dark-mode .report-nav-links a,
+body.fn-dark-mode .reports-nav-links a{
+    color:#c6d3e8 !important;
+}
+body.fn-dark-mode .report-nav-links a:hover,
+body.fn-dark-mode .reports-nav-links a:hover{
+    color:#fff !important;
+}
+
+body.fn-dark-mode .report-main-card{
+    background:rgba(7,18,34,.92) !important;
+    border-color:rgba(102,137,190,.22) !important;
+    box-shadow:0 28px 78px rgba(0,0,0,.30) !important;
+}
+body.fn-dark-mode .field-section{
+    background:rgba(11,25,45,.80) !important;
+    border-color:rgba(103,137,190,.20) !important;
+}
+body.fn-dark-mode .field-section::before{
+    color:#a9c4f4 !important;
+    background:#122746 !important;
+    border-color:#294a79 !important;
+}
+body.fn-dark-mode .report-main-card form label{
+    color:#e4ecfa !important;
+}
+body.fn-dark-mode .field-help,
+body.fn-dark-mode .coordinates-note,
+body.fn-dark-mode .description-meta,
+body.fn-dark-mode .map-tip{
+    color:#8295b1 !important;
+}
+body.fn-dark-mode .report-main-card form select,
+body.fn-dark-mode .report-main-card form textarea,
+body.fn-dark-mode .report-main-card form input[type="text"],
+body.fn-dark-mode .report-main-card form input[type="number"]{
+    color:#e8effa !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .report-main-card form select:focus,
+body.fn-dark-mode .report-main-card form textarea:focus,
+body.fn-dark-mode .report-main-card form input[type="text"]:focus,
+body.fn-dark-mode .report-main-card form input[type="number"]:focus{
+    border-color:#5c8dff !important;
+    box-shadow:0 0 0 4px rgba(92,141,255,.14) !important;
+}
+body.fn-dark-mode .report-main-card form input[readonly]{
+    color:#aebed5 !important;
+    background:#0b192d !important;
+}
+
+body.fn-dark-mode .location-panel{
+    background:linear-gradient(145deg,#0d2039,#0b182d) !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .location-panel-title{
+    color:#e8effa !important;
+}
+body.fn-dark-mode .location-panel .location-status{
+    color:#a9c9f7 !important;
+    background:#0d2748 !important;
+    border-color:#254e80 !important;
+}
+body.fn-dark-mode #location_name,
+body.fn-dark-mode #latitude,
+body.fn-dark-mode #longitude{
+    color:#aebed5 !important;
+    background:#0c1a2d !important;
+}
+
+body.fn-dark-mode .photo-upload{
+    background:linear-gradient(145deg,#0d2038,#0b192d) !important;
+    border-color:#36557b !important;
+}
+body.fn-dark-mode .photo-upload-title{
+    color:#e8effa !important;
+}
+body.fn-dark-mode .photo-upload-subtitle{
+    color:#8fa2bd !important;
+}
+body.fn-dark-mode #image{
+    color:#dce7f7 !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .image-preview-wrap{
+    background:#0b192d !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .ai-result-polished{
+    color:#dce8f8 !important;
+    background:linear-gradient(135deg,#0d2840,#171631) !important;
+    border-color:#28547e !important;
+}
+body.fn-dark-mode .ai-result-title{
+    color:#83b9ff !important;
+}
+body.fn-dark-mode .ai-status{
+    color:#b8c9df !important;
+}
+body.fn-dark-mode .submit-area{
+    border-top-color:#203550 !important;
+}
+body.fn-dark-mode .report-back a{
+    color:#a9bedc !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+
+body.fn-dark-mode #issue-map{
+    border-color:#29415f !important;
+    box-shadow:0 10px 30px rgba(0,0,0,.30) !important;
+}
+body.fn-dark-mode .locate-button{
+    background:#0d1d34 !important;
+    color:#e5eefb !important;
+}
+body.fn-dark-mode .locate-button:hover{
+    background:#132746 !important;
+}
+
+/* My Reports */
+body.fn-dark-mode .report-count{
+    color:#b5c5db !important;
+}
+body.fn-dark-mode .report-count strong{
+    color:#edf4ff !important;
+}
+body.fn-dark-mode .report-card{
+    color:#e5edf9 !important;
+    background:linear-gradient(145deg,#0b1a2f,#0d2038) !important;
+    border-color:#263f60 !important;
+    box-shadow:0 18px 40px rgba(0,0,0,.22) !important;
+}
+body.fn-dark-mode .report-category{
+    color:#edf4ff !important;
+}
+body.fn-dark-mode .report-description{
+    color:#c0cde0 !important;
+}
+body.fn-dark-mode .report-location{
+    color:#94a8c2 !important;
+}
+body.fn-dark-mode .report-meta{
+    color:#8fa2bb !important;
+    border-top-color:#223853 !important;
+}
+body.fn-dark-mode .ai-priority-box,
+body.fn-dark-mode .ai-analysis-box,
+body.fn-dark-mode .tracking-box,
+body.fn-dark-mode .status-update-notice,
+body.fn-dark-mode .feedback-box{
+    background:#0b1b30 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .ai-priority-label,
+body.fn-dark-mode .ai-analysis-title,
+body.fn-dark-mode .tracking-title,
+body.fn-dark-mode .status-update-title,
+body.fn-dark-mode .feedback-title{
+    color:#e9f1fc !important;
+}
+body.fn-dark-mode .ai-analysis-label,
+body.fn-dark-mode .status-update-text,
+body.fn-dark-mode .feedback-subtitle{
+    color:#91a4bd !important;
+}
+body.fn-dark-mode .ai-analysis-value{
+    color:#dce8f8 !important;
+}
+body.fn-dark-mode .tracking-label,
+body.fn-dark-mode .tracking-time,
+body.fn-dark-mode .tracking-pending{
+    color:#879ab5 !important;
+}
+body.fn-dark-mode .feedback-comment{
+    color:#e5edf8 !important;
+    background:#0d1e35 !important;
+    border-color:#2a4363 !important;
+}
+body.fn-dark-mode .feedback-comment::placeholder{
+    color:#6f829d !important;
+}
+body.fn-dark-mode .new-report-btn{
+    color:#0c1a2f !important;
+    background:#f4f8ff !important;
+}
+
+</style>
+</head>
+<body class="fn-{{ fixnear_theme|default('dark') }}-mode" data-fixnear-theme="{{ fixnear_theme|default('dark') }}">
+<div class="reports-page">
+<nav class="reports-nav">
+<a class="reports-logo" href="/dashboard">✦ Fix<span>Near</span></a>
+<div class="reports-nav-links">
+<a href="/dashboard">Home</a>
+<a href="/report">Report Issue</a>
+</div>
+</nav>
+<!-- =========================
+         HEADER
+    ========================= -->
+<div class="reports-header">
+<div>
+<h1>
+                📋 My Reports
+            </h1>
+<p>
+                Track the issues you have reported.
+            </p>
+</div>
+<a class="new-report-btn" href="/report">
+
+            + Report New Issue
+
+        </a>
+</div>
+<!-- =========================
+         REPORTS
+    ========================= -->
+
+    {% if reports %}
+
+        <p class="report-count">
+            📋 Showing <strong>{{ reports|length }}</strong>
+            report{% if reports|length != 1 %}s{% endif %}
+        </p>
+<div class="reports-grid">
+
+            {% for report in reports %}
+
+                <div class="report-card">
+<!-- =========================
+                         IMAGE
+                    ========================= -->
+
+                    {% if report.image_path %}
+
+                        <img alt="Issue photo" class="report-image" src="{{ url_for(
+                                'static',
+                                filename=report.image_path
+                            ) }}"/>
+
+                    {% endif %}
+
+
+                    <!-- =========================
+                         TOP
+                    ========================= -->
+<div class="report-top">
+<div class="report-category">
+
+                            {% if report.category|lower == "pothole" %}
+
+                                🕳️
+
+                            {% elif report.category|lower == "garbage" %}
+
+                                🗑️
+
+                            {% elif report.category|lower == "streetlight" %}
+
+                                💡
+
+                            {% elif report.category|lower in ["water", "water_leakage"] %}
+
+                                💧
+
+                            {% elif report.category|lower == "drainage" %}
+
+                                🌊
+
+                            {% elif report.category|lower == "traffic" %}
+
+                                🚦
+
+                            {% else %}
+
+                                📌
+
+                            {% endif %}
+
+                            {{ report.category }}
+
+                        </div>
+
+
+                        {% if report.status == "Submitted" %}
+
+                            <div class="status status-submitted">
+                                🟡 Submitted
+                            </div>
+
+                        {% elif report.status == "In Progress" %}
+
+                            <div class="status status-progress">
+                                🟣 In Progress
+                            </div>
+
+                        {% elif report.status == "Resolved" %}
+
+                            <div class="status status-resolved">
+                                🟢 Resolved
+                            </div>
+
+                        {% else %}
+
+                            <div class="status status-unknown">
+                                {{ report.status or "Pending" }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+<!-- =========================
+                         DESCRIPTION
+                    ========================= -->
+<div class="report-description">
+
+                        {{ report.description }}
+
+                    </div>
+<!-- =========================
+                         LOCATION
+                    ========================= -->
+<div class="report-location">
+
+                        📍
+
+                        {{ report.location_name or
+                           "Location not available" }}
+
+                    </div>
+<!-- =========================
+                         STATUS UPDATE NOTICE
+                    ========================= -->
+
+                    {% if report.status == "In Progress" %}
+
+                        
+
+                    {% elif report.status == "Resolved" %}
+
+                        
+
+                    {% elif report.status == "Submitted" %}
+
+                        
+
+                    {% endif %}
+
+
+                    <!-- =========================
+                         AI PRIORITY
+                    ========================= -->
+
+<!-- =========================
+                         AI ANALYSIS
+                    ========================= -->
+
+<!-- =========================
+                         STATUS TRACKING
+                    ========================= -->
+
+<!-- =========================
+                         ISSUE PROGRESS
+                    ========================= -->
+
+                    <div class="tracking-box">
+
+                        <div class="tracking-title">
+                            📌 Issue Progress
+                            <span style="display:block; margin-top:4px; font-size:11px; font-weight:500; color:#98a2b3;">
+                                Your report moves through these stages as it is reviewed.
+                            </span>
+                        </div>
+
+                        <div class="tracking">
+
+                            {# Find the latest history entry for each status #}
+                            {% set submitted_history = namespace(item=None) %}
+                            {% set progress_history = namespace(item=None) %}
+                            {% set resolved_history = namespace(item=None) %}
+
+                            {% for history in status_history.get(report.issue_id, []) %}
+                                {% if history.status == "Submitted" %}
+                                    {% set submitted_history.item = history %}
+                                {% elif history.status == "In Progress" %}
+                                    {% set progress_history.item = history %}
+                                {% elif history.status == "Resolved" %}
+                                    {% set resolved_history.item = history %}
+                                {% endif %}
+                            {% endfor %}
+
+                            <!-- SUBMITTED -->
+                            <div class="tracking-step
+                                {% if report.status in ['Submitted', 'In Progress', 'Resolved'] %}
+                                    completed
+                                {% endif %}
+                                {% if report.status == 'Submitted' %}
+                                    current
+                                {% endif %}"
+                            >
+                                <div class="tracking-dot">
+                                    {% if report.status in ['Submitted', 'In Progress', 'Resolved'] %}
+                                        ✓
+                                    {% else %}
+                                        1
+                                    {% endif %}
+                                </div>
+
+                                <div class="tracking-label">
+                                    Submitted
+                                </div>
+
+                                {% if submitted_history.item %}
+                                    <div class="tracking-time">
+                                        {{ submitted_history.item.changed_at.strftime('%b %d, %Y') }}<br>
+                                        {{ submitted_history.item.changed_at.strftime('%I:%M %p') }}
+                                    </div>
+                                {% elif report.status in ['Submitted', 'In Progress', 'Resolved'] %}
+                                    <div class="tracking-time">
+                                        Reported<br>
+                                        {{ report.created_at.strftime('%I:%M %p') if report.created_at.strftime is defined else report.created_at }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- IN PROGRESS -->
+                            <div class="tracking-step
+                                {% if report.status in ['In Progress', 'Resolved'] %}
+                                    completed
+                                {% endif %}
+                                {% if report.status == 'In Progress' %}
+                                    current
+                                {% endif %}"
+                            >
+                                <div class="tracking-dot">
+                                    {% if report.status in ['In Progress', 'Resolved'] %}
+                                        ✓
+                                    {% else %}
+                                        2
+                                    {% endif %}
+                                </div>
+
+                                <div class="tracking-label">
+                                    In Progress
+                                </div>
+
+                                {% if progress_history.item %}
+                                    <div class="tracking-time">
+                                        {{ progress_history.item.changed_at.strftime('%b %d, %Y') }}<br>
+                                        {{ progress_history.item.changed_at.strftime('%I:%M %p') }}
+                                    </div>
+                                {% elif report.status == 'Submitted' %}
+                                    <div class="tracking-pending">
+                                        Pending
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- RESOLVED -->
+                            <div class="tracking-step
+                                {% if report.status == 'Resolved' %}
+                                    completed
+                                    current
+                                {% endif %}"
+                            >
+                                <div class="tracking-dot">
+                                    {% if report.status == 'Resolved' %}
+                                        ✓
+                                    {% else %}
+                                        3
+                                    {% endif %}
+                                </div>
+
+                                <div class="tracking-label">
+                                    Resolved
+                                </div>
+
+                                {% if resolved_history.item %}
+                                    <div class="tracking-time">
+                                        {{ resolved_history.item.changed_at.strftime('%b %d, %Y') }}<br>
+                                        {{ resolved_history.item.changed_at.strftime('%I:%M %p') }}
+                                    </div>
+                                {% else %}
+                                    <div class="tracking-pending">
+                                        Pending
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- =========================
+                         VIEW DETAILS
+                    ========================= -->
+<a href="/report-details/{{ report.issue_id }}" class="report-details-btn">
+                        👁️ View Report Details
+                    </a>
+
+
+                    {% if report.status|lower == "resolved" %}
+
+                        {% if report.feedback_id %}
+                            <div class="feedback-done">
+                                <div class="feedback-done-title">⭐ Feedback submitted</div>
+                                <div class="feedback-stars">
+                                    {% for star in range(1, 6) %}
+                                        {% if star <= report.feedback_rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% if report.feedback_comment %}
+                                    <div class="feedback-done-comment">{{ report.feedback_comment }}</div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="feedback-box">
+                                <div class="feedback-title">⭐ How was the resolution?</div>
+                                <p class="feedback-subtitle">Your feedback helps us improve FixNear.</p>
+
+                                <form action="/submit-feedback/{{ report.issue_id }}" method="POST">
+                                    <div class="rating-options" aria-label="Rate the resolution">
+                                        {% for star in range(1, 6) %}
+                                            <input type="radio" id="rating-{{ report.issue_id }}-{{ star }}" name="rating" value="{{ star }}" required>
+                                            <label for="rating-{{ report.issue_id }}-{{ star }}" title="{{ star }} out of 5">★</label>
+                                        {% endfor %}
+                                    </div>
+
+                                    <textarea
+                                        name="comment"
+                                        class="feedback-comment"
+                                        maxlength="500"
+                                        placeholder="Optional feedback (up to 500 characters)"></textarea>
+
+                                    <button type="submit" class="feedback-submit">Submit Feedback</button>
+                                </form>
+                            </div>
+                        {% endif %}
+
+                    {% endif %}
+
+                    <form
+                        action="/delete-report/{{ report.issue_id }}"
+                        method="POST"
+                        class="delete-report-form"
+                        onsubmit="return confirm('Are you sure you want to delete Issue #{{ report.issue_id }}?\n\nThis report will be removed from your reports and the admin dashboard.');"
+                    >
+                        <button type="submit" class="delete-report-btn">
+                            🗑️ Delete Report
+                        </button>
+                    </form>
+<!-- =========================
+                         META
+                    ========================= -->
+<div class="report-meta">
+<span>
+                            🆔 #{{ report.issue_id }}
+                        </span>
+<span>
+                            📅 {{ report.created_at }}
+                        </span>
+</div>
+</div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- =========================
+             EMPTY STATE
+        ========================= -->
+<div class="empty-reports">
+<div class="icon">
+
+                📋
+
+            </div>
+<h2>
+
+                No reports yet
+
+            </h2>
+<p class="reports-empty-note">
+
+                You haven't reported any civic issues yet. Start by submitting your first report.
+
+            </p>
+<a class="new-report-btn" href="/report">
+
+                Report Your First Issue →
+
+            </a>
+</div>
+
+
+    {% endif %}
+
+
+    <!-- =========================
+         BACK
+    ========================= -->
+<p style="margin-top: 28px;">
+<a href="/dashboard" style="
+               color:#2563eb;
+               text-decoration:none;
+               font-weight:700;
+               font-size:14px;
+           ">
+
+            ← Back to Dashboard
+
+        </a>
+</p>
+</div>
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

@@ -1,0 +1,4685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report a Civic Issue | FixNear</title>
+
+    <!-- FixNear CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+
+        /* =========================================================
+           MAP
+        ========================================================= */
+
+        #issue-map {
+            width: 100%;
+            height: 430px;
+            margin: 12px 0 20px;
+            border: 1px solid #dfe3e8;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .location-status {
+            margin: -8px 0 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #667085;
+        }
+
+        #location_name,
+        #latitude,
+        #longitude {
+            background: #f8fafc;
+        }
+
+        /* Map controls */
+
+        .leaflet-control-layers {
+            border: 0 !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        .leaflet-control-layers-toggle {
+            width: 42px !important;
+            height: 42px !important;
+        }
+
+        .locate-button {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            font-size: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s ease;
+        }
+
+        .locate-button:hover {
+            transform: scale(1.05);
+            background: #f5f7fa;
+        }
+
+        .locate-button:active {
+            transform: scale(0.96);
+        }
+
+
+        /* =========================================================
+           REPORT PAGE
+        ========================================================= */
+
+        body {
+            background: #f6f8fb;
+        }
+
+        .report-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px 50px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 0 0 26px;
+        }
+
+        .report-logo {
+            color: #111827;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .report-logo span {
+            color: #2563eb;
+        }
+
+        .report-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .report-nav-links a {
+            color: #344054;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 650;
+            transition: 0.2s;
+        }
+
+        .report-nav-links a:hover {
+            color: #2563eb;
+        }
+/* =========================================================
+           HEADER
+        ========================================================= */
+
+        .report-header {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+            padding: 28px 30px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #172033, #263a59);
+            color: white;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+        }
+
+        .report-header::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            right: -90px;
+            top: -130px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .report-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .report-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 10px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .report-header h1 {
+            margin: 0 0 7px;
+            font-size: 30px;
+            letter-spacing: -0.6px;
+        }
+
+        .report-header p {
+            margin: 0;
+            color: #dbe5f2;
+            font-size: 14px;
+        }
+
+
+        /* =========================================================
+           MAIN CARD
+        ========================================================= */
+
+        .report-main-card {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
+        }
+
+        .field-section {
+            margin-bottom: 24px;
+        }
+
+        .field-help {
+            margin: 6px 0 0;
+            color: #667085;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+
+        /* =========================================================
+           FORM
+        ========================================================= */
+
+        .report-main-card form label {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 0 9px;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .report-main-card form select,
+        .report-main-card form textarea,
+        .report-main-card form input[type="text"],
+        .report-main-card form input[type="number"] {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            border: 1px solid #d0d5dd;
+            border-radius: 11px;
+            background: #fff;
+            color: #111827;
+            font: inherit;
+            font-size: 14px;
+            padding: 12px 13px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .report-main-card form select {
+            min-height: 46px;
+            cursor: pointer;
+        }
+
+        .report-main-card form textarea {
+            min-height: 125px;
+            line-height: 1.55;
+            resize: vertical;
+        }
+
+        .report-main-card form select:focus,
+        .report-main-card form textarea:focus,
+        .report-main-card form input[type="text"]:focus,
+        .report-main-card form input[type="number"]:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+        }
+
+        .report-main-card form input[readonly] {
+            color: #344054;
+            background: #f8fafc;
+        }
+
+
+        /* =========================================================
+           DESCRIPTION
+        ========================================================= */
+
+        .description-meta {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 5px;
+            color: #98a2b3;
+            font-size: 11px;
+        }
+
+
+        /* =========================================================
+           LOCATION
+        ========================================================= */
+
+        .location-panel {
+            margin-top: 8px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            background: #f8fafc;
+        }
+
+        .location-panel-title {
+            margin-bottom: 5px;
+            color: #111827;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .location-panel .location-status {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            min-height: 24px;
+            margin: 0 0 12px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #eef4ff;
+            color: #365f9f;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .map-tip {
+            margin: 0;
+            color: #667085;
+            font-size: 12px;
+        }
+
+
+        /* =========================================================
+           LOCATION GRID
+        ========================================================= */
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .location-grid > div {
+            min-width: 0;
+        }
+
+        .location-grid label {
+            margin-bottom: 8px;
+        }
+
+
+        /* =========================================================
+           PHOTO UPLOAD
+        ========================================================= */
+
+        .photo-upload {
+            margin-top: 8px;
+            padding: 18px;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 18px;
+            background: #f8fafc;
+            transition: 0.2s;
+        }
+
+        .photo-upload:hover {
+            border-color: #93c5fd;
+            background: #f5f9ff;
+        }
+
+        .photo-upload-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .photo-upload-subtitle {
+            margin: 0 0 13px;
+            color: #667085;
+            font-size: 12px;
+        }
+
+        #image {
+            width: 100%;
+            min-height: 46px;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #d0d5dd;
+            border-radius: 11px;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           IMAGE PREVIEW
+        ========================================================= */
+
+        .image-preview-wrap {
+            display: none;
+            margin-top: 14px;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .image-preview {
+            display: block;
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+        }
+
+
+        /* =========================================================
+           AI RESULT
+        ========================================================= */
+
+        .ai-result-polished {
+            display: none;
+            margin-top: 14px;
+            padding: 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f0f9ff, #f8fbff);
+            border: 1px solid #bae6fd;
+        }
+
+        .ai-result-title {
+            margin-bottom: 8px;
+            color: #0369a1;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .ai-status {
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================================================
+           SUBMIT
+        ========================================================= */
+
+        .submit-area {
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        #submit-button {
+            width: 100%;
+            min-height: 52px;
+            border: 0;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #submit-button[hidden] {
+            display: none !important;
+        }
+
+        #submit-button:not(:disabled):hover {
+            transform: translateY(-1px);
+        }
+
+        #submit-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.62;
+        }
+
+
+        /* =========================================================
+           COORDINATES
+        ========================================================= */
+
+        .coordinates-note {
+            margin: -2px 0 0;
+            color: #98a2b3;
+            font-size: 11px;
+        }
+
+
+        /* =========================================================
+           BACK
+        ========================================================= */
+
+        .report-back {
+            margin: 20px 0 0;
+            text-align: center;
+        }
+
+        .report-back a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .report-back a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 700px) {
+
+            .report-shell {
+                padding: 18px 14px 35px;
+            }
+
+            .report-nav {
+                align-items: flex-start;
+            }
+
+            .report-logo {
+                font-size: 21px;
+            }
+
+            .report-nav-links {
+                gap: 12px;
+            }
+
+            .report-nav-links a {
+                font-size: 12px;
+            }
+
+            .report-header {
+                padding: 23px 20px;
+                border-radius: 18px;
+            }
+
+            .report-header h1 {
+                font-size: 25px;
+            }
+
+            .report-main-card {
+                padding: 20px 16px;
+                border-radius: 18px;
+            }
+
+            #issue-map {
+                height: 350px;
+                border-radius: 14px;
+            }
+
+            .location-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+
+        /* FINAL REPORT PAGE POLISH */
+
+        .report-main-card {
+            overflow: hidden;
+        }
+
+        .report-header-content {
+            max-width: 760px;
+        }
+
+        .photo-upload input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            background: #eaf2ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #submit-button {
+            background: #111827;
+            color: #fff;
+        }
+
+        #submit-button:not(:disabled):hover {
+            box-shadow: 0 8px 22px rgba(17,24,39,.16);
+        }
+
+        .error-message {
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #be123c;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 700px) {
+            .report-nav {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .report-nav-links {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                width: 100%;
+            }
+
+            .report-nav-links a {
+                padding: 9px 6px;
+                border-radius: 9px;
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                text-align: center;
+                font-size: 12px;
+            }
+
+            .report-main-card {
+                padding: 18px 14px;
+            }
+
+            #issue-map {
+                height: 320px;
+            }
+
+            .location-panel {
+                padding: 13px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .report-shell {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .report-header {
+                padding: 20px 17px;
+            }
+
+            .report-header h1 {
+                font-size: 24px;
+            }
+
+            .report-main-card {
+                padding: 16px 12px;
+            }
+
+            .report-nav-links a {
+                font-size: 11px;
+            }
+
+            #issue-map {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .report-nav-links {
+                grid-template-columns: 1fr;
+            }
+
+            #issue-map {
+                height: 280px;
+            }
+        }
+
+    
+/* =========================================================
+   FIXNEAR REPORT — UNIQUE / FUNNY / PROFESSIONAL / MODERN
+   Existing HTML IDs, Flask routes and JavaScript are untouched.
+   ========================================================= */
+
+:root{
+    --fn-blue:#4f7cff;
+    --fn-indigo:#675cf6;
+    --fn-cyan:#31b8ff;
+    --fn-dark:#101b31;
+    --fn-text:#15213a;
+    --fn-muted:#70809a;
+    --fn-border:rgba(117,143,184,.20);
+}
+
+/* ---------- Background atmosphere ---------- */
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 7% 8%,rgba(79,124,255,.16),transparent 23%),
+        radial-gradient(circle at 94% 11%,rgba(103,92,246,.13),transparent 22%),
+        radial-gradient(circle at 50% 100%,rgba(49,184,255,.09),transparent 28%),
+        linear-gradient(135deg,#f7faff 0%,#eef4ff 48%,#fbfaff 100%) !important;
+    overflow-x:hidden;
+}
+
+body::before,
+body::after{
+    content:"";
+    position:fixed;
+    z-index:-1;
+    pointer-events:none;
+    border-radius:50%;
+    filter:blur(3px);
+}
+body::before{
+    width:330px;height:330px;
+    left:-180px;top:220px;
+    background:radial-gradient(circle,rgba(79,124,255,.18),transparent 68%);
+    animation:fnFloat1 9s ease-in-out infinite;
+}
+body::after{
+    width:360px;height:360px;
+    right:-190px;bottom:40px;
+    background:radial-gradient(circle,rgba(103,92,246,.14),transparent 68%);
+    animation:fnFloat2 11s ease-in-out infinite;
+}
+@keyframes fnFloat1{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,-24px)}}
+@keyframes fnFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,20px)}}
+
+/* ---------- Page width ---------- */
+.report-shell{
+    width:min(1180px,calc(100% - 28px));
+    max-width:none;
+    padding:18px 0 58px;
+}
+
+/* ---------- Navbar ---------- */
+.report-nav{
+    min-height:55px;
+    padding:0 4px 16px;
+}
+.report-logo{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    font-size:25px;
+    letter-spacing:-1px;
+}
+.report-logo::before{
+    content:"✦";
+    color:var(--fn-blue);
+    font-size:17px;
+    margin-right:2px;
+    animation:fnSpark 2.3s ease-in-out infinite;
+}
+@keyframes fnSpark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(9deg)}}
+.report-nav-links a{
+    position:relative;
+}
+.report-nav-links a:not(.logout-link)::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-7px;
+    height:2px;
+    border-radius:2px;
+    background:linear-gradient(90deg,var(--fn-blue),var(--fn-indigo));
+    transform:scaleX(0);
+    transition:.25s ease;
+}
+.report-nav-links a:hover::after{transform:scaleX(1)}
+.report-nav-links .logout-link{
+    padding:8px 12px;
+    border-radius:10px;
+    background:#fff1f3;
+}
+
+/* ---------- Mission strip ---------- */
+.fn-mission-strip{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:13px;
+    width:max-content;
+    max-width:100%;
+    margin:-3px auto 18px;
+    padding:9px 14px;
+    border:1px solid rgba(117,143,184,.18);
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    box-shadow:0 12px 30px rgba(32,57,100,.07);
+    backdrop-filter:blur(12px);
+    color:#697992;
+    font-size:10px;
+    font-weight:800;
+}
+.fn-mission-strip div{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+}
+.fn-mission-strip b{
+    display:grid;
+    place-items:center;
+    width:23px;height:23px;
+    border-radius:50%;
+    color:#fff;
+    background:linear-gradient(135deg,var(--fn-blue),var(--fn-indigo));
+    font-size:8px;
+}
+.fn-mission-strip i{
+    width:27px;height:1px;
+    background:linear-gradient(90deg,#b9c9e8,#dbe3ef);
+}
+
+/* ---------- Hero ---------- */
+.report-header{
+    min-height:220px;
+    display:flex;
+    align-items:center;
+    padding:34px 38px;
+    border-radius:28px;
+    background:
+        radial-gradient(circle at 87% 15%,rgba(117,181,255,.20),transparent 25%),
+        linear-gradient(135deg,#101b31 0%,#1c2e4e 52%,#29456f 100%);
+    box-shadow:0 25px 65px rgba(20,42,82,.20);
+    animation:fnHeroIn .7s cubic-bezier(.16,.85,.2,1) both;
+}
+@keyframes fnHeroIn{
+    from{opacity:0;transform:translateY(18px)}
+    to{opacity:1;transform:none}
+}
+.report-header::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    opacity:.20;
+    background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+    background-size:34px 34px;
+    mask-image:linear-gradient(90deg,transparent,#000 45%,transparent);
+    animation:fnGrid 12s linear infinite;
+}
+@keyframes fnGrid{to{background-position:34px 34px}}
+.report-header::after{
+    width:340px;
+    height:340px;
+    right:-115px;
+    top:-175px;
+    background:radial-gradient(circle,rgba(255,255,255,.15),transparent 68%);
+    animation:fnOrb 7s ease-in-out infinite;
+}
+@keyframes fnOrb{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,18px)}}
+.report-header-content{max-width:800px}
+.report-eyebrow{
+    color:#e0ecff;
+    background:rgba(255,255,255,.09);
+    border-color:rgba(255,255,255,.16);
+    box-shadow:0 0 0 0 rgba(105,164,255,.14);
+    animation:fnBadge 2.8s ease-in-out infinite;
+}
+@keyframes fnBadge{50%{box-shadow:0 0 0 7px rgba(105,164,255,0)}}
+.report-header h1{
+    font-size:clamp(35px,4vw,49px);
+    line-height:1.02;
+    letter-spacing:-1.8px;
+}
+.report-header h1 span{
+    background:linear-gradient(90deg,#78b8ff,#aa9aff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+.report-header p{
+    max-width:690px;
+    font-size:14px;
+    line-height:1.65;
+}
+
+/* ---------- Main glass card ---------- */
+.report-main-card{
+    position:relative;
+    padding:34px;
+    border:1px solid rgba(255,255,255,.92);
+    border-radius:28px;
+    background:rgba(255,255,255,.84);
+    box-shadow:
+        0 28px 78px rgba(35,59,105,.13),
+        inset 0 1px 0 rgba(255,255,255,.96);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    animation:fnCardIn .8s .08s cubic-bezier(.16,.85,.2,1) both;
+}
+@keyframes fnCardIn{
+    from{opacity:0;transform:translateY(24px) scale(.985)}
+    to{opacity:1;transform:none}
+}
+.report-main-card::before{
+    content:"";
+    position:absolute;
+    width:330px;height:330px;
+    right:-230px;top:-230px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(79,124,255,.12),transparent 68%);
+    pointer-events:none;
+}
+
+/* ---------- Section cards ---------- */
+.field-section{
+    position:relative;
+    margin-bottom:25px;
+    padding:21px 20px 18px;
+    border:1px solid var(--fn-border);
+    border-radius:20px;
+    background:rgba(255,255,255,.64);
+    box-shadow:0 8px 24px rgba(34,55,91,.035);
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+.field-section:hover{
+    transform:translateY(-2px);
+    border-color:rgba(79,124,255,.25);
+    box-shadow:0 14px 32px rgba(34,55,91,.07);
+}
+.field-section::before{
+    position:absolute;
+    top:-11px;left:17px;
+    padding:4px 9px;
+    border-radius:999px;
+    color:#4c64a0;
+    background:#eef3ff;
+    border:1px solid #dce6ff;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.07em;
+}
+.field-section:nth-of-type(1)::before{content:"01 • CLASSIFY"}
+.field-section:nth-of-type(2)::before{content:"02 • STORY"}
+.field-section:nth-of-type(3)::before{content:"03 • AREA"}
+.field-section:nth-of-type(4)::before{content:"04 • PIN IT"}
+.field-section:nth-of-type(5)::before{content:"05 • ADDRESS"}
+.field-section:nth-of-type(6)::before{content:"06 • PROOF"}
+.field-section:nth-of-type(7)::before{content:"07 • COORDINATES"}
+
+.report-main-card form label{
+    color:var(--fn-text);
+    font-size:13px;
+}
+.report-main-card form select,
+.report-main-card form textarea,
+.report-main-card form input[type="text"],
+.report-main-card form input[type="number"]{
+    min-height:49px;
+    border-color:#d8e0eb;
+    border-radius:13px;
+    background:rgba(255,255,255,.93);
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.02);
+}
+.report-main-card form textarea{min-height:145px}
+.report-main-card form select:focus,
+.report-main-card form textarea:focus,
+.report-main-card form input[type="text"]:focus,
+.report-main-card form input[type="number"]:focus{
+    border-color:#6b8dff;
+    box-shadow:0 0 0 4px rgba(79,124,255,.10),0 8px 22px rgba(60,95,170,.05);
+}
+.field-help{color:#74839a}
+
+/* ---------- Map ---------- */
+.location-panel{
+    padding:17px;
+    border:1px solid #dce5f1;
+    border-radius:19px;
+    background:linear-gradient(145deg,#f7faff,#f1f6ff);
+    box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(42,70,120,.05);
+}
+.location-panel-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:16px;
+}
+.location-panel-title::after{
+    content:"CLICK + DRAG = CHOOSE";
+    margin-left:auto;
+    padding:5px 8px;
+    border-radius:999px;
+    color:#637493;
+    background:#fff;
+    border:1px solid #e1e8f2;
+    font-size:8px;
+    font-weight:900;
+    letter-spacing:.05em;
+}
+.location-panel .location-status{
+    background:#edf4ff;
+    border:1px solid #d8e7ff;
+    color:#4166a8;
+}
+#issue-map{
+    height:430px;
+    margin:12px 0 15px;
+    border:3px solid rgba(255,255,255,.92);
+    border-radius:18px;
+    box-shadow:0 18px 35px rgba(31,57,101,.15),0 0 0 1px #dbe5f2;
+}
+#issue-map .leaflet-marker-icon{
+    filter:drop-shadow(0 7px 7px rgba(15,45,95,.30));
+}
+.leaflet-control-layers,
+.leaflet-control-zoom a,
+.locate-button{
+    border-radius:12px !important;
+    box-shadow:0 8px 20px rgba(24,48,88,.16) !important;
+}
+.locate-button{
+    border:1px solid #e0e7f0 !important;
+}
+
+/* ---------- Photo / AI ---------- */
+.photo-upload{
+    position:relative;
+    padding:21px;
+    border:2px dashed #c9d8ec;
+    border-radius:19px;
+    background:
+        radial-gradient(circle at 92% 15%,rgba(79,124,255,.09),transparent 28%),
+        linear-gradient(145deg,#f8fbff,#f5f8fc);
+}
+.photo-upload::after{
+    content:"AI NEEDS A GOOD LOOK 👀";
+    position:absolute;
+    right:14px;top:13px;
+    padding:5px 8px;
+    border-radius:999px;
+    color:#5570aa;
+    background:#edf3ff;
+    border:1px solid #d9e5ff;
+    font-size:8px;
+    font-weight:900;
+    letter-spacing:.06em;
+}
+.photo-upload:hover{
+    transform:translateY(-2px);
+    border-color:#82a7ff;
+    box-shadow:0 14px 30px rgba(52,91,170,.08);
+}
+.ai-result-polished{
+    position:relative;
+    overflow:hidden;
+    border-radius:17px;
+    background:linear-gradient(135deg,#eef8ff,#f7f5ff);
+    border:1px solid #cfe4ff;
+    box-shadow:0 12px 28px rgba(46,103,188,.08);
+}
+.ai-result-polished::before{
+    content:"";
+    position:absolute;
+    width:140px;height:140px;
+    right:-60px;top:-60px;
+    border-radius:50%;
+    background:rgba(109,93,252,.10);
+    animation:fnAI 4s ease-in-out infinite;
+}
+@keyframes fnAI{50%{transform:scale(1.16)}}
+.ai-result-title{color:#285a9e}
+.image-preview-wrap{
+    box-shadow:0 14px 30px rgba(27,54,96,.09);
+    animation:fnPreview .45s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes fnPreview{
+    from{opacity:0;transform:scale(.97) translateY(8px)}
+    to{opacity:1;transform:none}
+}
+
+/* ---------- Submit ---------- */
+.submit-area{
+    padding-top:25px;
+}
+#submit-button{
+    position:relative;
+    overflow:hidden;
+    min-height:58px;
+    border-radius:16px;
+    background:linear-gradient(100deg,#477eff,#635cf7 55%,#7b58ee) !important;
+    color:#fff !important;
+    box-shadow:0 17px 34px rgba(79,99,235,.24);
+    transition:transform .25s,box-shadow .25s,filter .25s;
+}
+#submit-button::before{
+    content:"";
+    position:absolute;
+    top:0;bottom:0;left:-35%;
+    width:25%;
+    transform:skewX(-18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+    animation:fnShine 3.4s ease-in-out infinite;
+}
+@keyframes fnShine{
+    0%,42%{left:-35%}
+    65%,100%{left:120%}
+}
+#submit-button:not(:disabled):hover{
+    transform:translateY(-3px);
+    box-shadow:0 22px 42px rgba(79,99,235,.30);
+    filter:saturate(1.08);
+}
+#submit-button:active{transform:scale(.99)}
+
+/* ---------- Back ---------- */
+.report-back a{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 13px;
+    border-radius:11px;
+    background:rgba(255,255,255,.65);
+    border:1px solid rgba(120,145,185,.18);
+    transition:.2s ease;
+}
+.report-back a:hover{
+    text-decoration:none;
+    transform:translateX(-3px);
+    background:#fff;
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:850px){
+    .report-shell{width:min(100% - 20px,700px)}
+    .report-header{padding:28px 25px}
+    .report-main-card{padding:23px 17px}
+}
+@media(max-width:600px){
+    .report-shell{width:calc(100% - 12px)}
+    .report-header{min-height:220px;padding:25px 20px;border-radius:23px}
+    .report-header h1{font-size:35px;letter-spacing:-1.2px}
+    .report-main-card{padding:18px 10px;border-radius:23px}
+    .field-section{padding:19px 13px 16px;border-radius:17px}
+    .field-section::before{left:13px;font-size:8px}
+    .location-panel-title::after,
+    .photo-upload::after{display:none}
+    #issue-map{height:320px}
+    .fn-mission-strip{
+        width:100%;
+        justify-content:space-between;
+        gap:7px;
+        padding:8px 9px;
+        font-size:8px;
+    }
+    .fn-mission-strip i{width:10px}
+}
+@media(max-width:430px){
+    .report-shell{padding-left:7px;padding-right:7px}
+    .report-header{padding:21px 17px}
+    .report-header h1{font-size:31px}
+    .report-main-card{padding:16px 9px}
+    #issue-map{height:300px}
+}
+@media(max-width:360px){
+    .fn-mission-strip{font-size:7px}
+    #issue-map{height:280px}
+}
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.001ms !important;
+        animation-iteration-count:1 !important;
+        scroll-behavior:auto !important;
+    }
+}
+
+    
+/* =========================================================
+   FIXNEAR REPORT — UX ENHANCEMENT LAYER
+   Navigation logout removed. Existing functionality preserved.
+   ========================================================= */
+
+.report-nav{
+    position:relative;
+    padding-bottom:18px;
+}
+
+.report-nav-links{
+    gap:10px !important;
+}
+
+.report-nav-links a{
+    padding:9px 13px;
+    border-radius:12px;
+    transition:transform .2s ease, background .2s ease, box-shadow .2s ease, color .2s ease;
+}
+
+.report-nav-links a:hover{
+    color:#315ee8 !important;
+    background:rgba(255,255,255,.75);
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px rgba(35,60,110,.08);
+}
+
+.report-nav-links a:first-child{
+    background:rgba(255,255,255,.62);
+    border:1px solid rgba(125,150,190,.15);
+}
+
+/* Small live-status badge in the empty navbar area */
+.report-nav::after{
+    content:"●  REPORT CENTER • ONLINE";
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    padding:5px 9px;
+    border-radius:999px;
+    background:rgba(236,253,245,.82);
+    border:1px solid #c8f1dc;
+    color:#19734a;
+    font-size:8px;
+    font-weight:900;
+    letter-spacing:.08em;
+    white-space:nowrap;
+}
+
+.report-nav::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:18px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#28b878;
+    box-shadow:0 0 0 0 rgba(40,184,120,.35);
+    transform:translateX(-48px);
+    animation:fnOnlinePulse 2s infinite;
+    z-index:2;
+}
+
+@keyframes fnOnlinePulse{
+    70%{box-shadow:0 0 0 6px rgba(40,184,120,0)}
+    100%{box-shadow:0 0 0 0 rgba(40,184,120,0)}
+}
+
+/* ---------- UX checklist ---------- */
+.fn-ux-strip{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    margin:-7px 0 18px;
+}
+
+.fn-ux-item{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-height:61px;
+    padding:11px 13px;
+    border:1px solid rgba(120,145,185,.16);
+    border-radius:16px;
+    background:rgba(255,255,255,.62);
+    box-shadow:0 8px 22px rgba(32,57,100,.045);
+    backdrop-filter:blur(10px);
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.fn-ux-item:hover{
+    transform:translateY(-3px);
+    border-color:rgba(79,124,255,.28);
+    box-shadow:0 13px 28px rgba(32,57,100,.08);
+}
+
+.fn-ux-icon{
+    display:grid;
+    place-items:center;
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#edf3ff,#f5f1ff);
+    border:1px solid #dce6ff;
+    font-size:17px;
+}
+
+.fn-ux-item b{
+    display:block;
+    color:#1b2a45;
+    font-size:11px;
+    line-height:1.2;
+}
+
+.fn-ux-item small{
+    display:block;
+    margin-top:3px;
+    color:#7b899f;
+    font-size:9px;
+    line-height:1.35;
+}
+
+/* ---------- Quick category selection ---------- */
+.fn-category-quick{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:11px;
+}
+
+.fn-category-chip{
+    border:1px solid #dbe4f2;
+    border-radius:999px;
+    padding:7px 10px;
+    background:#f8faff;
+    color:#53657f;
+    font:700 10px/1 inherit;
+    cursor:pointer;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.fn-category-chip:hover{
+    transform:translateY(-1px);
+    border-color:#9db8ff;
+    color:#315ee8;
+    background:#eef4ff;
+}
+
+.fn-category-chip.is-selected{
+    color:#fff;
+    border-color:#5d79f7;
+    background:linear-gradient(135deg,#4f7cff,#675cf6);
+    box-shadow:0 7px 16px rgba(79,124,255,.18);
+}
+
+.fn-ai-sync-badge{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 9px;
+    border-radius:999px;
+    background:#f6f8fc;
+    border:1px solid #e2e8f2;
+    color:#7b899f;
+    font-size:9px;
+    font-weight:800;
+    transition:.2s ease;
+}
+
+.fn-ai-sync-badge.is-detected{
+    color:#166534;
+    background:#ecfdf3;
+    border-color:#c7f0d7;
+}
+
+
+/* ---------- Photo quality guidance ---------- */
+.fn-photo-tips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:0 0 12px;
+}
+
+.fn-photo-tips span{
+    padding:6px 8px;
+    border-radius:8px;
+    background:#f0fdf7;
+    border:1px solid #d6f3e3;
+    color:#277453;
+    font-size:9px;
+    font-weight:800;
+}
+
+/* ---------- Submit reassurance ---------- */
+.fn-submit-note{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-top:7px;
+    padding:12px 14px;
+    border:1px solid #dce7fa;
+    border-radius:15px;
+    background:linear-gradient(135deg,#f7faff,#f7f5ff);
+}
+
+.fn-submit-shield{
+    display:grid;
+    place-items:center;
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    border-radius:11px;
+    background:#edf3ff;
+    border:1px solid #dce6ff;
+}
+
+.fn-submit-note b{
+    display:block;
+    margin-bottom:2px;
+    color:#253653;
+    font-size:11px;
+}
+
+.fn-submit-note span:not(.fn-submit-shield){
+    display:block;
+    color:#71809a;
+    font-size:9px;
+    line-height:1.45;
+}
+
+/* ---------- Better upload control ---------- */
+.photo-upload input[type="file"]::file-selector-button{
+    transition:.2s ease;
+}
+
+.photo-upload input[type="file"]::file-selector-button:hover{
+    background:#dce9ff;
+    transform:translateY(-1px);
+}
+
+/* ---------- Better field affordance ---------- */
+.report-main-card form select:hover,
+.report-main-card form textarea:hover,
+.report-main-card form input[type="text"]:hover,
+.report-main-card form input[type="number"]:hover{
+    border-color:#b9c9e2;
+}
+
+/* ---------- Accessibility ---------- */
+.fn-category-chip:focus-visible,
+.report-nav-links a:focus-visible,
+#submit-button:focus-visible{
+    outline:3px solid rgba(79,124,255,.24);
+    outline-offset:2px;
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:850px){
+    .report-nav::after,
+    .report-nav::before{
+        display:none;
+    }
+}
+
+@media(max-width:700px){
+    .fn-ux-strip{
+        grid-template-columns:1fr;
+        gap:8px;
+    }
+
+    .fn-ux-item{
+        min-height:54px;
+    }
+
+    .report-nav-links{
+        grid-template-columns:repeat(2,1fr) !important;
+    }
+
+    .report-nav-links a{
+        padding:9px 7px;
+    }
+
+    .fn-submit-note{
+        align-items:flex-start;
+    }
+}
+
+@media(max-width:430px){
+    .fn-category-quick{
+        gap:6px;
+    }
+
+    .fn-category-chip{
+        font-size:9px;
+        padding:7px 8px;
+    }
+
+    .fn-photo-tips span{
+        font-size:8px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    .fn-ux-item,
+    .fn-category-chip,
+    .report-nav-links a{
+        transition:none !important;
+    }
+}
+
+    
+/* Remove the native dropdown arrow from the Issue Category field.
+   The quick category chips + AI selection still control the same <select>. */
+#category{
+    appearance:none !important;
+    -webkit-appearance:none !important;
+    -moz-appearance:none !important;
+    background-image:none !important;
+    padding-right:16px !important;
+    cursor:default;
+}
+
+#category::-ms-expand{
+    display:none !important;
+}
+
+/* Make the category field feel like an AI-selected status instead of a dropdown. */
+#category{
+    box-shadow:inset 0 0 0 1px rgba(79,124,255,.03) !important;
+}
+
+#category:focus{
+    box-shadow:0 0 0 3px rgba(79,124,255,.09) !important;
+}
+
+
+/* =========================================================
+   FIXNEAR ACCOUNT THEME — DARK MODE
+   The selected dashboard appearance is shared across
+   Dashboard, Report Issue and My Reports.
+   ========================================================= */
+
+body.fn-dark-mode{
+    color:#e8eef9 !important;
+    background:
+        radial-gradient(circle at 7% 8%,rgba(69,111,214,.15),transparent 23%),
+        radial-gradient(circle at 94% 11%,rgba(104,76,214,.13),transparent 22%),
+        linear-gradient(135deg,#050d1d 0%,#071426 52%,#0a1326 100%) !important;
+}
+
+body.fn-dark-mode .report-logo,
+body.fn-dark-mode .reports-logo{
+    color:#eef5ff !important;
+}
+body.fn-dark-mode .report-logo span,
+body.fn-dark-mode .reports-logo span{
+    color:#69a0ff !important;
+}
+body.fn-dark-mode .report-nav-links a,
+body.fn-dark-mode .reports-nav-links a{
+    color:#c6d3e8 !important;
+}
+body.fn-dark-mode .report-nav-links a:hover,
+body.fn-dark-mode .reports-nav-links a:hover{
+    color:#fff !important;
+}
+
+body.fn-dark-mode .report-main-card{
+    background:rgba(7,18,34,.92) !important;
+    border-color:rgba(102,137,190,.22) !important;
+    box-shadow:0 28px 78px rgba(0,0,0,.30) !important;
+}
+body.fn-dark-mode .field-section{
+    background:rgba(11,25,45,.80) !important;
+    border-color:rgba(103,137,190,.20) !important;
+}
+body.fn-dark-mode .field-section::before{
+    color:#a9c4f4 !important;
+    background:#122746 !important;
+    border-color:#294a79 !important;
+}
+body.fn-dark-mode .report-main-card form label{
+    color:#e4ecfa !important;
+}
+body.fn-dark-mode .field-help,
+body.fn-dark-mode .coordinates-note,
+body.fn-dark-mode .description-meta,
+body.fn-dark-mode .map-tip{
+    color:#8295b1 !important;
+}
+body.fn-dark-mode .report-main-card form select,
+body.fn-dark-mode .report-main-card form textarea,
+body.fn-dark-mode .report-main-card form input[type="text"],
+body.fn-dark-mode .report-main-card form input[type="number"]{
+    color:#e8effa !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .report-main-card form select:focus,
+body.fn-dark-mode .report-main-card form textarea:focus,
+body.fn-dark-mode .report-main-card form input[type="text"]:focus,
+body.fn-dark-mode .report-main-card form input[type="number"]:focus{
+    border-color:#5c8dff !important;
+    box-shadow:0 0 0 4px rgba(92,141,255,.14) !important;
+}
+body.fn-dark-mode .report-main-card form input[readonly]{
+    color:#aebed5 !important;
+    background:#0b192d !important;
+}
+
+body.fn-dark-mode .location-panel{
+    background:linear-gradient(145deg,#0d2039,#0b182d) !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .location-panel-title{
+    color:#e8effa !important;
+}
+body.fn-dark-mode .location-panel .location-status{
+    color:#a9c9f7 !important;
+    background:#0d2748 !important;
+    border-color:#254e80 !important;
+}
+body.fn-dark-mode #location_name,
+body.fn-dark-mode #latitude,
+body.fn-dark-mode #longitude{
+    color:#aebed5 !important;
+    background:#0c1a2d !important;
+}
+
+body.fn-dark-mode .photo-upload{
+    background:linear-gradient(145deg,#0d2038,#0b192d) !important;
+    border-color:#36557b !important;
+}
+body.fn-dark-mode .photo-upload-title{
+    color:#e8effa !important;
+}
+body.fn-dark-mode .photo-upload-subtitle{
+    color:#8fa2bd !important;
+}
+body.fn-dark-mode #image{
+    color:#dce7f7 !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .image-preview-wrap{
+    background:#0b192d !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .ai-result-polished{
+    color:#dce8f8 !important;
+    background:linear-gradient(135deg,#0d2840,#171631) !important;
+    border-color:#28547e !important;
+}
+body.fn-dark-mode .ai-result-title{
+    color:#83b9ff !important;
+}
+body.fn-dark-mode .ai-status{
+    color:#b8c9df !important;
+}
+body.fn-dark-mode .submit-area{
+    border-top-color:#203550 !important;
+}
+body.fn-dark-mode .report-back a{
+    color:#a9bedc !important;
+    background:#0d1d34 !important;
+    border-color:#29415f !important;
+}
+
+body.fn-dark-mode #issue-map{
+    border-color:#29415f !important;
+    box-shadow:0 10px 30px rgba(0,0,0,.30) !important;
+}
+body.fn-dark-mode .locate-button{
+    background:#0d1d34 !important;
+    color:#e5eefb !important;
+}
+body.fn-dark-mode .locate-button:hover{
+    background:#132746 !important;
+}
+
+/* My Reports */
+body.fn-dark-mode .report-count{
+    color:#b5c5db !important;
+}
+body.fn-dark-mode .report-count strong{
+    color:#edf4ff !important;
+}
+body.fn-dark-mode .report-card{
+    color:#e5edf9 !important;
+    background:linear-gradient(145deg,#0b1a2f,#0d2038) !important;
+    border-color:#263f60 !important;
+    box-shadow:0 18px 40px rgba(0,0,0,.22) !important;
+}
+body.fn-dark-mode .report-category{
+    color:#edf4ff !important;
+}
+body.fn-dark-mode .report-description{
+    color:#c0cde0 !important;
+}
+body.fn-dark-mode .report-location{
+    color:#94a8c2 !important;
+}
+body.fn-dark-mode .report-meta{
+    color:#8fa2bb !important;
+    border-top-color:#223853 !important;
+}
+body.fn-dark-mode .ai-priority-box,
+body.fn-dark-mode .ai-analysis-box,
+body.fn-dark-mode .tracking-box,
+body.fn-dark-mode .status-update-notice,
+body.fn-dark-mode .feedback-box{
+    background:#0b1b30 !important;
+    border-color:#29415f !important;
+}
+body.fn-dark-mode .ai-priority-label,
+body.fn-dark-mode .ai-analysis-title,
+body.fn-dark-mode .tracking-title,
+body.fn-dark-mode .status-update-title,
+body.fn-dark-mode .feedback-title{
+    color:#e9f1fc !important;
+}
+body.fn-dark-mode .ai-analysis-label,
+body.fn-dark-mode .status-update-text,
+body.fn-dark-mode .feedback-subtitle{
+    color:#91a4bd !important;
+}
+body.fn-dark-mode .ai-analysis-value{
+    color:#dce8f8 !important;
+}
+body.fn-dark-mode .tracking-label,
+body.fn-dark-mode .tracking-time,
+body.fn-dark-mode .tracking-pending{
+    color:#879ab5 !important;
+}
+body.fn-dark-mode .feedback-comment{
+    color:#e5edf8 !important;
+    background:#0d1e35 !important;
+    border-color:#2a4363 !important;
+}
+body.fn-dark-mode .feedback-comment::placeholder{
+    color:#6f829d !important;
+}
+body.fn-dark-mode .new-report-btn{
+    color:#0c1a2f !important;
+    background:#f4f8ff !important;
+}
+
+</style>
+</head>
+
+
+<body class="fn-{{ fixnear_theme|default('dark') }}-mode" data-fixnear-theme="{{ fixnear_theme|default('dark') }}">
+
+<div class="report-shell">
+
+    <!-- =========================================================
+         NAVIGATION
+    ========================================================= -->
+
+    <nav class="report-nav">
+
+        <a href="/dashboard"
+           class="report-logo">
+            ✦ Fix<span>Near</span>
+        </a>
+
+        <div class="report-nav-links">
+
+            <a href="/dashboard">
+                Home
+            </a>
+
+            <a href="/my-reports">
+                My Reports
+            </a>
+</div>
+
+    </nav>
+
+
+    <!-- =========================================================
+         HEADER
+    ========================================================= -->
+
+    <section class="report-header">
+
+        <div class="report-header-content">
+
+            <div class="report-eyebrow">
+                📡 CIVIC MISSION • FIXNEAR AI
+            </div>
+
+            <h1>
+                See a problem?<br><span>Let’s FixNear it. ✨</span>
+            </h1>
+
+            <p>
+                Snap it. Pin it. Tell us what happened — FixNear will take it from there. 🤖
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         MAIN CARD
+    ========================================================= -->
+
+
+    <div class="fn-mission-strip" aria-hidden="true">
+        <div><b>01</b><span>Spot it</span></div>
+        <i></i>
+        <div><b>02</b><span>Pin it</span></div>
+        <i></i>
+        <div><b>03</b><span>Photo + AI</span></div>
+        <i></i>
+        <div><b>04</b><span>Send it</span></div>
+    </div>
+
+    <div class="fn-ux-strip">
+        <div class="fn-ux-item">
+            <span class="fn-ux-icon">📸</span>
+            <div><b>Clear photo</b><small>Helps AI identify the issue</small></div>
+        </div>
+        <div class="fn-ux-item">
+            <span class="fn-ux-icon">📍</span>
+            <div><b>Exact location</b><small>Drop the pin where it happened</small></div>
+        </div>
+        <div class="fn-ux-item">
+            <span class="fn-ux-icon">✍️</span>
+            <div><b>Quick description</b><small>Tell us what you noticed</small></div>
+        </div>
+    </div>
+
+    <div class="report-main-card">
+
+        {% if error %}
+
+        <div class="error-message">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="report-form">
+
+
+            <!-- =================================================
+                 ISSUE CATEGORY
+            ================================================= -->
+
+<div class="field-section">
+    <label for="category">🏷️ Issue Category</label>
+
+    <select id="category" name="category" required>
+    <option value="" disabled>Select an issue category</option>
+
+    <option value="pothole">🕳️ Pothole</option>
+    <option value="garbage">🗑️ Garbage</option>
+    <option value="streetlight">💡 Streetlight</option>
+    <option value="water_leakage">💧 Water Leakage</option>
+    <option value="traffic">🚦 Traffic</option>
+</select>
+
+    <p class="field-help">Choose the closest match. Our AI will inspect the uploaded photo too. 👀</p>
+
+    <div class="fn-category-quick" aria-label="Quick issue categories">
+        <button type="button" class="fn-category-chip" data-category="pothole">🕳️ Pothole</button>
+        <button type="button" class="fn-category-chip" data-category="garbage">🗑️ Garbage</button>
+        <button type="button" class="fn-category-chip" data-category="streetlight">💡 Streetlight</button>
+        <button type="button" class="fn-category-chip" data-category="water_leakage">💧 Water</button>
+        <button type="button" class="fn-category-chip" data-category="traffic">🚦 Traffic</button>
+        <span class="fn-ai-sync-badge" id="fn-ai-sync-badge">AI will choose after photo</span>
+    </div>
+</div>
+
+
+            <!-- =================================================
+                 DESCRIPTION
+            ================================================= -->
+
+            <div class="field-section">
+
+                <label for="description">
+                    Describe the Problem
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Example: “Huge pothole near the bus stop. Bikes are swerving around it.”"
+                    required></textarea>
+
+                <div class="description-meta">
+                    <span id="description-count">
+                        0 characters
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 COUNTRY / STATE / DISTRICT
+            ================================================= -->
+
+            <div class="field-section">
+
+                <div class="location-grid">
+
+                    <div>
+
+                        <label for="country">
+                            🌍 Country
+                        </label>
+
+                        <select id="country"
+                                name="country"
+                                required>
+
+                            <option value="">
+                                Select Country
+                            </option>
+
+                            <option value="India">
+                                India
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="state">
+                            📍 State
+                        </label>
+
+                        <select id="state"
+                                name="state"
+                                required
+                                disabled>
+
+                            <option value="">
+                                Select State
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="district">
+                            🏙️ District
+                        </label>
+
+                        <select id="district"
+                                name="district"
+                                required
+                                disabled>
+
+                            <option value="">
+                                Select District
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <p class="field-help">
+                    Select the country, state and district.
+                    The map location will also update these fields
+                    when a matching location is detected.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 MAP LOCATION
+            ================================================= -->
+
+            <div class="field-section">
+
+                <div class="location-panel">
+
+                    <div class="location-panel-title">
+                        📍 Drop the FixNear Pin
+                    </div>
+
+                    <p class="location-status"
+                       id="location-status">
+
+                        📡 Detecting your current location...
+
+                    </p>
+
+                    <div id="issue-map"></div>
+
+                    <p class="map-tip">
+                        💡 Your browser may only find an approximate area.
+                        Click the exact issue point on the map to confirm it.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 LOCATION NAME
+            ================================================= -->
+
+            <div class="field-section">
+
+                <label for="location_name">
+                    📍 Location Name
+                </label>
+
+                <input
+                    type="text"
+                    id="location_name"
+                    name="location_name"
+                    placeholder="Detecting location..."
+                    readonly
+                    required
+                >
+
+                <p class="field-help">
+                    This address is generated from the selected map position.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 PHOTO
+            ================================================= -->
+
+            <div class="field-section">
+
+                <label for="image">
+                    Upload Photo
+                </label>
+
+                <div class="photo-upload">
+
+                    <div class="photo-upload-title">
+                        📸 Give our AI something good to look at
+                    </div>
+
+                    <p class="photo-upload-subtitle">
+                        A photo helps FixNear AI identify the issue category
+                        and estimate its priority.
+                    </p>
+
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/*"
+                    >
+
+                    <!-- IMAGE PREVIEW -->
+
+                    <div class="image-preview-wrap"
+                         id="image-preview-wrap">
+
+                        <img
+                            id="image-preview"
+                            class="image-preview"
+                            alt="Selected issue preview"
+                        >
+
+                    </div>
+
+
+                    <!-- AI RESULT -->
+
+                    <div id="ai-result"
+                         class="ai-result-polished">
+
+                        <div class="ai-result-title">
+                            🤖 FixNear AI Detection
+                        </div>
+
+                        <div id="ai-status"
+                             class="ai-status"
+                             aria-live="polite">
+
+                            ⏳ Analyzing image...
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 COORDINATES
+            ================================================= -->
+
+            <div class="field-section">
+
+                <label>
+                    📌 Coordinates
+                </label>
+
+                <div class="location-grid">
+
+                    <div>
+
+                        <label for="latitude">
+                            Latitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="latitude"
+                            name="latitude"
+                            placeholder="Select location"
+                            readonly
+                            required
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="longitude">
+                            Longitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="longitude"
+                            name="longitude"
+                            placeholder="Select location"
+                            readonly
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <p class="coordinates-note">
+                    Coordinates are automatically updated when you select
+                    or move the map marker.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 SUBMIT
+            ================================================= -->
+
+            <div class="fn-submit-note">
+                <span class="fn-submit-shield">🛡️</span>
+                <div>
+                    <b>Ready to send?</b>
+                    <span>FixNear will analyze your photo and attach the selected location to the report.</span>
+                </div>
+            </div>
+
+            <div class="submit-area">
+
+                <button type="submit"
+                        id="submit-button"
+                        hidden
+                        disabled>
+
+                    🚀 Send Report to FixNear
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================================================
+         BACK TO DASHBOARD
+    ========================================================= -->
+
+    <p class="report-back">
+
+        <a href="/dashboard">
+            ← Back to Dashboard
+        </a>
+
+    </p>
+
+</div>
+
+<!-- =============================================================
+     LEAFLET JS
+============================================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<script>
+/* =========================================================
+   FIXNEAR ISSUE LOCATION MAP
+   - Street / Satellite layers
+   - Current GPS location
+   - Click-to-select location
+   - Draggable marker
+   - Reverse geocoding
+   - Country / State / District synchronization
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const mapElement = document.getElementById("issue-map");
+    const locationName = document.getElementById("location_name");
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const locationStatus = document.getElementById("location-status");
+    const submitButton = document.getElementById("submit-button");
+    const reportForm = document.getElementById("report-form");
+
+    if (!mapElement) {
+        return;
+    }
+
+    /* ---------------------------------------------------------
+       DEFAULT LOCATION
+       --------------------------------------------------------- */
+
+    const defaultLatitude = 15.4320;
+    const defaultLongitude = 75.6380;
+
+    /* ---------------------------------------------------------
+       CREATE MAP
+       --------------------------------------------------------- */
+
+    const map = L.map("issue-map", {
+        zoomControl: true,
+        attributionControl: true
+    }).setView(
+        [defaultLatitude, defaultLongitude],
+        14
+    );
+
+    window.fixnearIssueMap = map;
+
+    /* ---------------------------------------------------------
+       MAP LAYERS
+       --------------------------------------------------------- */
+
+    const streetMap = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }
+    );
+
+    const satelliteMap = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            maxZoom: 19,
+            attribution: "Tiles &copy; Esri"
+        }
+    );
+
+    streetMap.addTo(map);
+
+    L.control.layers(
+        {
+            "🗺️ Street": streetMap,
+            "🛰️ Satellite": satelliteMap
+        },
+        null,
+        {
+            position: "topright"
+        }
+    ).addTo(map);
+
+    /* ---------------------------------------------------------
+       MARKER
+       --------------------------------------------------------- */
+
+    let marker = null;
+    let approximateLocationCircle = null;
+
+    /* ---------------------------------------------------------
+       REVERSE GEOCODING CONTROL
+       --------------------------------------------------------- */
+
+    let requestNumber = 0;
+    let lastGeocodeTime = 0;
+
+    /* ---------------------------------------------------------
+       HTML ESCAPE
+       --------------------------------------------------------- */
+
+    function escapeHtml(value) {
+        const div = document.createElement("div");
+        div.textContent = String(value || "");
+        return div.innerHTML;
+    }
+
+    /* ---------------------------------------------------------
+       SYNC COUNTRY / STATE / DISTRICT
+       Uses window.* because those functions are defined in
+       the Country → State → District script below.
+       --------------------------------------------------------- */
+
+    async function syncAddressFields(address) {
+
+        const detectedCountry =
+            address.country || "";
+
+        const detectedState =
+            address.state || "";
+
+        const detectedDistrict =
+            address.state_district ||
+            address.district ||
+            address.county ||
+            address.city_district ||
+            address.municipality ||
+            "";
+
+        if (
+            !/^india$|^republic of india$/i.test(
+                detectedCountry.trim()
+            )
+        ) {
+            return;
+        }
+
+        // The map and the dropdowns initialize in separate DOM-ready handlers.
+        // Wait for the district list before trying to match geocoder results.
+        if (window.fixnearLocationFieldsReady) {
+            await window.fixnearLocationFieldsReady;
+        }
+
+        const countrySelect =
+            window.countrySelect;
+
+        const stateSelect =
+            window.stateSelect;
+
+        const districtSelect =
+            window.districtSelect;
+
+        if (
+            !countrySelect ||
+            !stateSelect ||
+            !districtSelect ||
+            typeof window.populateStates !==
+                "function" ||
+            typeof window.populateDistricts !==
+                "function" ||
+            typeof window.findMatchingOption !==
+                "function"
+        ) {
+            return;
+        }
+
+        countrySelect.value = "India";
+
+        window.populateStates("India");
+
+        /*
+         * Wait one tick so the state options are present.
+         */
+        await new Promise(function (resolve) {
+            requestAnimationFrame(resolve);
+        });
+
+        const matchingState =
+            window.findMatchingOption(
+                stateSelect,
+                detectedState
+            );
+
+        if (!matchingState) {
+            return;
+        }
+
+        stateSelect.value =
+            matchingState;
+
+        window.populateDistricts(
+            matchingState
+        );
+
+        await new Promise(function (resolve) {
+            requestAnimationFrame(resolve);
+        });
+
+        if (!detectedDistrict) {
+            return;
+        }
+
+        const matchingDistrict =
+            window.findMatchingOption(
+                districtSelect,
+                detectedDistrict
+            );
+
+        if (matchingDistrict) {
+            districtSelect.value =
+                matchingDistrict;
+        }
+    }
+
+    /* ---------------------------------------------------------
+       REVERSE GEOCODING
+       --------------------------------------------------------- */
+
+    async function reverseGeocode(
+        latitude,
+        longitude,
+        allowSubmit = true,
+        approximate = false
+    ) {
+
+        const currentRequest =
+            ++requestNumber;
+
+        /*
+         * Nominatim should not be called rapidly.
+         */
+        const elapsed =
+            Date.now() - lastGeocodeTime;
+
+        const wait =
+            Math.max(
+                0,
+                1100 - elapsed
+            );
+
+        if (wait > 0) {
+            await new Promise(function (resolve) {
+                setTimeout(resolve, wait);
+            });
+        }
+
+        /*
+         * Ignore an older request if the marker
+         * was moved again.
+         */
+        if (
+            currentRequest !==
+            requestNumber
+        ) {
+            return;
+        }
+
+        lastGeocodeTime =
+            Date.now();
+
+        const url =
+            "https://nominatim.openstreetmap.org/reverse" +
+            "?format=jsonv2" +
+            "&lat=" +
+            encodeURIComponent(latitude) +
+            "&lon=" +
+            encodeURIComponent(longitude) +
+            "&zoom=18" +
+            "&addressdetails=1";
+
+        try {
+
+            const response =
+                await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(
+                    "Location lookup failed"
+                );
+            }
+
+            const data =
+                await response.json();
+
+            if (
+                currentRequest !==
+                requestNumber
+            ) {
+                return;
+            }
+
+            const readableLocation =
+                data.display_name ||
+                "Selected map location";
+
+            if (locationName) {
+                locationName.value =
+                    readableLocation;
+            }
+
+            if (marker) {
+                marker
+                    .bindPopup(
+                        "<strong>📍 FixNear Location</strong><br>" +
+                        escapeHtml(
+                            readableLocation
+                        )
+                    )
+                    .openPopup();
+            }
+
+            await syncAddressFields(
+                data.address || {}
+            );
+
+            if (locationStatus) {
+                locationStatus.textContent =
+                    approximate
+                        ? "⚠️ Browser location is approximate. Click the exact issue point on the map to confirm it."
+                        : "✅ Location selected successfully";
+            }
+
+            if (submitButton) {
+                submitButton.disabled =
+                    !allowSubmit;
+            }
+
+        } catch (error) {
+
+            console.error(
+                "FixNear reverse geocoding error:",
+                error
+            );
+
+            if (
+                currentRequest !==
+                requestNumber
+            ) {
+                return;
+            }
+
+            if (locationName) {
+                locationName.value =
+                    "Selected map location";
+            }
+
+            if (locationStatus) {
+                locationStatus.textContent =
+                    "⚠️ Location selected, but address could not be found";
+            }
+
+            if (marker) {
+                marker
+                    .bindPopup(
+                        "📍 Selected issue location"
+                    )
+                    .openPopup();
+            }
+
+            if (submitButton) {
+                submitButton.disabled =
+                    !allowSubmit;
+            }
+        }
+    }
+
+    /* ---------------------------------------------------------
+       UPDATE LOCATION
+       --------------------------------------------------------- */
+
+    function updateLocation(
+        latitude,
+        longitude,
+        moveMap = true,
+        allowSubmit = true,
+        approximate = false
+    ) {
+
+        // Keep late browser callbacks from replacing a manually chosen pin.
+        stopLocationDetection();
+
+        // A precise GPS fix or manual selection replaces the approximate area.
+        if (approximateLocationCircle) {
+            map.removeLayer(approximateLocationCircle);
+            approximateLocationCircle = null;
+        }
+
+        latitude =
+            Number(latitude);
+
+        longitude =
+            Number(longitude);
+
+        if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude)
+        ) {
+            console.error(
+                "Invalid coordinates:",
+                latitude,
+                longitude
+            );
+            return;
+        }
+
+        if (latitudeInput) {
+            latitudeInput.value =
+                latitude.toFixed(6);
+        }
+
+        if (longitudeInput) {
+            longitudeInput.value =
+                longitude.toFixed(6);
+        }
+
+        if (moveMap) {
+            map.setView(
+                [latitude, longitude],
+                17,
+                {
+                    animate: true
+                }
+            );
+        }
+
+        /*
+         * Create marker only once.
+         */
+        if (!marker) {
+
+            marker = L.marker(
+                [latitude, longitude],
+                {
+                    draggable: true
+                }
+            ).addTo(map);
+
+            marker.on(
+                "dragend",
+                function (event) {
+
+                    const position =
+                        event.target.getLatLng();
+
+                    updateLocation(
+                        position.lat,
+                        position.lng,
+                        false
+                    );
+                }
+            );
+
+        } else {
+
+            marker.setLatLng(
+                [latitude, longitude]
+            );
+        }
+
+        if (locationName) {
+            locationName.value =
+                "Finding location...";
+        }
+
+        if (locationStatus) {
+            locationStatus.textContent =
+                "🔎 Finding the selected location...";
+        }
+
+        if (submitButton) {
+            submitButton.disabled =
+                true;
+        }
+
+        reverseGeocode(
+            latitude,
+            longitude,
+            allowSubmit,
+            approximate
+        );
+    }
+
+    /* ---------------------------------------------------------
+       MAP CLICK
+       --------------------------------------------------------- */
+
+    map.on(
+        "click",
+        function (event) {
+
+            updateLocation(
+                event.latlng.lat,
+                event.latlng.lng,
+                false
+            );
+        }
+    );
+
+    /* ---------------------------------------------------------
+       CURRENT LOCATION BUTTON
+       --------------------------------------------------------- */
+
+    const LocateControl =
+        L.Control.extend({
+
+            options: {
+                position: "topleft"
+            },
+
+            onAdd: function () {
+
+                const container =
+                    L.DomUtil.create("div");
+
+                const button =
+                    L.DomUtil.create(
+                        "button",
+                        "locate-button",
+                        container
+                    );
+
+                button.type =
+                    "button";
+
+                button.innerHTML =
+                    "🎯";
+
+                button.title =
+                    "Use my current location";
+
+                button.setAttribute(
+                    "aria-label",
+                    "Use my current location"
+                );
+
+                L.DomEvent.disableClickPropagation(
+                    button
+                );
+
+                L.DomEvent.on(
+                    button,
+                    "click",
+                    function () {
+                        detectCurrentLocation();
+                    }
+                );
+
+                return container;
+            }
+        });
+
+    map.addControl(
+        new LocateControl()
+    );
+
+    /* ---------------------------------------------------------
+       CURRENT GPS LOCATION
+       --------------------------------------------------------- */
+
+    /*
+     * IMPORTANT:
+     * Never silently replace a failed/low-accuracy GPS result
+     * with the Gangavathi default location.
+     *
+     * Browser geolocation can return an approximate desktop
+     * location based on Wi-Fi/IP. We therefore collect several
+     * readings and use the reading with the best accuracy.
+     */
+
+    let locationWatchId = null;
+    let bestLocationAccuracy = Infinity;
+    let bestLocationLatitude = null;
+    let bestLocationLongitude = null;
+    let locationReadings = 0;
+    let locationDetectionTimer = null;
+    let locationDetectionToken = 0;
+
+    const MAX_ACCEPTABLE_ACCURACY = 50; // metres
+    const LOCATION_DETECTION_TIME = 15000; // 15 seconds
+
+    function showApproximateLocation(latitude, longitude, accuracy) {
+
+        // Keep an IP/Wi-Fi estimate out of the report address and coordinates.
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        if (approximateLocationCircle) {
+            map.removeLayer(approximateLocationCircle);
+        }
+
+        approximateLocationCircle = L.circle(
+            [latitude, longitude],
+            {
+                radius: Math.max(accuracy, 50),
+                color: "#f59e0b",
+                weight: 2,
+                opacity: 0.9,
+                fillColor: "#fbbf24",
+                fillOpacity: 0.16,
+                dashArray: "7 6"
+            }
+        ).addTo(map);
+
+        map.fitBounds(
+            approximateLocationCircle.getBounds(),
+            {
+                padding: [45, 45],
+                maxZoom: 16,
+                animate: true
+            }
+        );
+
+        if (locationName) {
+            locationName.value = "";
+        }
+        if (latitudeInput) {
+            latitudeInput.value = "";
+        }
+        if (longitudeInput) {
+            longitudeInput.value = "";
+        }
+        if (locationStatus) {
+            locationStatus.textContent =
+                "⚠️ Your browser only found an approximate area (about " +
+                Math.round(accuracy) +
+                " m uncertainty). Choose the exact issue point on the map; this estimate will not be submitted.";
+        }
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    }
+
+    function stopLocationDetection() {
+
+        locationDetectionToken++;
+
+        if (
+            locationWatchId !== null &&
+            navigator.geolocation
+        ) {
+            navigator.geolocation.clearWatch(
+                locationWatchId
+            );
+            locationWatchId = null;
+        }
+
+        if (locationDetectionTimer) {
+            clearTimeout(
+                locationDetectionTimer
+            );
+            locationDetectionTimer = null;
+        }
+    }
+
+    window.fixnearPrepareManualArea = function () {
+
+        stopLocationDetection();
+
+        if (approximateLocationCircle) {
+            map.removeLayer(approximateLocationCircle);
+            approximateLocationCircle = null;
+        }
+
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        if (locationName) {
+            locationName.value = "";
+        }
+        if (latitudeInput) {
+            latitudeInput.value = "";
+        }
+        if (longitudeInput) {
+            longitudeInput.value = "";
+        }
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    };
+
+    function showLocationDetectionFailed(message) {
+
+        stopLocationDetection();
+
+        if (approximateLocationCircle) {
+            map.removeLayer(approximateLocationCircle);
+            approximateLocationCircle = null;
+        }
+
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        if (locationStatus) {
+            locationStatus.textContent =
+                message ||
+                "⚠️ Could not detect an accurate current location. Use 🎯 again or select the exact point on the map.";
+        }
+
+        /*
+         * Do NOT create a marker, coordinates, or address here.
+         * This prevents a wrong fallback location from being
+         * submitted as the citizen's current location.
+         */
+
+        if (locationName) {
+            locationName.value = "";
+        }
+
+        if (latitudeInput) {
+            latitudeInput.value = "";
+        }
+
+        if (longitudeInput) {
+            longitudeInput.value = "";
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    }
+
+    function detectCurrentLocation() {
+
+        if (!navigator.geolocation) {
+
+            showLocationDetectionFailed(
+                "⚠️ Location services are not supported by this browser. Select the exact issue location on the map."
+            );
+
+            return;
+        }
+
+        stopLocationDetection();
+        const detectionToken = locationDetectionToken;
+
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        if (approximateLocationCircle) {
+            map.removeLayer(approximateLocationCircle);
+            approximateLocationCircle = null;
+        }
+
+        bestLocationAccuracy = Infinity;
+        bestLocationLatitude = null;
+        bestLocationLongitude = null;
+        locationReadings = 0;
+
+        if (locationStatus) {
+            locationStatus.textContent =
+                "📡 Detecting your precise current location...";
+        }
+
+        if (locationName) {
+            locationName.value = "";
+        }
+
+        if (latitudeInput) {
+            latitudeInput.value = "";
+        }
+
+        if (longitudeInput) {
+            longitudeInput.value = "";
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+
+        locationWatchId =
+            navigator.geolocation.watchPosition(
+
+                function (position) {
+
+                    if (detectionToken !== locationDetectionToken) {
+                        return;
+                    }
+
+                    locationReadings++;
+
+                    const latitude =
+                        Number(
+                            position.coords.latitude
+                        );
+
+                    const longitude =
+                        Number(
+                            position.coords.longitude
+                        );
+
+                    const accuracy =
+                        Number(
+                            position.coords.accuracy
+                        );
+
+                    if (
+                        !Number.isFinite(latitude) ||
+                        !Number.isFinite(longitude) ||
+                        !Number.isFinite(accuracy)
+                    ) {
+                        return;
+                    }
+
+                    /*
+                     * Keep only the most accurate reading.
+                     */
+                    if (
+                        accuracy <
+                        bestLocationAccuracy
+                    ) {
+
+                        bestLocationAccuracy =
+                            accuracy;
+
+                        bestLocationLatitude =
+                            latitude;
+
+                        bestLocationLongitude =
+                            longitude;
+
+                        if (locationStatus) {
+                            locationStatus.textContent =
+                                "📡 Location accuracy: approximately " +
+                                Math.round(accuracy) +
+                                " m — improving...";
+                        }
+
+                        /*
+                         * Accept immediately when accuracy is good.
+                         */
+                        if (
+                            accuracy <=
+                            MAX_ACCEPTABLE_ACCURACY
+                        ) {
+
+                            stopLocationDetection();
+
+                            if (locationStatus) {
+                                locationStatus.textContent =
+                                    "✅ Current location detected (accuracy ~" +
+                                    Math.round(accuracy) +
+                                    " m)";
+                            }
+
+                            updateLocation(
+                                latitude,
+                                longitude,
+                                true
+                            );
+                        }
+                    }
+                },
+
+                function (error) {
+
+                    if (detectionToken !== locationDetectionToken) {
+                        return;
+                    }
+
+                    console.warn(
+                        "FixNear GPS error:",
+                        error
+                    );
+
+                    let message =
+                        "⚠️ Could not detect your current location.";
+
+                    if (
+                        error &&
+                        error.code ===
+                        error.PERMISSION_DENIED
+                    ) {
+                        message =
+                            "⚠️ Location permission was denied. Allow location access in the browser, then press 🎯 again.";
+                    } else if (
+                        error &&
+                        error.code ===
+                        error.POSITION_UNAVAILABLE
+                    ) {
+                        message =
+                            "⚠️ Your device could not provide a current location. Press 🎯 again or select the exact point on the map.";
+                    } else if (
+                        error &&
+                        error.code ===
+                        error.TIMEOUT
+                    ) {
+                        message =
+                            "⚠️ Location detection timed out. Press 🎯 again or select the exact point on the map.";
+                    }
+
+                    showLocationDetectionFailed(
+                        message
+                    );
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: LOCATION_DETECTION_TIME,
+                    maximumAge: 0
+                }
+            );
+
+        /*
+         * Give the browser up to 15 seconds to obtain a
+         * sufficiently accurate reading. If it only has an
+         * approximate reading, show that best reading on the
+         * map, but require the citizen to manually confirm the
+         * exact point before submission.
+         */
+        locationDetectionTimer =
+            setTimeout(
+                function () {
+
+                    if (detectionToken !== locationDetectionToken) {
+                        return;
+                    }
+
+                    if (
+                        locationReadings > 0 &&
+                        Number.isFinite(
+                            bestLocationAccuracy
+                        )
+                    ) {
+
+                        /*
+                         * IMPORTANT:
+                         * Show the best approximate browser location on the map
+                         * so the user can see where the browser thinks they are.
+                         *
+                         * It is NOT accepted as the final report location.
+                         * The user must drag the marker or click the exact point
+                         * on the map before the report can be submitted.
+                         */
+                        let approximateLatitude = null;
+                        let approximateLongitude = null;
+
+                        /*
+                         * The best coordinates are stored while watching.
+                         * If they were not stored yet, request one last reading.
+                         */
+                        if (
+                            Number.isFinite(
+                                bestLocationLatitude
+                            ) &&
+                            Number.isFinite(
+                                bestLocationLongitude
+                            )
+                        ) {
+                            approximateLatitude =
+                                bestLocationLatitude;
+                            approximateLongitude =
+                                bestLocationLongitude;
+                        }
+
+                        if (
+                            approximateLatitude !== null &&
+                            approximateLongitude !== null
+                        ) {
+                            stopLocationDetection();
+
+                            showApproximateLocation(
+                                approximateLatitude,
+                                approximateLongitude,
+                                bestLocationAccuracy
+                            );
+
+                        } else {
+                            showLocationDetectionFailed(
+                                "⚠️ Your browser returned only an approximate location (~" +
+                                Math.round(
+                                    bestLocationAccuracy
+                                ) +
+                                " m). Select the exact point on the map."
+                            );
+                        }
+
+                    } else {
+
+                        showLocationDetectionFailed(
+                            "⚠️ Could not detect your current location. Press 🎯 again or select the exact point on the map."
+                        );
+                    }
+
+                },
+                LOCATION_DETECTION_TIME
+            );
+    }
+
+    /* ---------------------------------------------------------
+       FORM LOCATION VALIDATION
+       --------------------------------------------------------- */
+
+    if (reportForm) {
+
+        reportForm.addEventListener(
+            "submit",
+            function (event) {
+
+                const lat =
+                    latitudeInput
+                        ? latitudeInput.value
+                        : "";
+
+                const lon =
+                    longitudeInput
+                        ? longitudeInput.value
+                        : "";
+
+                const name =
+                    locationName
+                        ? locationName.value
+                        : "";
+
+                if (
+                    !lat ||
+                    !lon ||
+                    !name ||
+                    name ===
+                        "Finding location..."
+                ) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Please select and wait for the issue location to finish loading."
+                    );
+                }
+            }
+        );
+    }
+
+    /*
+     * Start automatically.
+     */
+    detectCurrentLocation();
+
+});
+</script>
+
+
+<!-- =============================================================
+     AI IMAGE DETECTION
+     ONLY 5 ACTIVE CATEGORIES
+============================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const imageInput =
+            document.getElementById("image");
+
+        const aiResult =
+            document.getElementById("ai-result");
+
+        const aiStatus =
+            document.getElementById("ai-status");
+
+        const reportSubmitButton =
+            document.getElementById("submit-button");
+
+        const categorySelect =
+            document.getElementById("category");
+
+        const aiSyncBadge =
+            document.getElementById("fn-ai-sync-badge");
+
+        let analysisRequestId = 0;
+        let analysisStageTimer = null;
+
+
+        if (!imageInput) {
+            return;
+        }
+
+
+        imageInput.addEventListener(
+            "change",
+            async function () {
+
+                const file =
+                    imageInput.files[0];
+
+                const requestId = ++analysisRequestId;
+                if (analysisStageTimer) {
+                    window.clearInterval(analysisStageTimer);
+                    analysisStageTimer = null;
+                }
+
+                if (categorySelect) {
+                    categorySelect.value = "";
+                    categorySelect.dispatchEvent(
+                        new Event("change", { bubbles: true })
+                    );
+                }
+                if (aiSyncBadge) {
+                    aiSyncBadge.textContent = "🤖 AI will select a category after validation";
+                    aiSyncBadge.classList.remove("is-detected");
+                }
+
+
+                if (!file) {
+
+                    if (reportSubmitButton) {
+                        reportSubmitButton.hidden = true;
+                        reportSubmitButton.disabled = true;
+                    }
+
+                    aiResult.style.display =
+                        "none";
+
+                    return;
+
+                }
+
+
+                /* Show AI box */
+
+                aiResult.style.display =
+                    "block";
+
+                if (reportSubmitButton) {
+                    reportSubmitButton.hidden = true;
+                    reportSubmitButton.disabled = true;
+                }
+
+                const analysisStartedAt = performance.now();
+                const analysisStages = [
+                    "⏳ Examining image details...",
+                    "🔎 Checking for civic issue features...",
+                    "🤖 Comparing against FixNear categories..."
+                ];
+                let analysisStage = 0;
+                aiStatus.textContent = analysisStages[analysisStage];
+                analysisStageTimer = window.setInterval(function () {
+                    if (requestId !== analysisRequestId) return;
+                    analysisStage = (analysisStage + 1) % analysisStages.length;
+                    aiStatus.textContent = analysisStages[analysisStage];
+                }, 850);
+
+                async function keepAnalysisVisible() {
+                    const remaining = 3500 - (performance.now() - analysisStartedAt);
+                    if (remaining > 0) {
+                        await new Promise(function (resolve) {
+                            window.setTimeout(resolve, remaining);
+                        });
+                    }
+                }
+
+
+                const formData =
+                    new FormData();
+
+
+                formData.append(
+                    "image",
+                    file
+                );
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/ai-preview",
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+                    await keepAnalysisVisible();
+                    if (requestId !== analysisRequestId) return;
+                    if (analysisStageTimer) {
+                        window.clearInterval(analysisStageTimer);
+                        analysisStageTimer = null;
+                    }
+
+
+                    if (data.success) {
+
+
+                        /* =====================================
+                           DISPLAY CATEGORY
+                        ===================================== */
+
+                        let displayCategory =
+                            String(data.category || "")
+                                .replace(/_/g, " ")
+                                .replace(
+                                    /\b\w/g,
+                                    function (letter) {
+                                        return letter.toUpperCase();
+                                    }
+                                );
+
+
+                        /* =====================================
+                           CATEGORY MAP
+
+                           ONLY 5 CATEGORIES
+
+                           pothole
+                           garbage
+                           streetlight
+                           traffic
+                           water_leakage
+                        ===================================== */
+
+                        const categoryMap = {
+
+                            "pothole":
+                                "pothole",
+
+                            "garbage":
+                                "garbage",
+
+                            "streetlight":
+                                "streetlight",
+
+                            "traffic":
+                                "traffic",
+
+                            "water_leakage":
+                                "water_leakage"
+
+                        };
+
+
+                        /* =====================================
+                           AUTO SELECT AI CATEGORY
+                        ===================================== */
+
+                        if (
+                            categorySelect &&
+                            categoryMap[data.category]
+                        ) {
+
+                            categorySelect.value =
+                                categoryMap[data.category];
+
+                            /* Keep the quick category chips in sync with AI. */
+                            categorySelect.dispatchEvent(
+                                new Event("change", { bubbles: true })
+                            );
+
+                            if (aiSyncBadge) {
+                                aiSyncBadge.textContent =
+                                    "🤖 AI selected: " + displayCategory;
+                                aiSyncBadge.classList.add("is-detected");
+                            }
+
+                        }
+
+                        if (reportSubmitButton) {
+                            reportSubmitButton.hidden = false;
+                            reportSubmitButton.disabled = false;
+                        }
+
+
+                        /* =====================================
+                           SHOW RESULT
+                        ===================================== */
+
+                        aiStatus.innerHTML =
+                            "✅ <strong>Detected Category:</strong> " +
+                            displayCategory +
+                            "<br>" +
+                            "📊 <strong>Confidence:</strong> " +
+                            data.confidence +
+                            "%";
+
+
+                    } else {
+
+                        if (reportSubmitButton) {
+                            reportSubmitButton.hidden = true;
+                            reportSubmitButton.disabled = true;
+                        }
+
+                        aiStatus.innerHTML =
+                            "⚠️ " +
+                            (
+                                data.message ||
+                                "AI could not analyze this image."
+                            );
+
+                    }
+
+
+                } catch (error) {
+
+                    await keepAnalysisVisible();
+                    if (requestId !== analysisRequestId) return;
+                    if (analysisStageTimer) {
+                        window.clearInterval(analysisStageTimer);
+                        analysisStageTimer = null;
+                    }
+
+                    console.error(
+                        "AI Preview Error:",
+                        error
+                    );
+
+                    if (reportSubmitButton) {
+                        reportSubmitButton.hidden = true;
+                        reportSubmitButton.disabled = true;
+                    }
+
+
+                    aiStatus.innerHTML =
+                        "⚠️ AI analysis failed. You can still submit the report.";
+
+                }
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+
+<!-- =============================================================
+     IMAGE PREVIEW + DESCRIPTION COUNTER + SUBMIT BUTTON
+============================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const imageInput =
+            document.getElementById("image");
+
+        const imagePreviewWrap =
+            document.getElementById(
+                "image-preview-wrap"
+            );
+
+        const imagePreview =
+            document.getElementById(
+                "image-preview"
+            );
+
+        const description =
+            document.getElementById(
+                "description"
+            );
+
+        const descriptionCount =
+            document.getElementById(
+                "description-count"
+            );
+
+        const reportForm =
+            document.getElementById(
+                "report-form"
+            );
+
+        const submitButton =
+            document.getElementById(
+                "submit-button"
+            );
+
+
+        /* =====================================================
+           IMAGE PREVIEW
+        ===================================================== */
+
+        if (imageInput) {
+
+            imageInput.addEventListener(
+                "change",
+                function () {
+
+                    const file =
+                        imageInput.files[0];
+
+
+                    if (!file) {
+
+                        imagePreviewWrap.style.display =
+                            "none";
+
+                        imagePreview.removeAttribute(
+                            "src"
+                        );
+
+                        return;
+
+                    }
+
+
+                    if (
+                        !file.type.startsWith(
+                            "image/"
+                        )
+                    ) {
+
+                        imageInput.value =
+                            "";
+
+                        imagePreviewWrap.style.display =
+                            "none";
+
+                        alert(
+                            "Please select a valid image file."
+                        );
+
+                        return;
+
+                    }
+
+
+                    const objectUrl =
+                        URL.createObjectURL(
+                            file
+                        );
+
+
+                    imagePreview.src =
+                        objectUrl;
+
+
+                    imagePreviewWrap.style.display =
+                        "block";
+
+
+                    imagePreview.onload =
+                        function () {
+
+                            URL.revokeObjectURL(
+                                objectUrl
+                            );
+
+                        };
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           DESCRIPTION COUNTER
+        ===================================================== */
+
+        function updateDescriptionCount() {
+
+            if (
+                !description ||
+                !descriptionCount
+            ) {
+
+                return;
+
+            }
+
+
+            const count =
+                description.value.length;
+
+
+            descriptionCount.textContent =
+                count +
+                (
+                    count === 1
+                        ? " character"
+                        : " characters"
+                );
+
+        }
+
+
+        if (description) {
+
+            description.addEventListener(
+                "input",
+                updateDescriptionCount
+            );
+
+            updateDescriptionCount();
+
+        }
+
+
+        /* =====================================================
+           SUBMIT BUTTON
+        ===================================================== */
+
+        if (
+            reportForm &&
+            submitButton
+        ) {
+
+            reportForm.addEventListener(
+                "submit",
+                function () {
+
+                    if (
+                        !reportForm.checkValidity()
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    submitButton.disabled =
+                        true;
+
+
+                    submitButton.dataset.originalText =
+                        submitButton.textContent.trim();
+
+
+                    submitButton.textContent =
+                        "⏳ Submitting Report...";
+
+                }
+            );
+
+        }
+
+    }
+);
+
+</script>
+
+
+<!-- =============================================================
+     COUNTRY → STATE → DISTRICT
+============================================================= -->
+
+<script>
+
+let resolveFixnearLocationFieldsReady;
+window.fixnearLocationFieldsReady = new Promise(function (resolve) {
+    resolveFixnearLocationFieldsReady = resolve;
+});
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async function () {
+
+
+        /* =====================================================
+           ELEMENTS
+        ===================================================== */
+
+        window.countrySelect =
+            document.getElementById(
+                "country"
+            );
+
+        window.stateSelect =
+            document.getElementById(
+                "state"
+            );
+
+        window.districtSelect =
+            document.getElementById(
+                "district"
+            );
+
+
+        const countrySelect =
+            window.countrySelect;
+
+        const stateSelect =
+            window.stateSelect;
+
+        const districtSelect =
+            window.districtSelect;
+
+
+        if (
+            !countrySelect ||
+            !stateSelect ||
+            !districtSelect
+        ) {
+
+            resolveFixnearLocationFieldsReady();
+
+            return;
+
+        }
+
+
+        /* =====================================================
+           ONLINE DISTRICT DATA
+        ===================================================== */
+
+        const DISTRICT_DATA_URL =
+            "https://raw.githubusercontent.com/KTBsomen/Indian-state-district-json/refs/heads/main/india-states-districts-latest.json";
+
+
+        /* =====================================================
+           FALLBACK STATES
+        ===================================================== */
+
+        const fallbackStates = [
+
+            "Andaman and Nicobar Islands",
+            "Andhra Pradesh",
+            "Arunachal Pradesh",
+            "Assam",
+            "Bihar",
+            "Chandigarh",
+            "Chhattisgarh",
+            "Dadra and Nagar Haveli and Daman and Diu",
+            "Delhi",
+            "Goa",
+            "Gujarat",
+            "Haryana",
+            "Himachal Pradesh",
+            "Jammu and Kashmir",
+            "Jharkhand",
+            "Karnataka",
+            "Kerala",
+            "Ladakh",
+            "Lakshadweep",
+            "Madhya Pradesh",
+            "Maharashtra",
+            "Manipur",
+            "Meghalaya",
+            "Mizoram",
+            "Nagaland",
+            "Odisha",
+            "Puducherry",
+            "Punjab",
+            "Rajasthan",
+            "Sikkim",
+            "Tamil Nadu",
+            "Telangana",
+            "Tripura",
+            "Uttar Pradesh",
+            "Uttarakhand",
+            "West Bengal"
+
+        ];
+
+
+        /* =====================================================
+           KARNATAKA FALLBACK
+        ===================================================== */
+
+        const fallbackDistricts = {
+
+            "Karnataka": [
+
+                "Bagalkote",
+                "Ballari",
+                "Belagavi",
+                "Bengaluru Rural",
+                "Bengaluru Urban",
+                "Bidar",
+                "Chamarajanagar",
+                "Chikkaballapura",
+                "Chikkamagaluru",
+                "Chitradurga",
+                "Dakshina Kannada",
+                "Davanagere",
+                "Dharwad",
+                "Gadag",
+                "Hassan",
+                "Haveri",
+                "Kalaburagi",
+                "Kodagu",
+                "Kolar",
+                "Koppal",
+                "Mandya",
+                "Mysuru",
+                "Raichur",
+                "Shivamogga"
+
+            ]
+
+        };
+
+
+        let stateDistricts = {};
+
+
+        /* =====================================================
+           NORMALIZE TEXT
+        ===================================================== */
+
+        function normalizeText(value) {
+
+            return String(value || "")
+                .toLowerCase()
+                .replace(/\([^)]*\)/g, "")
+                .replace(/^state of\s+/i, "")
+                .replace(/district$/i, "")
+                .replace(/\s+/g, " ")
+                .trim();
+
+        }
+
+
+        function canonicalLocationName(value) {
+            const normalized = normalizeText(value);
+            const aliases = {
+                "davangere": "davanagere",
+                "bangalore": "bengaluru",
+                "belgaum": "belagavi",
+                "gulbarga": "kalaburagi",
+                "bellary": "ballari",
+                "bijapur": "vijayapura",
+                "chikmagalur": "chikkamagaluru",
+                "shimoga": "shivamogga",
+                "tumkur": "tumakuru",
+                "mysore": "mysuru",
+                "mangalore": "mangaluru"
+            };
+            return aliases[normalized] || normalized;
+        }
+
+
+        /* =====================================================
+           BUILD DISTRICT MAP
+        ===================================================== */
+
+        function buildDistrictMap(data) {
+
+            const result = {};
+
+
+            if (Array.isArray(data)) {
+
+                data.forEach(
+                    function (item) {
+
+                        if (
+                            !item ||
+                            !item.state
+                        ) {
+
+                            return;
+
+                        }
+
+
+                        const stateName =
+                            String(
+                                item.state
+                            ).trim();
+
+
+                        const districts =
+                            Array.isArray(
+                                item.districts
+                            )
+
+                            ? item.districts
+                                .map(
+                                    function (
+                                        district
+                                    ) {
+
+                                        return String(
+                                            district
+                                        ).trim();
+
+                                    }
+                                )
+                                .filter(
+                                    Boolean
+                                )
+
+                            : [];
+
+
+                        result[stateName] =
+                            districts;
+
+                    }
+                );
+
+            }
+
+
+            if (
+                !result["Karnataka"]
+            ) {
+
+                result["Karnataka"] =
+                    fallbackDistricts[
+                        "Karnataka"
+                    ];
+
+            }
+
+
+            return result;
+
+        }
+
+
+        /* =====================================================
+           LOAD DISTRICT DATA
+        ===================================================== */
+
+        async function loadDistrictData() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        DISTRICT_DATA_URL,
+                        {
+                            cache: "no-store"
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "District data request failed"
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                stateDistricts =
+                    buildDistrictMap(
+                        data
+                    );
+
+
+                console.log(
+                    "FixNear: Indian state/district data loaded successfully."
+                );
+
+
+            } catch (error) {
+
+                console.warn(
+                    "FixNear: Could not load online district data. Using local fallback.",
+                    error
+                );
+
+
+                stateDistricts = {
+                    ...fallbackDistricts
+                };
+
+            }
+
+        }
+
+
+        /* =====================================================
+           RESET SELECT
+        ===================================================== */
+
+        function resetSelect(
+            select,
+            placeholder
+        ) {
+
+            select.innerHTML =
+                "";
+
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+
+            option.value =
+                "";
+
+            option.textContent =
+                placeholder;
+
+
+            select.appendChild(
+                option
+            );
+
+        }
+
+
+        /* =====================================================
+           POPULATE STATES
+        ===================================================== */
+
+        window.populateStates =
+            function (country) {
+
+
+                resetSelect(
+                    stateSelect,
+                    "Select State"
+                );
+
+
+                resetSelect(
+                    districtSelect,
+                    "Select District"
+                );
+
+
+                districtSelect.disabled =
+                    true;
+
+
+                if (
+                    country !== "India"
+                ) {
+
+                    stateSelect.disabled =
+                        true;
+
+                    return;
+
+                }
+
+
+                const statesFromData =
+                    Object.keys(
+                        stateDistricts
+                    );
+
+
+                const states =
+                    statesFromData.length
+                        ? statesFromData
+                        : fallbackStates;
+
+
+                states
+                    .sort(
+                        function (
+                            a,
+                            b
+                        ) {
+
+                            return a.localeCompare(
+                                b
+                            );
+
+                        }
+                    )
+                    .forEach(
+                        function (state) {
+
+                            const option =
+                                document.createElement(
+                                    "option"
+                                );
+
+
+                            option.value =
+                                state;
+
+                            option.textContent =
+                                state;
+
+
+                            stateSelect.appendChild(
+                                option
+                            );
+
+                        }
+                    );
+
+
+                stateSelect.disabled =
+                    states.length === 0;
+
+            };
+
+
+        /* =====================================================
+           POPULATE DISTRICTS
+        ===================================================== */
+
+        window.populateDistricts =
+            function (state) {
+
+
+                resetSelect(
+                    districtSelect,
+                    "Select District"
+                );
+
+
+                let districts =
+                    stateDistricts[
+                        state
+                    ] || [];
+
+
+                if (
+                    !districts.length
+                ) {
+
+                    const normalizedState =
+                        normalizeText(
+                            state
+                        );
+
+
+                    const matchingKey =
+                        Object.keys(
+                            stateDistricts
+                        ).find(
+                            function (key) {
+
+                                return normalizeText(
+                                    key
+                                ) === normalizedState;
+
+                            }
+                        );
+
+
+                    if (matchingKey) {
+
+                        districts =
+                            stateDistricts[
+                                matchingKey
+                            ] || [];
+
+                    }
+
+                }
+
+
+                districts
+                    .slice()
+                    .sort(
+                        function (
+                            a,
+                            b
+                        ) {
+
+                            return a.localeCompare(
+                                b
+                            );
+
+                        }
+                    )
+                    .forEach(
+                        function (district) {
+
+                            const option =
+                                document.createElement(
+                                    "option"
+                                );
+
+
+                            option.value =
+                                district;
+
+                            option.textContent =
+                                district;
+
+
+                            districtSelect.appendChild(
+                                option
+                            );
+
+                        }
+                    );
+
+
+                districtSelect.disabled =
+                    districts.length === 0;
+
+            };
+
+
+        /* =====================================================
+           FIND MATCHING OPTION
+        ===================================================== */
+
+        window.findMatchingOption =
+            function (
+                select,
+                detectedValue
+            ) {
+
+
+                if (!detectedValue) {
+
+                    return "";
+
+                }
+
+
+                const normalizedDetected =
+                    normalizeText(
+                        detectedValue
+                    );
+
+
+                const options =
+                    Array.from(
+                        select.options
+                    );
+
+
+                const exact =
+                    options.find(
+                        function (option) {
+
+                            return option.value &&
+                                canonicalLocationName(option.value) ===
+                                canonicalLocationName(normalizedDetected);
+
+                        }
+                    );
+
+
+                if (exact) {
+
+                    return exact.value;
+
+                }
+
+
+                // Avoid substring matching: it can select unrelated names,
+                // and an empty placeholder matches every string.
+                return "";
+
+            };
+
+
+        /* =====================================================
+           GEOCODE PLACE
+        ===================================================== */
+
+        async function geocodePlace(
+            query
+        ) {
+
+            const url =
+                "https://nominatim.openstreetmap.org/search" +
+                "?format=jsonv2" +
+                "&limit=1" +
+                "&countrycodes=in" +
+                "&q=" +
+                encodeURIComponent(query);
+
+
+            try {
+
+                const response =
+                    await fetch(url);
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Location search failed"
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                return (
+                    data &&
+                    data.length
+                )
+                    ? data[0]
+                    : null;
+
+
+            } catch (error) {
+
+                console.warn(
+                    "FixNear: map location lookup failed.",
+                    error
+                );
+
+
+                return null;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           ZOOM TO SELECTED AREA
+        ===================================================== */
+
+        async function zoomToSelectedArea() {
+
+            const state =
+                stateSelect.value;
+
+            const district =
+                districtSelect.value;
+
+
+            if (
+                !state ||
+                !window.fixnearIssueMap
+            ) {
+
+                return;
+
+            }
+
+            // A manually selected city/state is more useful than an
+            // inaccurate desktop IP location. Ignore pending GPS callbacks.
+            if (window.fixnearPrepareManualArea) {
+                window.fixnearPrepareManualArea();
+            }
+
+
+            const selectedArea =
+                district
+                    ? district +
+                      ", " +
+                      state +
+                      ", India"
+
+                    : state +
+                      ", India";
+
+
+            const locationStatus =
+                document.getElementById(
+                    "location-status"
+                );
+
+
+            if (locationStatus) {
+
+                locationStatus.textContent =
+                    district
+
+                        ? "🗺️ Finding " +
+                          district +
+                          " on the map..."
+
+                        : "🗺️ Finding " +
+                          state +
+                          " on the map...";
+
+            }
+
+
+            const result =
+                await geocodePlace(
+                    selectedArea
+                );
+
+
+            if (
+                !result ||
+                !window.fixnearIssueMap
+            ) {
+
+                if (locationStatus) {
+
+                    locationStatus.textContent =
+                        "📍 Area selected. Click the map to choose the exact issue location.";
+
+                }
+
+                return;
+
+            }
+
+
+            const latitude =
+                Number(result.lat);
+
+            const longitude =
+                Number(result.lon);
+
+
+            if (
+                !Number.isFinite(
+                    latitude
+                ) ||
+                !Number.isFinite(
+                    longitude
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+             * Zoom only.
+             * Do not move the issue marker
+             * until the user selects the exact point.
+             */
+
+            window.fixnearIssueMap.setView(
+                [
+                    latitude,
+                    longitude
+                ],
+                district
+                    ? 11
+                    : 8,
+                {
+                    animate: true
+                }
+            );
+
+
+            if (locationStatus) {
+
+                locationStatus.textContent =
+                    district
+
+                        ? "📍 " +
+                          district +
+                          " selected. Click the map or drag the marker to the exact issue location."
+
+                        : "📍 " +
+                          state +
+                          " selected. Choose the exact issue location on the map.";
+
+            }
+
+        }
+
+
+        /* =====================================================
+           COUNTRY CHANGE
+        ===================================================== */
+
+        countrySelect.addEventListener(
+            "change",
+            async function () {
+
+                if (
+                    countrySelect.value ===
+                    "India"
+                ) {
+
+                    await loadDistrictData();
+
+                    populateStates(
+                        "India"
+                    );
+
+                } else {
+
+                    populateStates(
+                        ""
+                    );
+
+                }
+
+            }
+        );
+
+
+        /* =====================================================
+           STATE CHANGE
+        ===================================================== */
+
+        stateSelect.addEventListener(
+            "change",
+            function () {
+
+                populateDistricts(
+                    stateSelect.value
+                );
+
+                zoomToSelectedArea();
+
+            }
+        );
+
+
+        /* =====================================================
+           DISTRICT CHANGE
+        ===================================================== */
+
+        districtSelect.addEventListener(
+            "change",
+            function () {
+
+                zoomToSelectedArea();
+
+            }
+        );
+
+
+        /* =====================================================
+           INITIAL STATE
+        ===================================================== */
+
+        stateSelect.disabled =
+            true;
+
+        districtSelect.disabled =
+            true;
+
+
+        await loadDistrictData();
+
+        resolveFixnearLocationFieldsReady();
+
+
+        if (
+            countrySelect.value ===
+            "India"
+        ) {
+
+            populateStates(
+                "India"
+            );
+
+        }
+
+    }
+
+);
+
+</script>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const categorySelect = document.getElementById("category");
+    const chips = document.querySelectorAll(".fn-category-chip");
+
+    if (!categorySelect || !chips.length) return;
+
+    function syncCategoryChips() {
+        chips.forEach(function (chip) {
+            chip.classList.toggle(
+                "is-selected",
+                chip.dataset.category === categorySelect.value
+            );
+        });
+
+        const badge = document.getElementById("fn-ai-sync-badge");
+        if (badge && categorySelect.value) {
+            const selected = chips.length ? Array.from(chips).find(
+                chip => chip.dataset.category === categorySelect.value
+            ) : null;
+
+            badge.textContent = selected
+                ? "✓ Selected: " + selected.textContent.trim()
+                : "✓ Category selected";
+            badge.classList.add("is-detected");
+        }
+    }
+
+    chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            categorySelect.value = chip.dataset.category;
+            categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
+            syncCategoryChips();
+        });
+    });
+
+    categorySelect.addEventListener("change", syncCategoryChips);
+    syncCategoryChips();
+});
+</script>
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

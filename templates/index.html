@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef5ff">
+    <title>FixNear | Civic Operations</title>
+    <style>
+        :root{--ink:#101b34;--muted:#526582;--blue:#0878ff;--cyan:#05badd;--surface:#fff;--line:#dce7f5;--body:#f4f8ff}
+        *{box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{margin:0;background:var(--body);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        a{color:inherit;text-decoration:none}
+        button{font:inherit}
+        .site-hero{height:530px;position:relative;color:white;background:#0c2344 url("{{ url_for('static', filename='images/fixnear-city-hero.png') }}") center 55%/cover no-repeat;isolation:isolate}
+        .site-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,14,34,.91) 0%,rgba(5,19,43,.78) 34%,rgba(7,26,52,.43) 68%,rgba(7,26,52,.18) 100%),linear-gradient(0deg,rgba(3,14,32,.36),transparent 55%)}
+        .topbar{height:64px;width:min(1320px,calc(100% - 48px));margin:0 auto;position:relative;z-index:10;display:flex;align-items:center;gap:42px;padding:0 15px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:0 0 19px 19px;box-shadow:0 10px 35px rgba(9,35,73,.16)}
+        .brand{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:27px;font-weight:850;letter-spacing:-1.6px}
+        .brand-pin{width:34px;height:40px;color:#10a9e5;display:grid;place-items:center}
+        .brand-copy{display:flex;flex-direction:column;line-height:1}.brand-copy b span{color:#0878ff}.brand-copy small{margin-top:4px;font-size:8px;letter-spacing:1.3px;font-weight:900;color:#304366}
+        .nav-links{margin-left:auto;display:flex;align-items:center;gap:34px;height:100%}
+        .nav-links a{height:100%;display:grid;place-items:center;position:relative;color:#344565;font-size:13px;font-weight:650;white-space:nowrap}
+        .nav-links a::after{content:"";height:2px;position:absolute;bottom:15px;left:0;right:0;background:var(--blue);transform:scaleX(0);transition:transform .2s}
+        .nav-links a:hover::after,.nav-links a.current::after{transform:scaleX(1)}
+        .nav-actions{display:flex;align-items:center;gap:11px}
+        .theme-toggle,.login-link,.nav-report{height:42px;border:1px solid #d2e0f1;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;font-size:12px;font-weight:750;white-space:nowrap}
+        .theme-toggle{width:44px;padding:0;border:0;border-radius:50%;background:#f2f6fd;font-size:17px;cursor:pointer}
+        .login-link{background:#f8fbff}.nav-report{background:#086cff;border-color:#086cff;color:#fff;box-shadow:0 8px 20px rgba(8,108,255,.2)}
+        .mobile-toggle{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:19px}
+        .hero-content{width:min(1260px,calc(100% - 56px));height:466px;margin:0 auto;display:grid;grid-template-columns:.91fr 1.09fr;align-items:center;gap:16px}
+        .hero-copy{position:relative;z-index:3;padding-bottom:13px}
+        .eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(191,218,255,.34);border-radius:30px;padding:8px 12px;background:rgba(8,31,60,.52);color:#b9e8ff;font-size:10px;font-weight:800;letter-spacing:.6px}
+        .eyebrow i{width:9px;height:9px;border-radius:50%;background:#0788ff;box-shadow:0 0 0 4px rgba(8,136,255,.16)}
+        .hero-copy h1{max-width:565px;margin:18px 0 13px;color:#fff;font-size:clamp(43px,4.4vw,59px);line-height:.98;letter-spacing:-2.6px;font-weight:850}
+        .hero-copy h1 em{font-style:normal;background:linear-gradient(90deg,#0783ff,#13c5df);background-clip:text;-webkit-background-clip:text;color:transparent}
+        .hero-copy p{max-width:510px;margin:0;color:#f0f5ff;font-size:14px;line-height:1.5;text-shadow:0 1px 10px rgba(0,0,0,.2)}
+        .hero-buttons{display:flex;gap:12px;margin-top:19px}
+        .button{height:49px;padding:0 19px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:11px;font-size:13px;font-weight:780;transition:transform .2s,box-shadow .2s}
+        .button:hover{transform:translateY(-2px)}
+        .button-primary{background:#086eff;color:white;box-shadow:0 12px 26px rgba(0,83,220,.32)}
+        .button-outline{border:1px solid rgba(208,228,255,.35);background:rgba(7,22,44,.38);color:#fff;backdrop-filter:blur(8px)}
+        .hero-art{height:410px;position:relative;display:grid;place-items:center;perspective:1000px}
+        .orbit{position:absolute;width:420px;height:300px;border:1px dashed rgba(220,240,255,.8);border-radius:50%;transform:rotate(-12deg);opacity:.78}
+        .phone{position:relative;z-index:4;width:224px;height:382px;padding:9px;border:3px solid #111827;border-radius:34px;background:linear-gradient(140deg,#18202a,#02050b 45%,#242d3a);box-shadow:0 28px 45px rgba(0,0,0,.52),inset 0 0 0 1px #718096;transform:rotate(5deg);animation:phoneFloat 5s ease-in-out infinite}
+        @keyframes phoneFloat{0%,100%{translate:0 0;rotate:1deg}50%{translate:0 -9px;rotate:-1deg}}
+        .phone-screen{height:100%;overflow:hidden;border-radius:25px;background:#f4f8ff;color:#101b34;position:relative}
+        .phone-status{height:19px;padding:4px 11px 0;display:flex;justify-content:space-between;font-size:7px;font-weight:850}
+        .phone-head{height:39px;padding:0 10px;display:flex;align-items:center;gap:6px;background:#fff;font-size:12px;font-weight:850}
+        .phone-logo{width:19px;height:19px;border-radius:7px;background:#0878ff;color:white;display:grid;place-items:center;font-size:12px}
+        .phone-head small{margin-left:auto;color:#55708e;font-size:10px}
+        .map{height:205px;position:relative;overflow:hidden;background:linear-gradient(135deg,#e1f1e7,#eef4ed 42%,#dfeaf8)}
+        .map::before,.map::after{content:"";position:absolute;inset:-25%;background:repeating-linear-gradient(25deg,transparent 0 37px,rgba(255,255,255,.97) 38px 44px,transparent 45px 74px);transform:rotate(-14deg)}
+        .map::after{background:repeating-linear-gradient(115deg,transparent 0 44px,rgba(255,255,255,.93) 45px 50px,transparent 51px 81px);transform:rotate(5deg)}
+        .map-river{position:absolute;z-index:1;left:-12%;top:38%;width:130%;height:24px;background:#a9dff0;transform:rotate(-28deg);opacity:.75}
+        .map-road{position:absolute;z-index:2;left:-20%;top:53%;width:145%;height:11px;border-block:2px solid white;background:#f4d9a6;transform:rotate(21deg)}
+        .map-pin{position:absolute;z-index:3;width:16px;height:16px;border:3px solid white;border-radius:50% 50% 50% 0;background:#0878ff;box-shadow:0 2px 6px #6a7f99;transform:rotate(-45deg)}
+        .map-pin.p1{left:24%;top:34%;background:#f04c68}.map-pin.p2{left:60%;top:52%}.map-pin.p3{right:18%;top:22%;background:#11bd7a}
+        .map-center{position:absolute;z-index:2;left:47%;top:45%;width:40px;height:40px;border:1px solid rgba(0,115,255,.35);border-radius:50%;box-shadow:0 0 0 9px rgba(0,115,255,.1);display:grid;place-items:center}.map-center::after{content:"";width:12px;height:12px;border:3px solid white;background:#0878ff;border-radius:50%}
+        .issue-preview{position:absolute;z-index:5;left:8px;right:8px;bottom:8px;padding:7px;background:white;border-radius:12px;box-shadow:0 5px 20px #293c5840}
+        .issue-preview-top{display:flex;gap:7px;align-items:center}
+        .issue-thumb{width:54px;height:45px;border-radius:7px;background:url("{{ url_for('static', filename='uploads/pothole.jpg') }}") center/cover}
+        .issue-preview b{font-size:9px;display:block}.issue-preview small{font-size:7px;color:#64748b}.priority{color:#e63d5a!important;font-weight:800}
+        .submit-mini{margin-top:6px;height:26px;border-radius:8px;background:#0872ff;color:white;display:grid;place-items:center;font-size:8px;font-weight:800}
+        .float-card{position:absolute;z-index:6;min-width:165px;padding:10px 12px;display:flex;align-items:center;gap:9px;border:1px solid rgba(255,255,255,.72);border-radius:16px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 14px 35px rgba(0,15,44,.22);backdrop-filter:blur(10px);animation:chipFloat 4s ease-in-out infinite}
+        .float-card b,.float-card small{display:block}.float-card b{font-size:10px}.float-card small{margin-top:3px;color:#60728e;font-size:8px;line-height:1.25}
+        .float-icon{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;color:white;font-size:18px;background:#0878ff}
+        .capture{left:2px;top:58px}.location{left:-4px;bottom:65px;animation-delay:-1.5s}.ai{right:-9px;top:111px;animation-delay:-.7s}.track{right:-28px;bottom:62px;animation-delay:-2s}
+        .location .float-icon{background:#16be79}.ai .float-icon{background:#7960f6}.track .float-icon{background:#1382f5}
+        @keyframes chipFloat{50%{translate:0 -7px}}
+        .hero-scribble{position:absolute;right:-4%;bottom:34px;color:white;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:20px;line-height:1.05;transform:rotate(-9deg);text-shadow:0 2px 7px #001}
+        .hero-scribble::after{content:"";display:block;width:105px;height:4px;margin:7px 0 0 28px;border-radius:50%;background:#00a4ff;transform:rotate(-12deg)}
+        .benefits{position:absolute;z-index:8;left:50%;bottom:-44px;translate:-50% 0;width:min(1260px,calc(100% - 56px));min-height:88px;padding:13px 16px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;border:1px solid rgba(230,239,250,.95);border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 15px 36px rgba(32,68,116,.15);color:var(--ink)}
+        .benefit{min-height:50px;padding:0 18px;display:flex;align-items:center;gap:12px;border-right:1px solid #dce6f3}.benefit:last-child{border:0}
+        .benefit-icon{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#dcfce9;color:#0caa6a}
+        .benefit:nth-child(2) .benefit-icon{background:#ffe9f0;color:#f03268}.benefit:nth-child(3) .benefit-icon{background:#e8eaff;color:#475be8}.benefit:nth-child(4) .benefit-icon{background:#fff1d8;color:#e69300}
+        .benefit b,.benefit small{display:block}.benefit b{font-size:13px}.benefit small{margin-top:3px;color:#60718d;font-size:10px}
+        .issues-section{padding:68px 20px 22px;background:linear-gradient(180deg,#f6f9fe,#fff 78%)}
+        .section-heading{text-align:center;margin:0 auto 23px}.section-heading h2{margin:0;color:#101b34;font-size:22px;letter-spacing:-.6px}.section-heading p{margin:5px 0 0;color:#596c89;font-size:12px}
+        .issue-cards{width:min(1220px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+        .issue-card{min-width:0;overflow:hidden;border:1px solid #e3ebf5;border-radius:15px;background:#fff;box-shadow:0 8px 22px rgba(25,55,95,.09);transition:transform .22s,box-shadow .22s}
+        .issue-card:hover{transform:translateY(-5px);box-shadow:0 17px 30px rgba(25,55,95,.15)}
+        .issue-image{height:83px;position:relative;background-color:#dbeafe;background-position:center;background-size:cover}
+        .issue-image::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.27))}
+        .issue-badge{position:absolute;z-index:1;left:12px;top:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffb52e;color:white;font-size:20px;box-shadow:0 4px 12px #1113}
+        .issue-card:nth-child(2) .issue-badge{background:#18c887}.issue-card:nth-child(3) .issue-badge{background:#8658f5}.issue-card:nth-child(4) .issue-badge{background:#f23a69}.issue-card:nth-child(5) .issue-badge{background:#0786ed}
+        .issue-info{min-height:69px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+        .issue-info b,.issue-info small{display:block}.issue-info b{font-size:12px}.issue-info small{max-width:140px;margin-top:3px;color:#596c89;font-size:9px;line-height:1.35}
+        .issue-arrow{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#164da4;font-size:15px}
+        .stats-bar{width:min(1290px,calc(100% - 40px));min-height:82px;margin:0 auto 6px;padding:10px 20px;display:grid;grid-template-columns:repeat(4,1fr) 1.1fr 1fr;align-items:center;border:1px solid #dceaff;border-radius:20px;background:linear-gradient(100deg,#e8f2ff,#f5f8ff);color:var(--ink)}
+        .stat{min-height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-right:1px solid #c7d9f1}.stat-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#d6e9ff;color:#0878ff;font-size:18px}.stat:nth-child(3) .stat-icon{background:#d6f7e6;color:#12ac6b}.stat:nth-child(4) .stat-icon{background:#e6e8ff;color:#495be8}.stat b,.stat small{display:block}.stat b{font-size:17px}.stat small{margin-top:1px;color:#5b6d89;font-size:9px;white-space:nowrap}
+        .stats-callout{padding-left:20px;border-left:1px solid #8db8ff}.stats-callout b,.stats-callout small{display:block}.stats-callout b{font-size:13px}.stats-callout small{margin-top:4px;color:#596c89;font-size:11px}
+        .stats-report{justify-self:end;padding:12px 17px;border-radius:13px;background:#086eff;color:white;font-size:12px;font-weight:800;box-shadow:0 9px 18px #0878ff30}
+        .lower-links{padding:38px 20px 28px;text-align:center;color:#7787a0;font-size:11px}.lower-links a{margin:0 10px;color:#50627e}.lower-links a:hover{color:#0878ff}
+        .dark-mode{--body:#111827;--surface:#1e293b;--ink:#f4f7fc;--line:#354258}.dark-mode .issues-section{background:#111827}.dark-mode .section-heading h2,.dark-mode .issue-info b{color:#f4f7fc}.dark-mode .section-heading p,.dark-mode .issue-info small{color:#bac7dc}.dark-mode .issue-card{background:#1e293b;border-color:#344157}.dark-mode .stats-bar{background:#1b2a43;border-color:#30476a;color:#f4f7fc}.dark-mode .stat small,.dark-mode .stats-callout small{color:#bdcbe0}
+        @media(max-width:1100px){.hero-content{grid-template-columns:.9fr 1.1fr}.hero-copy h1{font-size:50px}.float-card{scale:.9}.track{right:-5px}.capture{left:-10px}.location{left:-15px}.benefit{padding:0 10px}.issue-cards{gap:10px}.stats-bar{grid-template-columns:repeat(4,1fr) 1.3fr}.stats-report{display:none}}
+        @media(max-width:780px){
+            .site-hero{height:auto;min-height:840px;background-position:60% center}.topbar{width:calc(100% - 24px);height:60px;padding:0 12px;gap:10px;border-radius:0 0 15px 15px}.brand{font-size:23px}.brand-pin{width:29px}.nav-links{display:none;position:absolute;top:67px;left:0;right:0;height:auto;margin:0;padding:10px;flex-direction:column;gap:0;align-items:stretch;border:1px solid #dce7f5;border-radius:14px;background:#fff;box-shadow:0 14px 25px #0a224022}.nav-links.open{display:flex}.nav-links a{height:42px;justify-items:start;padding:0 12px}.nav-links a::after{display:none}.nav-actions{margin-left:auto;gap:7px}.theme-toggle{width:37px;height:37px}.login-link,.nav-report{height:37px;padding:0 11px;font-size:11px}.mobile-toggle{display:block}
+            .hero-content{width:calc(100% - 32px);height:auto;min-height:705px;padding:49px 0 70px;grid-template-columns:1fr;gap:0;text-align:center;align-content:start}.hero-copy{padding:0}.hero-copy h1{margin:16px auto 12px;font-size:clamp(43px,10vw,58px)}.hero-copy p{margin:auto;font-size:13px}.hero-buttons{justify-content:center}.hero-art{height:365px;margin-top:8px}.phone{width:196px;height:337px}.map{height:177px}.orbit{width:330px;height:245px}.float-card{min-width:137px;padding:8px;scale:.86}.float-card b{font-size:9px}.float-card small{font-size:7px}.float-icon{width:32px;height:32px}.capture{left:0;top:44px}.location{left:-2px;bottom:40px}.ai{right:0;top:62px}.track{right:-4px;bottom:36px}.hero-scribble{display:none}
+            .benefits{bottom:-86px;width:calc(100% - 26px);grid-template-columns:1fr 1fr;gap:4px;padding:10px;border-radius:16px}.benefit{padding:5px 8px;border-right:0}.benefit:nth-child(odd){border-right:1px solid #dce6f3}.benefit-icon{width:37px;height:37px;font-size:16px}.benefit b{font-size:11px}.benefit small{font-size:8px}.issues-section{padding-top:107px}.issue-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px}.issue-card:last-child{grid-column:1/-1}.issue-image{height:105px}.issue-info{min-height:67px}.stats-bar{width:calc(100% - 26px);grid-template-columns:1fr 1fr;gap:6px;padding:12px}.stat{padding:4px 7px;border:0}.stat-icon{width:34px;height:34px}.stat b{font-size:15px}.stats-callout{grid-column:1/-1;border:0;border-top:1px solid #c7d9f1;padding:10px 6px 0}.stats-report{display:flex;align-items:center;justify-self:stretch;justify-content:center}.lower-links{padding-top:25px}
+        }
+        @media(max-width:430px){.brand{font-size:20px}.brand-pin{width:25px}.brand-pin svg{width:27px}.nav-report{display:none}.hero-content{min-height:690px}.hero-copy h1{font-size:42px;letter-spacing:-1.8px}.hero-copy p{font-size:12px}.button{height:44px;padding:0 12px;font-size:11px}.hero-art{height:340px}.phone{width:176px;height:310px}.map{height:158px}.float-card{min-width:120px;scale:.78}.capture{left:-7px}.location{left:-9px}.ai{right:-7px}.track{right:-8px}.issue-image{height:83px}.section-heading h2{font-size:19px}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+    <section class="site-hero" id="home">
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="FixNear home">
+                <span class="brand-pin" aria-hidden="true"><svg width="35" height="40" viewBox="0 0 36 42" fill="none"><path d="M18 40S2 23.2 2 15.3a16 16 0 1 1 32 0C34 23.2 18 40 18 40Z" fill="#10B9A7"/><circle cx="18" cy="15" r="10.5" fill="#0878FF"/><circle cx="18" cy="15" r="4.5" fill="white"/></svg></span>
+                <span class="brand-copy"><b>Fix<span>Near</span></b><small>CIVIC OPERATIONS</small></span>
+            </a>
+            <nav class="nav-links" id="homeNav">
+                <a class="current" href="#home">Home</a><a href="#how">How It Works</a><a href="#issues">Issues</a><a href="#live-map">Live Map</a><a href="#about">About</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">☾</button>
+                <a class="login-link" href="{{ url_for('login') }}">Login</a>
+                <a class="nav-report" href="{{ url_for('report_issue') }}"><span>➤</span> Report Issue</a>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+        </header>
+
+        <main class="hero-content">
+            <div class="hero-copy">
+                <div class="eyebrow"><i></i> SMART CITIES <span>•</span> ACTIVE CITIZENS <span>•</span> REAL IMPACT</div>
+                <h1>Spotted an<br>Issue in Your City?<br><em>Report it. Fix it.</em></h1>
+                <p>FixNear helps citizens report local civic issues with photos, location and AI-powered classification. Together we can build cleaner, safer and smarter communities.</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('report_issue') }}" class="button button-primary"><span>➤</span> Report an Issue <span>→</span></a>
+                    <a href="#live-map" class="button button-outline"><span>▱</span> View Live Map</a>
+                </div>
+            </div>
+
+            <div class="hero-art" id="live-map" aria-label="FixNear reporting app preview">
+                <div class="orbit"></div>
+                <div class="float-card capture"><span class="float-icon">▣</span><span><b>Capture Photo</b><small>Take a photo<br>of the issue</small></span></div>
+                <div class="float-card location"><span class="float-icon">●</span><span><b>Auto Location</b><small>Detects your<br>exact location</small></span></div>
+                <div class="phone">
+                    <div class="phone-screen">
+                        <div class="phone-status"><span>9:41</span><span>●●● ▰</span></div>
+                        <div class="phone-head"><span class="phone-logo">✦</span>FixNear <small>⌕　☰</small></div>
+                        <div class="map"><div class="map-river"></div><div class="map-road"></div><i class="map-pin p1"></i><i class="map-pin p2"></i><i class="map-pin p3"></i><i class="map-center"></i></div>
+                        <div class="issue-preview"><div class="issue-preview-top"><div class="issue-thumb"></div><span><b>Pothole Detected</b><small class="priority">● High Priority</small><small>⌖ Koppal, Karnataka</small></span></div><div class="submit-mini">Submit Report</div></div>
+                    </div>
+                </div>
+                <div class="float-card ai"><span class="float-icon">✦</span><span><b>AI Classification</b><small>Automatically<br>detects issue type</small></span></div>
+                <div class="float-card track"><span class="float-icon">▥</span><span><b>Track Progress</b><small>See real-time updates</small></span></div>
+                <div class="hero-scribble">Together<br>for a Better City</div>
+            </div>
+        </main>
+
+        <div class="benefits" id="about">
+            <div class="benefit"><span class="benefit-icon">⬟</span><span><b>Safer Streets</b><small>Report issues and help improve safety</small></span></div>
+            <div class="benefit"><span class="benefit-icon">♟</span><span><b>Active Citizens</b><small>Be a part of the change</small></span></div>
+            <div class="benefit"><span class="benefit-icon">⚙</span><span><b>Smart Governance</b><small>Data-driven decision making</small></span></div>
+            <div class="benefit"><span class="benefit-icon">▥</span><span><b>Cleaner Cities</b><small>A better place for everyone</small></span></div>
+        </div>
+    </section>
+
+    <section class="issues-section" id="issues">
+        <div class="section-heading"><h2>Common Issues You Can Report</h2><p>Choose a category, take a photo and report the issue in your area.</p></div>
+        <div class="issue-cards">
+            <a class="issue-card" href="{{ url_for('report_issue') }}"><div class="issue-image" style="background-image:url('{{ url_for('static', filename='uploads/pothole.jpg') }}')"><span class="issue-badge">▧</span></div><div class="issue-info"><span><b>Pothole</b><small>Road issue and uneven surfaces</small></span><span class="issue-arrow">→</span></div></a>
+            <a class="issue-card" href="{{ url_for('report_issue') }}"><div class="issue-image" style="background-image:url('{{ url_for('static', filename='uploads/garbage.jpg') }}')"><span class="issue-badge">▤</span></div><div class="issue-info"><span><b>Garbage</b><small>Waste accumulation in public places</small></span><span class="issue-arrow">→</span></div></a>
+            <a class="issue-card" href="{{ url_for('report_issue') }}"><div class="issue-image" style="background-image:url('{{ url_for('static', filename='uploads/street.jpg') }}')"><span class="issue-badge">♧</span></div><div class="issue-info"><span><b>Streetlight</b><small>Non-working or damaged lights</small></span><span class="issue-arrow">→</span></div></a>
+            <a class="issue-card" href="{{ url_for('report_issue') }}"><div class="issue-image" style="background-image:url('{{ url_for('static', filename='uploads/traffic.jpg') }}')"><span class="issue-badge">▰</span></div><div class="issue-info"><span><b>Traffic</b><small>Traffic-related issues and congestion</small></span><span class="issue-arrow">→</span></div></a>
+            <a class="issue-card" href="{{ url_for('report_issue') }}"><div class="issue-image" style="background-image:url('{{ url_for('static', filename='uploads/water.jpg') }}')"><span class="issue-badge">◉</span></div><div class="issue-info"><span><b>Water Leakage</b><small>Water pipeline leaks and supply issues</small></span><span class="issue-arrow">→</span></div></a>
+        </div>
+    </section>
+
+    <section class="stats-bar" id="how" aria-label="FixNear community impact">
+        <div class="stat"><span class="stat-icon">♟</span><span><b>1,250+</b><small>Active Citizens</small></span></div>
+        <div class="stat"><span class="stat-icon">▤</span><span><b>11</b><small>Total Reports</small></span></div>
+        <div class="stat"><span class="stat-icon">✓</span><span><b>8</b><small>Resolved Issues</small></span></div>
+        <div class="stat"><span class="stat-icon">●</span><span><b>2</b><small>Districts Covered</small></span></div>
+        <div class="stats-callout"><b>Make Your City Better Today</b><small>Report. Track. Resolve.</small></div>
+        <a class="stats-report" href="{{ url_for('report_issue') }}">➤　Report an Issue</a>
+    </section>
+    <footer class="lower-links"><a href="#home">Home</a><a href="#how">How It Works</a><a href="#issues">Issues</a><a href="{{ url_for('login') }}">Login</a><span>© 2026 FixNear</span></footer>
+
+    <script>
+        const nav = document.getElementById('homeNav');
+        const mobileToggle = document.getElementById('mobileToggle');
+        mobileToggle.addEventListener('click', () => {
+            const isOpen = mobileToggle.getAttribute('aria-expanded') === 'true';
+            mobileToggle.setAttribute('aria-expanded', String(!isOpen));
+            nav.classList.toggle('open', !isOpen);
+        });
+        nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+            nav.classList.remove('open'); mobileToggle.setAttribute('aria-expanded', 'false');
+        }));
+        document.getElementById('themeToggle').addEventListener('click', event => {
+            document.body.classList.toggle('dark-mode');
+            event.currentTarget.textContent = document.body.classList.contains('dark-mode') ? '☀' : '☾';
+        });
+    </script>
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

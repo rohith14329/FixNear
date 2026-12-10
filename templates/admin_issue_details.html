@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Issue Details - FixNear</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 40px;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .logo span {
+            color: #111827;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-badge {
+            background: #eef2ff;
+            color: #4f46e5;
+
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #4b5563;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout {
+            text-decoration: none;
+
+            background: #111827;
+            color: white;
+
+            padding: 10px 16px;
+
+            border-radius: 9px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+
+            padding: 40px 25px;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 7px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           MAIN GRID
+        ========================= */
+
+        .details-grid {
+            display: grid;
+
+            grid-template-columns:
+                1.2fr 1fr;
+
+            gap: 25px;
+
+            align-items: start;
+        }
+
+
+        /* =========================
+           CARDS
+        ========================= */
+
+        .card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.04);
+
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 19px;
+
+            font-weight: 800;
+
+            margin-bottom: 18px;
+        }
+
+
+        /* =========================
+           IMAGE
+        ========================= */
+
+        .issue-image {
+            width: 100%;
+
+            max-height: 500px;
+
+            object-fit: contain;
+
+            border-radius: 14px;
+
+            background: #f3f4f6;
+
+            display: block;
+        }
+
+        .no-image {
+            height: 350px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #f3f4f6;
+
+            border-radius: 14px;
+
+            color: #9ca3af;
+
+            font-size: 15px;
+        }
+
+
+        /* =========================
+           CATEGORY / STATUS
+        ========================= */
+
+        .top-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+        .category {
+            font-size: 24px;
+
+            font-weight: 800;
+
+            text-transform: capitalize;
+        }
+
+        .status {
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            background: #f3f4f6;
+
+            color: #374151;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+
+        /* =========================
+           DESCRIPTION
+        ========================= */
+
+        .description {
+            color: #4b5563;
+
+            font-size: 15px;
+
+            line-height: 1.7;
+
+            background: #f8fafc;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           INFO ROWS
+        ========================= */
+
+        .info-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 12px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #6b7280;
+
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #111827;
+
+            font-weight: 700;
+
+            text-align: right;
+
+            max-width: 65%;
+
+            word-break: break-word;
+        }
+
+
+        /* =========================
+           AI ANALYSIS
+        ========================= */
+
+        .ai-card {
+            background: #f8fafc;
+
+            border: 1px solid #dbeafe;
+
+            border-radius: 14px;
+
+            padding: 18px;
+        }
+
+        .ai-title {
+            font-size: 17px;
+
+            font-weight: 800;
+
+            margin-bottom: 15px;
+        }
+
+        .ai-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 10px 0;
+
+            font-size: 14px;
+        }
+
+        .ai-label {
+            color: #6b7280;
+
+            font-weight: 600;
+        }
+
+        .ai-value {
+            color: #111827;
+
+            font-weight: 800;
+
+            text-align: right;
+        }
+
+        .confidence {
+            color: #2563eb;
+        }
+
+
+        /* =========================
+           PRIORITY BADGES
+        ========================= */
+
+        .priority-badge {
+            display: inline-block;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: 800;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .priority-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+
+        /* =========================
+           LOCATION
+        ========================= */
+
+        .coordinates {
+            background: #f8fafc;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-top: 15px;
+
+            font-size: 13px;
+
+            color: #4b5563;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================
+           ADMIN MAP
+        ========================= */
+
+        .map-card {
+            margin-top: 16px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .map-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .map-open-link {
+            text-decoration: none;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 280px;
+            border: 0;
+            display: block;
+        }
+
+        .map-empty {
+            padding: 28px 15px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            background: #f8fafc;
+        }
+
+        .location-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .location-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        /* =========================
+           STATUS UPDATE
+        ========================= */
+
+        .control-title {
+            font-size: 17px;
+
+            font-weight: 800;
+
+            margin-bottom: 12px;
+        }
+
+        /* =========================
+           STATUS HISTORY
+        ========================= */
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+
+        .history-dot {
+            width: 10px;
+            height: 10px;
+            margin-top: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            flex-shrink: 0;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-status {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .history-empty {
+            padding: 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+
+        .control-form {
+            display: flex;
+
+            gap: 10px;
+        }
+
+        .control-form select {
+            flex: 1;
+
+            padding: 11px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 9px;
+
+            background: white;
+
+            font-size: 14px;
+
+            font-weight: 600;
+        }
+
+        .update-button {
+            padding: 11px 16px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: #111827;
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .update-button:hover {
+            opacity: 0.9;
+        }
+
+
+        /* =========================
+           BACK BUTTON
+        ========================= */
+
+        .bottom-actions {
+            margin-top: 10px;
+
+            display: flex;
+
+            gap: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+
+            text-decoration: none;
+
+            background: #111827;
+
+            color: white;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .admin-badge {
+                display: none;
+            }
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .top-row {
+                align-items: flex-start;
+
+                flex-direction: column;
+            }
+
+            .info-row {
+                flex-direction: column;
+
+                gap: 5px;
+            }
+
+            .info-value {
+                max-width: 100%;
+
+                text-align: left;
+            }
+
+            .control-form {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+<style>
+/* =========================================================
+   FIXNEAR ISSUE DETAILS — MODERN DAY / DARK THEME
+   Theme is synchronized with the Admin Dashboard through
+   localStorage key: fixnear-admin-theme
+   ========================================================= */
+
+:root{
+    --fn-bg:#eef3f9;
+    --fn-surface:#ffffff;
+    --fn-surface-2:#f7faff;
+    --fn-surface-3:#edf4fb;
+    --fn-border:#d9e4f0;
+    --fn-border-strong:#c8d7e7;
+    --fn-text:#12233f;
+    --fn-heading:#0d1f38;
+    --fn-muted:#60738d;
+    --fn-soft:#8a9bb0;
+    --fn-blue:#2563eb;
+    --fn-blue-2:#0ea5e9;
+    --fn-purple:#7c3aed;
+    --fn-green:#16a34a;
+    --fn-orange:#f97316;
+    --fn-red:#ef4444;
+    --fn-shadow:0 18px 45px rgba(25,55,90,.08);
+    --fn-shadow-hover:0 24px 55px rgba(25,55,90,.13);
+}
+
+body{
+    background:
+        radial-gradient(circle at 8% 8%, rgba(37,99,235,.07), transparent 28%),
+        radial-gradient(circle at 92% 18%, rgba(124,58,237,.06), transparent 25%),
+        var(--fn-bg);
+    color:var(--fn-text);
+    transition:background .25s ease,color .25s ease;
+}
+
+/* Navbar */
+.navbar{
+    height:74px;
+    padding:0 42px;
+    background:rgba(255,255,255,.88);
+    border-bottom:1px solid var(--fn-border);
+    box-shadow:0 6px 24px rgba(15,35,60,.05);
+    backdrop-filter:blur(18px);
+}
+
+.logo{
+    font-size:25px;
+    letter-spacing:-.8px;
+    color:var(--fn-blue);
+}
+
+.logo span{color:var(--fn-heading);}
+
+.nav-right{gap:0;}
+
+.admin-badge{
+    background:linear-gradient(135deg,#eef2ff,#e8f0ff);
+    color:#4338ca;
+    border:1px solid #dbe4ff;
+    padding:8px 13px;
+    border-radius:999px;
+}
+
+/* Main */
+.container{
+    max-width:1280px;
+    padding:42px 30px 55px;
+}
+
+.page-header{
+    margin-bottom:28px;
+    padding:6px 2px;
+}
+
+.page-header h1{
+    color:var(--fn-heading);
+    font-size:38px;
+    line-height:1.08;
+    letter-spacing:-1.2px;
+    margin-bottom:9px;
+}
+
+.page-header p{
+    color:var(--fn-muted);
+    font-size:15px;
+}
+
+/* Grid */
+.details-grid{
+    grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);
+    gap:24px;
+}
+
+/* Cards */
+.card{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(145deg,var(--fn-surface),var(--fn-surface-2));
+    border:1px solid var(--fn-border);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:var(--fn-shadow);
+    margin-bottom:22px;
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+
+.card:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--fn-shadow-hover);
+    border-color:var(--fn-border-strong);
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:3px;
+    background:linear-gradient(90deg,var(--fn-blue),var(--fn-purple),#06b6d4);
+    opacity:.9;
+}
+
+.card-title,
+.control-title{
+    color:var(--fn-heading);
+    font-size:18px;
+    letter-spacing:-.25px;
+}
+
+/* Report image */
+.issue-image{
+    max-height:540px;
+    border-radius:16px;
+    background:var(--fn-surface-3);
+    border:1px solid var(--fn-border);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+.no-image{
+    background:var(--fn-surface-3);
+    color:var(--fn-soft);
+}
+
+/* Issue information */
+.category{
+    color:var(--fn-heading);
+    font-size:27px;
+    letter-spacing:-.5px;
+}
+
+.status{
+    background:var(--fn-surface-3);
+    color:var(--fn-blue);
+    border:1px solid var(--fn-border);
+    border-radius:999px;
+    padding:8px 13px;
+}
+
+.description{
+    color:var(--fn-muted);
+    background:var(--fn-surface-3);
+    border:1px solid var(--fn-border);
+    line-height:1.75;
+}
+
+.info-row{
+    border-bottom-color:var(--fn-border);
+}
+
+.info-label{
+    color:var(--fn-muted);
+}
+
+.info-value{
+    color:var(--fn-heading);
+}
+
+/* AI */
+.ai-card{
+    background:
+        radial-gradient(circle at 100% 0%,rgba(37,99,235,.09),transparent 35%),
+        var(--fn-surface-2);
+    border:1px solid #cfe0ff;
+    border-radius:16px;
+    padding:20px;
+}
+
+.ai-title{
+    color:var(--fn-heading);
+    font-size:18px;
+}
+
+.ai-label{
+    color:var(--fn-muted);
+}
+
+.ai-value{
+    color:var(--fn-heading);
+}
+
+.confidence{
+    color:var(--fn-blue);
+}
+
+/* Priority badges */
+.priority-badge{
+    border:1px solid transparent;
+    box-shadow:0 4px 12px rgba(15,23,42,.05);
+}
+
+.priority-high{
+    background:#fff0f0;
+    color:#dc2626;
+    border-color:#fecaca;
+}
+
+.priority-medium{
+    background:#fff5e8;
+    color:#c2410c;
+    border-color:#fed7aa;
+}
+
+.priority-low{
+    background:#ecfdf3;
+    color:#15803d;
+    border-color:#bbf7d0;
+}
+
+/* Location */
+.coordinates,
+.history-item,
+.history-empty{
+    background:var(--fn-surface-3);
+    border-color:var(--fn-border);
+    color:var(--fn-muted);
+}
+
+.map-card{
+    border-color:var(--fn-border);
+    background:var(--fn-surface);
+    box-shadow:0 10px 30px rgba(25,55,90,.06);
+}
+
+.map-header{
+    border-bottom-color:var(--fn-border);
+}
+
+.map-title{
+    color:var(--fn-heading);
+}
+
+.map-open-link{
+    color:var(--fn-blue);
+}
+
+.map-empty{
+    background:var(--fn-surface-3);
+    color:var(--fn-muted);
+}
+
+.location-tag{
+    background:#eef5ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+}
+
+/* History */
+.history-status{
+    color:var(--fn-heading);
+}
+
+.history-time{
+    color:var(--fn-muted);
+}
+
+/* Controls */
+.control-form select{
+    color:var(--fn-heading);
+    background:var(--fn-surface);
+    border-color:var(--fn-border-strong);
+    outline:none;
+    transition:border-color .2s ease,box-shadow .2s ease;
+}
+
+.control-form select:focus{
+    border-color:var(--fn-blue);
+    box-shadow:0 0 0 4px rgba(37,99,235,.11);
+}
+
+.update-button{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+    box-shadow:0 8px 18px rgba(37,99,235,.22);
+    transition:transform .2s ease,box-shadow .2s ease;
+}
+
+.update-button:hover{
+    opacity:1;
+    transform:translateY(-1px);
+    box-shadow:0 11px 24px rgba(37,99,235,.28);
+}
+
+/* =========================================================
+   DARK MODE — same palette as Admin Dashboard
+   ========================================================= */
+body.dark-mode{
+    --fn-bg:#06111f;
+    --fn-surface:#0c1b2e;
+    --fn-surface-2:#102238;
+    --fn-surface-3:#0a1728;
+    --fn-border:#203751;
+    --fn-border-strong:#2b4563;
+    --fn-text:#dbe8f7;
+    --fn-heading:#f3f7ff;
+    --fn-muted:#9db1c9;
+    --fn-soft:#7188a3;
+    --fn-blue:#60a5fa;
+    --fn-blue-2:#38bdf8;
+    --fn-purple:#a78bfa;
+    --fn-shadow:0 20px 50px rgba(0,0,0,.28);
+    --fn-shadow-hover:0 25px 60px rgba(0,0,0,.38);
+    background:
+        radial-gradient(circle at 8% 8%,rgba(37,99,235,.10),transparent 28%),
+        radial-gradient(circle at 92% 18%,rgba(124,58,237,.09),transparent 25%),
+        var(--fn-bg);
+}
+
+body.dark-mode .navbar{
+    background:rgba(6,17,31,.88);
+    border-bottom-color:#203751;
+    box-shadow:0 8px 30px rgba(0,0,0,.22);
+}
+
+body.dark-mode .logo span{color:#e6eef8;}
+
+body.dark-mode .admin-badge{
+    background:#15274a;
+    color:#a9c7ff;
+    border-color:#29446f;
+}
+
+body.dark-mode .page-header h1,
+body.dark-mode .card-title,
+body.dark-mode .control-title,
+body.dark-mode .category,
+body.dark-mode .info-value,
+body.dark-mode .ai-title,
+body.dark-mode .ai-value,
+body.dark-mode .history-status,
+body.dark-mode .map-title{
+    color:#f3f7ff;
+}
+
+body.dark-mode .page-header p,
+body.dark-mode .info-label,
+body.dark-mode .ai-label,
+body.dark-mode .history-time,
+body.dark-mode .description,
+body.dark-mode .map-empty{
+    color:#9db1c9;
+}
+
+body.dark-mode .card{
+    background:linear-gradient(145deg,#0c1b2e,#0e2035);
+    border-color:#203751;
+}
+
+body.dark-mode .card:hover{
+    border-color:#315173;
+}
+
+body.dark-mode .issue-image{
+    background:#071524;
+    border-color:#29415d;
+}
+
+body.dark-mode .no-image{
+    background:#0a1728;
+    color:#7188a3;
+}
+
+body.dark-mode .status{
+    background:#12243b;
+    color:#8fc0ff;
+    border-color:#2b4563;
+}
+
+body.dark-mode .description,
+body.dark-mode .coordinates,
+body.dark-mode .history-item,
+body.dark-mode .history-empty{
+    background:#091827;
+    border-color:#203751;
+}
+
+body.dark-mode .ai-card{
+    background:
+        radial-gradient(circle at 100% 0%,rgba(37,99,235,.14),transparent 38%),
+        #0b1b2e;
+    border-color:#29466a;
+}
+
+body.dark-mode .map-card{
+    background:#0b1a2c;
+    border-color:#203751;
+}
+
+body.dark-mode .map-header{
+    border-bottom-color:#203751;
+}
+
+body.dark-mode .map-open-link{
+    color:#72b7ff;
+}
+
+body.dark-mode .location-tag{
+    background:#10284a;
+    color:#9bc5ff;
+    border-color:#24466f;
+}
+
+body.dark-mode .priority-high{
+    background:#351b25;
+    color:#ff8b9a;
+    border-color:#66303e;
+}
+
+body.dark-mode .priority-medium{
+    background:#3a2818;
+    color:#ffb66b;
+    border-color:#6b4826;
+}
+
+body.dark-mode .priority-low{
+    background:#143025;
+    color:#69d99a;
+    border-color:#27533e;
+}
+
+body.dark-mode .control-form select{
+    color:#e7f0fb;
+    background:#0b1a2c;
+    border-color:#2b4563;
+}
+
+body.dark-mode .control-form select option{
+    background:#0b1a2c;
+    color:#e7f0fb;
+}
+
+body.dark-mode .update-button{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+}
+
+/* Remove obsolete navigation styles visually even if old markup exists. */
+.back-link,
+.logout,
+.bottom-actions,
+.back-button{
+    display:none !important;
+}
+
+/* Responsive polish */
+@media (max-width: 900px){
+    .container{padding:34px 20px 45px;}
+    .details-grid{grid-template-columns:1fr;}
+}
+
+@media (max-width: 600px){
+    .navbar{height:68px;padding:0 18px;}
+    .logo{font-size:22px;}
+    .container{padding:25px 14px 35px;}
+    .page-header h1{font-size:30px;}
+    .card{padding:18px;border-radius:16px;}
+    .category{font-size:23px;}
+}
+</style>
+
+
+<style>
+/* =========================================================
+   FIXNEAR ISSUE DETAILS — PROFESSIONAL UI
+   ========================================================= */
+
+:root{
+    --pro-bg:#f4f7fb;
+    --pro-surface:#ffffff;
+    --pro-surface-soft:#f8faff;
+    --pro-border:#dfe7f1;
+    --pro-border-strong:#cbd8e8;
+    --pro-heading:#10233f;
+    --pro-text:#304764;
+    --pro-muted:#71839a;
+    --pro-blue:#2563eb;
+    --pro-blue-2:#0ea5e9;
+    --pro-purple:#6366f1;
+    --pro-shadow:0 14px 40px rgba(15,35,65,.07);
+    --pro-shadow-hover:0 20px 48px rgba(15,35,65,.11);
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:
+        radial-gradient(circle at 7% 0%,rgba(37,99,235,.07),transparent 26%),
+        radial-gradient(circle at 94% 12%,rgba(99,102,241,.06),transparent 24%),
+        var(--pro-bg);
+    color:var(--pro-text);
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar{
+    height:76px;
+    padding:0 42px;
+    background:rgba(255,255,255,.92);
+    border-bottom:1px solid var(--pro-border);
+    box-shadow:0 5px 24px rgba(20,45,80,.05);
+    backdrop-filter:blur(18px);
+}
+
+.logo{
+    font-size:26px;
+    letter-spacing:-1px;
+    color:#2563eb;
+}
+
+.logo span{
+    color:#10233f;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.issue-nav-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.professional-back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:38px;
+    padding:0 13px;
+    border:1px solid #d7e3f2;
+    border-radius:10px;
+    background:#f7faff;
+    color:#1d4ed8;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.professional-back-link:hover{
+    transform:translateY(-1px);
+    background:#eef5ff;
+    border-color:#bcd3f2;
+    box-shadow:0 8px 20px rgba(37,99,235,.10);
+}
+
+.professional-back-icon{
+    font-size:17px;
+    line-height:1;
+}
+
+.admin-badge{
+    min-height:38px;
+    display:inline-flex;
+    align-items:center;
+    background:#eef2ff;
+    color:#4338ca;
+    border:1px solid #d9e1ff;
+    padding:0 13px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:850;
+    letter-spacing:.4px;
+}
+
+/* ---------- Main ---------- */
+
+.container{
+    max-width:1320px;
+    padding:42px 32px 58px;
+}
+
+.page-header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:25px;
+    margin-bottom:27px;
+    padding:2px 2px;
+}
+
+.page-header h1{
+    color:var(--pro-heading);
+    font-size:40px;
+    line-height:1.05;
+    letter-spacing:-1.4px;
+    margin-bottom:9px;
+}
+
+.page-header p{
+    color:var(--pro-muted);
+    font-size:15px;
+    line-height:1.6;
+}
+
+/* ---------- Grid ---------- */
+
+.details-grid{
+    grid-template-columns:minmax(0,1.12fr) minmax(370px,.88fr);
+    gap:24px;
+}
+
+/* ---------- Cards ---------- */
+
+.card{
+    position:relative;
+    overflow:hidden;
+    background:var(--pro-surface);
+    border:1px solid var(--pro-border);
+    border-radius:18px;
+    padding:24px;
+    box-shadow:var(--pro-shadow);
+    margin-bottom:20px;
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        border-color .2s ease;
+}
+
+.card:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--pro-shadow-hover);
+    border-color:var(--pro-border-strong);
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    background:linear-gradient(90deg,#2563eb,#6366f1,#06b6d4);
+}
+
+.card-title,
+.control-title{
+    color:var(--pro-heading);
+    font-size:18px;
+    font-weight:850;
+    letter-spacing:-.25px;
+}
+
+/* ---------- Report image ---------- */
+
+.issue-image{
+    max-height:570px;
+    border-radius:14px;
+    background:#f1f5f9;
+    border:1px solid var(--pro-border);
+    object-fit:contain;
+}
+
+.no-image{
+    background:#f4f7fb;
+    color:#8b9bb0;
+}
+
+/* ---------- Issue information ---------- */
+
+.category{
+    color:var(--pro-heading);
+    font-size:28px;
+    letter-spacing:-.55px;
+}
+
+.status{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #d6e7ff;
+    padding:8px 13px;
+    border-radius:999px;
+}
+
+.description{
+    color:#536982;
+    background:#f7faff;
+    border:1px solid #e3ebf5;
+    border-radius:13px;
+    line-height:1.75;
+}
+
+.info-row{
+    border-bottom-color:#e8eef5;
+}
+
+.info-label{
+    color:#71839a;
+}
+
+.info-value{
+    color:#172d49;
+}
+
+/* ---------- AI panel ---------- */
+
+.ai-card{
+    background:
+        radial-gradient(circle at 100% 0%,rgba(37,99,235,.10),transparent 34%),
+        #f7faff;
+    border:1px solid #d4e4fb;
+    border-radius:15px;
+    padding:20px;
+}
+
+.ai-title{
+    color:var(--pro-heading);
+    font-size:18px;
+}
+
+.ai-label{
+    color:#71839a;
+}
+
+.ai-value{
+    color:#172d49;
+}
+
+.confidence{
+    color:#2563eb;
+}
+
+/* ---------- Priority ---------- */
+
+.priority-badge{
+    padding:7px 11px;
+    border-radius:999px;
+    border:1px solid transparent;
+    font-size:12px;
+    font-weight:850;
+}
+
+.priority-high{
+    background:#fff0f1;
+    color:#dc2626;
+    border-color:#fecdd3;
+}
+
+.priority-medium{
+    background:#fff6e9;
+    color:#c2410c;
+    border-color:#fed7aa;
+}
+
+.priority-low{
+    background:#ecfdf3;
+    color:#15803d;
+    border-color:#bbf7d0;
+}
+
+/* ---------- Location / map ---------- */
+
+.coordinates,
+.history-item,
+.history-empty{
+    background:#f7faff;
+    border-color:#e1eaf4;
+    color:#62758d;
+}
+
+.map-card{
+    border-color:var(--pro-border);
+    background:#fff;
+}
+
+.map-header{
+    border-bottom-color:#e2eaf3;
+}
+
+.map-title{
+    color:var(--pro-heading);
+}
+
+.map-open-link{
+    color:#2563eb;
+}
+
+.location-tag{
+    background:#eef5ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+}
+
+/* ---------- History ---------- */
+
+.history-item{
+    border-radius:13px;
+    transition:transform .18s ease,border-color .18s ease;
+}
+
+.history-item:hover{
+    transform:translateX(2px);
+    border-color:#cbdcf0;
+}
+
+.history-dot{
+    box-shadow:0 0 0 4px rgba(34,197,94,.10);
+}
+
+.history-status{
+    color:#172d49;
+}
+
+.history-time{
+    color:#71839a;
+}
+
+/* ---------- Controls ---------- */
+
+.control-form select{
+    color:#172d49;
+    background:#fff;
+    border:1px solid #cbd8e8;
+    border-radius:11px;
+    min-height:45px;
+}
+
+.control-form select:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    outline:none;
+}
+
+.update-button{
+    min-height:45px;
+    border-radius:11px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+    box-shadow:0 8px 18px rgba(37,99,235,.20);
+    transition:transform .18s ease,box-shadow .18s ease;
+}
+
+.update-button:hover{
+    opacity:1;
+    transform:translateY(-1px);
+    box-shadow:0 11px 23px rgba(37,99,235,.27);
+}
+
+/* ---------- Bottom navigation ---------- */
+
+.professional-bottom-action{
+    margin-top:3px;
+    display:flex;
+}
+
+.professional-bottom-back{
+    display:inline-flex !important;
+    align-items:center;
+    gap:9px;
+    min-height:44px;
+    padding:0 16px;
+    text-decoration:none;
+    color:#1d4ed8;
+    background:#eff6ff;
+    border:1px solid #d6e7ff;
+    border-radius:11px;
+    font-size:13px;
+    font-weight:850;
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.professional-bottom-back:hover{
+    transform:translateY(-1px);
+    background:#e7f0ff;
+    border-color:#bcd6f7;
+    box-shadow:0 8px 20px rgba(37,99,235,.10);
+}
+
+/* ---------- Dark theme ---------- */
+
+body.dark-mode{
+    --pro-bg:#06111f;
+    --pro-surface:#0c1b2e;
+    --pro-surface-soft:#102238;
+    --pro-border:#203751;
+    --pro-border-strong:#315173;
+    --pro-heading:#f3f7ff;
+    --pro-text:#dbe8f7;
+    --pro-muted:#9db1c9;
+    background:
+        radial-gradient(circle at 7% 0%,rgba(37,99,235,.12),transparent 27%),
+        radial-gradient(circle at 94% 12%,rgba(124,58,237,.10),transparent 25%),
+        var(--pro-bg);
+}
+
+body.dark-mode .navbar{
+    background:rgba(6,17,31,.92);
+    border-bottom-color:#203751;
+    box-shadow:0 7px 28px rgba(0,0,0,.25);
+}
+
+body.dark-mode .logo span{
+    color:#e8f1fc;
+}
+
+body.dark-mode .professional-back-link{
+    background:#10284a;
+    color:#9bc5ff;
+    border-color:#294d78;
+}
+
+body.dark-mode .professional-back-link:hover{
+    background:#14345d;
+    border-color:#38618f;
+}
+
+body.dark-mode .admin-badge{
+    background:#15274a;
+    color:#a9c7ff;
+    border-color:#29446f;
+}
+
+body.dark-mode .card{
+    background:linear-gradient(145deg,#0c1b2e,#0e2035);
+    border-color:#203751;
+    box-shadow:0 20px 50px rgba(0,0,0,.28);
+}
+
+body.dark-mode .card:hover{
+    border-color:#315173;
+    box-shadow:0 25px 60px rgba(0,0,0,.36);
+}
+
+body.dark-mode .issue-image{
+    background:#071524;
+    border-color:#29415d;
+}
+
+body.dark-mode .no-image{
+    background:#0a1728;
+    color:#7188a3;
+}
+
+body.dark-mode .description,
+body.dark-mode .coordinates,
+body.dark-mode .history-item,
+body.dark-mode .history-empty{
+    background:#091827;
+    border-color:#203751;
+    color:#9db1c9;
+}
+
+body.dark-mode .status{
+    background:#12243b;
+    color:#8fc0ff;
+    border-color:#2b4563;
+}
+
+body.dark-mode .ai-card{
+    background:
+        radial-gradient(circle at 100% 0%,rgba(37,99,235,.15),transparent 36%),
+        #0b1b2e;
+    border-color:#29466a;
+}
+
+body.dark-mode .info-row{
+    border-bottom-color:#203751;
+}
+
+body.dark-mode .info-label,
+body.dark-mode .ai-label,
+body.dark-mode .history-time,
+body.dark-mode .page-header p{
+    color:#9db1c9;
+}
+
+body.dark-mode .control-form select{
+    color:#e7f0fb;
+    background:#0b1a2c;
+    border-color:#2b4563;
+}
+
+body.dark-mode .control-form select option{
+    background:#0b1a2c;
+    color:#e7f0fb;
+}
+
+body.dark-mode .professional-bottom-back{
+    background:#10284a;
+    color:#9bc5ff;
+    border-color:#294d78;
+}
+
+body.dark-mode .professional-bottom-back:hover{
+    background:#14345d;
+    border-color:#38618f;
+}
+
+body.dark-mode .priority-high{
+    background:#351b25;
+    color:#ff8b9a;
+    border-color:#66303e;
+}
+
+body.dark-mode .priority-medium{
+    background:#3a2818;
+    color:#ffb66b;
+    border-color:#6b4826;
+}
+
+body.dark-mode .priority-low{
+    background:#143025;
+    color:#69d99a;
+    border-color:#27533e;
+}
+
+/* The original file contains legacy hidden navigation rules.
+   Keep those actions hidden; only the professional All Issues
+   actions above are displayed. */
+.back-link,
+.logout,
+.back-button{
+    display:none !important;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width:900px){
+    .container{
+        padding:34px 20px 48px;
+    }
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .page-header{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+
+@media (max-width:600px){
+    .navbar{
+        height:68px;
+        padding:0 16px;
+    }
+
+    .logo{
+        font-size:22px;
+    }
+
+    .professional-back-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:12px;
+    }
+
+    .admin-badge{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+
+    .container{
+        padding:25px 14px 35px;
+    }
+
+    .page-header h1{
+        font-size:30px;
+    }
+
+    .card{
+        padding:18px;
+        border-radius:16px;
+    }
+
+    .category{
+        font-size:23px;
+    }
+
+    .professional-bottom-back{
+        width:100%;
+        justify-content:center;
+    }
+}
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        Fix<span>Near</span>
+    </div>
+
+
+    <div class="nav-right">
+
+        <div class="issue-nav-actions">
+
+            <span class="admin-badge">ADMIN</span>
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="container">
+
+
+    <div class="page-header">
+
+        <h1>
+            Issue Details
+        </h1>
+
+        <p>
+            Complete information about this civic issue.
+        </p>
+
+    </div>
+
+
+
+    <div class="details-grid">
+
+
+        <!-- =========================
+             LEFT COLUMN
+        ========================= -->
+
+        <div>
+
+
+            <!-- IMAGE -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🖼️ Reported Image
+                </div>
+
+
+                {% if issue.image_path %}
+
+                    <img
+                        src="{{ url_for('static', filename=issue.image_path) }}"
+                        class="issue-image"
+                        alt="Reported civic issue"
+                    >
+
+                {% else %}
+
+                    <div class="no-image">
+                        No image uploaded
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <!-- ISSUE INFORMATION -->
+
+            <div class="card">
+
+                <div class="top-row">
+
+                    <div class="category">
+                        {{ issue.category }}
+                    </div>
+
+                    <div class="status">
+                        {{ issue.status or "Submitted" }}
+                    </div>
+
+                </div>
+
+
+                <div class="description">
+
+                    {{ issue.description }}
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        🆔 Issue ID
+                    </span>
+
+                    <span class="info-value">
+                        #{{ issue.issue_id }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        👤 Reported By
+                    </span>
+
+                    <span class="info-value">
+                        {{ issue.reporter_name }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        📧 Email
+                    </span>
+
+                    <span class="info-value">
+                        {{ issue.reporter_email }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        📅 Reported On
+                    </span>
+
+                    <span class="info-value">
+                        {{ issue.created_at }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        ⚡ Current Priority
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if issue.priority == "High" %}
+
+                            <span class="priority-badge priority-high">
+                                🔴 High
+                            </span>
+
+                        {% elif issue.priority == "Medium" %}
+
+                            <span class="priority-badge priority-medium">
+                                🟠 Medium
+                            </span>
+
+                        {% elif issue.priority == "Low" %}
+
+                            <span class="priority-badge priority-low">
+                                🟢 Low
+                            </span>
+
+                        {% else %}
+
+                            {{ issue.priority or "Not Available" }}
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =========================
+             RIGHT COLUMN
+        ========================= -->
+
+        <div>
+
+
+            <!-- AI ANALYSIS -->
+
+            <div class="card">
+
+                <div class="ai-card">
+
+                    <div class="ai-title">
+                        🤖 AI Analysis
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            Detected Category
+                        </span>
+
+                        <span class="ai-value">
+                            {{ issue.category }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            Confidence
+                        </span>
+
+                        <span class="ai-value confidence">
+
+                            {% if issue.ai_confidence is not none %}
+
+                                {{ "%.2f"|format(issue.ai_confidence) }}%
+
+                            {% else %}
+
+                                Not Available
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            AI Priority
+                        </span>
+
+                        <span class="ai-value">
+
+                            {% if issue.priority == "High" %}
+
+                                <span class="priority-badge priority-high">
+                                    🔴 High
+                                </span>
+
+                            {% elif issue.priority == "Medium" %}
+
+                                <span class="priority-badge priority-medium">
+                                    🟠 Medium
+                                </span>
+
+                            {% elif issue.priority == "Low" %}
+
+                                <span class="priority-badge priority-low">
+                                    🟢 Low
+                                </span>
+
+                            {% else %}
+
+                                Not Available
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- STATUS HISTORY -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    📌 Status History
+                </div>
+
+                {% if status_history %}
+
+                    <div class="history-list">
+
+                        {% for history in status_history %}
+
+                            <div class="history-item">
+
+                                <div class="history-dot"></div>
+
+                                <div class="history-content">
+
+                                    <div class="history-status">
+                                        {% if history.status == "Submitted" %}
+                                            📋 Submitted
+                                        {% elif history.status == "In Progress" %}
+                                            🔄 In Progress
+                                        {% elif history.status == "Resolved" %}
+                                            ✅ Resolved
+                                        {% else %}
+                                            {{ history.status }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="history-time">
+                                        {% if history.changed_at.strftime is defined %}
+                                            {{ history.changed_at.strftime('%b %d, %Y') }}
+                                            •
+                                            {{ history.changed_at.strftime('%I:%M %p') }}
+                                        {% else %}
+                                            {{ history.changed_at }}
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="history-empty">
+                        No status history available yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- STATUS CONTROL -->
+
+            <div class="card" id="manage-issue">
+
+                <div class="control-title">
+                    🔄 Update Issue Status
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_issue_status', issue_id=issue.issue_id) }}"
+                    class="control-form"
+                >
+
+                    <select name="status">
+
+                        <option
+                            value="Submitted"
+                            {% if issue.status == "Submitted" %}
+                                selected
+                            {% endif %}
+                        >
+                            Submitted
+                        </option>
+
+                        <option
+                            value="In Progress"
+                            {% if issue.status == "In Progress" %}
+                                selected
+                            {% endif %}
+                        >
+                            In Progress
+                        </option>
+
+                        <option
+                            value="Resolved"
+                            {% if issue.status == "Resolved" %}
+                                selected
+                            {% endif %}
+                        >
+                            Resolved
+                        </option>
+
+                    </select>
+
+
+                    <button
+                        type="submit"
+                        class="update-button"
+                    >
+                        Update
+                    </button>
+
+                </form>
+
+            </div>
+
+
+
+            <!-- PRIORITY CONTROL -->
+
+            <div class="card">
+
+                <div class="control-title">
+                    ⚡ Update Issue Priority
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_issue_priority', issue_id=issue.issue_id) }}"
+                    class="control-form"
+                >
+
+                    <select name="priority">
+
+                        <option
+                            value="Low"
+                            {% if issue.priority == "Low" %}
+                                selected
+                            {% endif %}
+                        >
+                            🟢 Low
+                        </option>
+
+                        <option
+                            value="Medium"
+                            {% if issue.priority == "Medium" %}
+                                selected
+                            {% endif %}
+                        >
+                            🟠 Medium
+                        </option>
+
+                        <option
+                            value="High"
+                            {% if issue.priority == "High" %}
+                                selected
+                            {% endif %}
+                        >
+                            🔴 High
+                        </option>
+
+                    </select>
+
+
+                    <button
+                        type="submit"
+                        class="update-button"
+                    >
+                        Update
+                    </button>
+
+                </form>
+
+            </div>
+
+
+
+            <div class="professional-bottom-action">
+                <a
+                    href="{{ url_for('admin_dashboard') }}"
+                    class="professional-bottom-back"
+                >
+                    <span>←</span>
+                    <span>Back to All Issues</span>
+                </a>
+            </div>
+
+
+        </div>
+
+    </div>
+
+</main>
+
+
+
+<script>
+/* FixNear Issue Details — automatically follows Admin Dashboard theme */
+(function () {
+    const THEME_KEY = "fixnear-admin-theme";
+
+    function applyAdminTheme() {
+        let theme = "day";
+        try {
+            theme = localStorage.getItem(THEME_KEY) || "day";
+        } catch (e) {}
+
+        document.body.classList.toggle("dark-mode", theme === "dark");
+    }
+
+    applyAdminTheme();
+
+    window.addEventListener("storage", function (event) {
+        if (event.key === THEME_KEY) {
+            applyAdminTheme();
+        }
+    });
+
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+            applyAdminTheme();
+        }
+    });
+})();
+</script>
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+
+</html>

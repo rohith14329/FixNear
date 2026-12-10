@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Issue Details - FixNear</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 40px;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .logo span {
+            color: #111827;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-badge {
+            background: #eef2ff;
+            color: #4f46e5;
+
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #4b5563;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout {
+            text-decoration: none;
+
+            background: #111827;
+            color: white;
+
+            padding: 10px 16px;
+
+            border-radius: 9px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+
+            padding: 40px 25px;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 7px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           MAIN GRID
+        ========================= */
+
+        .details-grid {
+            display: grid;
+
+            grid-template-columns:
+                1.2fr 1fr;
+
+            gap: 25px;
+
+            align-items: start;
+        }
+
+
+        /* =========================
+           CARDS
+        ========================= */
+
+        .card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.04);
+
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 19px;
+
+            font-weight: 800;
+
+            margin-bottom: 18px;
+        }
+
+
+        /* =========================
+           IMAGE
+        ========================= */
+
+        .issue-image {
+            width: 100%;
+
+            max-height: 500px;
+
+            object-fit: contain;
+
+            border-radius: 14px;
+
+            background: #f3f4f6;
+
+            display: block;
+        }
+
+        .no-image {
+            height: 350px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #f3f4f6;
+
+            border-radius: 14px;
+
+            color: #9ca3af;
+
+            font-size: 15px;
+        }
+
+
+        /* =========================
+           CATEGORY / STATUS
+        ========================= */
+
+        .top-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+        .category {
+            font-size: 24px;
+
+            font-weight: 800;
+
+            text-transform: capitalize;
+        }
+
+        .status {
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            background: #f3f4f6;
+
+            color: #374151;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+
+        /* =========================
+           DESCRIPTION
+        ========================= */
+
+        .description {
+            color: #4b5563;
+
+            font-size: 15px;
+
+            line-height: 1.7;
+
+            background: #f8fafc;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           INFO ROWS
+        ========================= */
+
+        .info-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 12px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #6b7280;
+
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #111827;
+
+            font-weight: 700;
+
+            text-align: right;
+
+            max-width: 65%;
+
+            word-break: break-word;
+        }
+
+
+        /* =========================
+           AI ANALYSIS
+        ========================= */
+
+        .ai-card {
+            background: #f8fafc;
+
+            border: 1px solid #dbeafe;
+
+            border-radius: 14px;
+
+            padding: 18px;
+        }
+
+        .ai-title {
+            font-size: 17px;
+
+            font-weight: 800;
+
+            margin-bottom: 15px;
+        }
+
+        .ai-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 10px 0;
+
+            font-size: 14px;
+        }
+
+        .ai-label {
+            color: #6b7280;
+
+            font-weight: 600;
+        }
+
+        .ai-value {
+            color: #111827;
+
+            font-weight: 800;
+
+            text-align: right;
+        }
+
+        .confidence {
+            color: #2563eb;
+        }
+
+
+        /* =========================
+           PRIORITY BADGES
+        ========================= */
+
+        .priority-badge {
+            display: inline-block;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: 800;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .priority-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+
+        /* =========================
+           LOCATION
+        ========================= */
+
+        .coordinates {
+            background: #f8fafc;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-top: 15px;
+
+            font-size: 13px;
+
+            color: #4b5563;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================
+           STATUS UPDATE
+        ========================= */
+
+        .control-title {
+            font-size: 17px;
+
+            font-weight: 800;
+
+            margin-bottom: 12px;
+        }
+
+        .control-form {
+            display: flex;
+
+            gap: 10px;
+        }
+
+        .control-form select {
+            flex: 1;
+
+            padding: 11px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 9px;
+
+            background: white;
+
+            font-size: 14px;
+
+            font-weight: 600;
+        }
+
+        .update-button {
+            padding: 11px 16px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: #111827;
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .update-button:hover {
+            opacity: 0.9;
+        }
+
+
+        /* =========================
+           BACK BUTTON
+        ========================= */
+
+        .bottom-actions {
+            margin-top: 10px;
+
+            display: flex;
+
+            gap: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+
+            text-decoration: none;
+
+            background: #111827;
+
+            color: white;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+        }
+
+
+
+        .progress-track {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: start;
+            margin-top: 18px;
+        }
+
+        .progress-step {
+            position: relative;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #9ca3af;
+        }
+
+        .progress-step::after {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 4px;
+            background: #e5e7eb;
+            z-index: 0;
+        }
+
+        .progress-step:last-child::after {
+            display: none;
+        }
+
+        .progress-dot {
+            position: relative;
+            z-index: 1;
+            width: 30px;
+            height: 30px;
+            margin: 0 auto 9px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .progress-step.done { color: #15803d; }
+        .progress-step.done .progress-dot { background: #22c55e; color: white; }
+        .progress-step.done::after { background: #22c55e; }
+
+        .progress-step.current { color: #2563eb; }
+        .progress-step.current .progress-dot { background: #2563eb; color: white; }
+
+        .progress-step.resolved-current { color: #15803d; }
+        .progress-step.resolved-current .progress-dot { background: #22c55e; color: white; }
+
+        @media (max-width: 600px) {
+            .progress-track { grid-template-columns: 1fr; gap: 15px; }
+            .progress-step { display: flex; align-items: center; text-align: left; gap: 10px; }
+            .progress-dot { margin: 0; flex-shrink: 0; }
+            .progress-step::after { display: none; }
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .admin-badge {
+                display: none;
+            }
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .top-row {
+                align-items: flex-start;
+
+                flex-direction: column;
+            }
+
+            .info-row {
+                flex-direction: column;
+
+                gap: 5px;
+            }
+
+            .info-value {
+                max-width: 100%;
+
+                text-align: left;
+            }
+
+            .control-form {
+                flex-direction: column;
+            }
+
+        }
+
+
+        /* =========================
+           STEP 25.2 - REPORT DETAILS POLISH
+        ========================= */
+
+        .page-header {
+            padding: 6px 0 0;
+        }
+
+        .page-header h1 {
+            letter-spacing: -0.6px;
+        }
+
+        .page-header p {
+            line-height: 1.6;
+        }
+
+        .card {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 9px 26px rgba(15,23,42,.07);
+        }
+
+        .issue-image {
+            min-height: 260px;
+            border: 1px solid #edf1f5;
+        }
+
+        .image-caption {
+            margin-top: 10px;
+            color: #98a2b3;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .category {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.25;
+        }
+
+        .status {
+            border: 1px solid transparent;
+        }
+
+        .status-submitted {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .status-progress {
+            background: #ede9fe;
+            color: #7c3aed;
+            border-color: #ddd6fe;
+        }
+
+        .status-resolved {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .description {
+            border: 1px solid #edf1f5;
+        }
+
+        .coordinates {
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-kicker {
+            margin-bottom: 9px;
+            color: #98a2b3;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .progress-card {
+            margin-top: 20px;
+        }
+
+        .progress-track {
+            padding: 4px 2px 0;
+        }
+
+        .progress-step.current .progress-dot {
+            box-shadow: 0 0 0 5px rgba(37,99,235,.12);
+        }
+
+        .progress-step.resolved-current .progress-dot {
+            box-shadow: 0 0 0 5px rgba(34,197,94,.14);
+        }
+
+        .progress-note {
+            margin-top: 15px;
+            padding: 11px 12px;
+            border-radius: 11px;
+            background: #f8fafc;
+            border: 1px solid #e8edf3;
+            color: #667085;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .ai-card {
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .confidence {
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #eff6ff;
+        }
+
+        .bottom-actions {
+            margin-top: 14px;
+        }
+
+        .back-button {
+            transition: .2s ease;
+        }
+
+        .back-button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 850px) {
+            .card {
+                padding: 21px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-header {
+                margin-bottom: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .issue-image {
+                min-height: 210px;
+                max-height: 390px;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            .category {
+                font-size: 22px;
+            }
+
+            .progress-note {
+                font-size: 10px;
+            }
+
+            .back-button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        Fix<span>Near</span>
+    </div>
+
+
+    <div class="nav-right">
+
+
+        <a
+            href="/logout"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="container">
+
+
+    <div class="page-header">
+
+        <h1>
+            Issue Details
+        </h1>
+
+        <p>
+            View complete information and track the progress of your report.
+        </p>
+
+    </div>
+
+
+
+    <div class="details-grid">
+
+
+        <!-- =========================
+             LEFT COLUMN
+        ========================= -->
+
+        <div>
+
+
+            <!-- IMAGE -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🖼️ Reported Image
+                </div>
+
+
+                {% if issue.image_path %}
+
+                    <img
+                        src="{{ url_for('static', filename=issue.image_path) }}"
+                        class="issue-image"
+                        alt="Reported civic issue"
+                    >
+
+                {% else %}
+
+                    <div class="no-image">
+                        No image uploaded
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <!-- ISSUE INFORMATION -->
+
+            <div class="card">
+
+                <div class="top-row">
+
+                    <div class="category">
+                        {{ issue.category }}
+                    </div>
+
+                    <div class="status">
+                        {{ issue.status or "Submitted" }}
+                    </div>
+
+                </div>
+
+
+                <div class="description">
+
+                    {{ issue.description }}
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        🆔 Issue ID
+                    </span>
+
+                    <span class="info-value">
+                        #{{ issue.issue_id }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        📍 Location
+                    </span>
+
+                    <span class="info-value">
+                        {{ issue.location_name or "Location not provided" }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        📅 Reported On
+                    </span>
+
+                    <span class="info-value">
+                        {{ issue.created_at }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        ⚡ Current Priority
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if issue.priority == "High" %}
+
+                            <span class="priority-badge priority-high">
+                                🔴 High
+                            </span>
+
+                        {% elif issue.priority == "Medium" %}
+
+                            <span class="priority-badge priority-medium">
+                                🟠 Medium
+                            </span>
+
+                        {% elif issue.priority == "Low" %}
+
+                            <span class="priority-badge priority-low">
+                                🟢 Low
+                            </span>
+
+                        {% else %}
+
+                            {{ issue.priority or "Not Available" }}
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                <div class="coordinates">
+
+                    <strong>🌐 Coordinates</strong>
+
+                    <br>
+
+                    Latitude:
+                    {{ issue.latitude or "Not available" }}
+
+                    <br>
+
+                    Longitude:
+                    {{ issue.longitude or "Not available" }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =========================
+             RIGHT COLUMN
+        ========================= -->
+
+        <div>
+
+
+            <!-- AI ANALYSIS -->
+
+            <div class="card">
+
+                <div class="ai-card">
+
+                    <div class="ai-title">
+                        🤖 AI Analysis
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            Detected Category
+                        </span>
+
+                        <span class="ai-value">
+                            {{ issue.category }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            Confidence
+                        </span>
+
+                        <span class="ai-value confidence">
+
+                            {% if issue.ai_confidence is not none %}
+
+                                {{ "%.2f"|format(issue.ai_confidence) }}%
+
+                            {% else %}
+
+                                Not Available
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="ai-row">
+
+                        <span class="ai-label">
+                            AI Priority
+                        </span>
+
+                        <span class="ai-value">
+
+                            {% if issue.priority == "High" %}
+
+                                <span class="priority-badge priority-high">
+                                    🔴 High
+                                </span>
+
+                            {% elif issue.priority == "Medium" %}
+
+                                <span class="priority-badge priority-medium">
+                                    🟠 Medium
+                                </span>
+
+                            {% elif issue.priority == "Low" %}
+
+                                <span class="priority-badge priority-low">
+                                    🟢 Low
+                                </span>
+
+                            {% else %}
+
+                                Not Available
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- BACK -->
+
+            <div class="bottom-actions">
+
+                <a
+                    href="{{ url_for('my_reports') }}"
+                    class="back-button"
+                >
+                    ← Back to My Reports
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+
+</html>

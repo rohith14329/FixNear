@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reactivate Account | FixNear</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#10213f;
+  --blue:#347dff;
+  --purple:#6757f5;
+  --muted:#7183a0;
+  --line:#dce6f3;
+}
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--navy);
+  background:
+    radial-gradient(circle at 8% 20%,rgba(67,130,255,.20),transparent 28%),
+    radial-gradient(circle at 92% 80%,rgba(111,82,255,.18),transparent 30%),
+    linear-gradient(135deg,#edf5ff,#fbfdff 48%,#f0edff);
+}
+
+/* animated environment */
+.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.grid{
+  position:absolute;inset:0;opacity:.32;
+  background-image:
+    linear-gradient(rgba(54,115,210,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(54,115,210,.075) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(to bottom,#000,transparent 90%);
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);
+  animation:orbFloat 9s ease-in-out infinite;
+}
+.o1{width:230px;height:230px;left:-90px;top:12%;
+ background:radial-gradient(circle at 35% 30%,#78adff,transparent 68%)}
+.o2{width:190px;height:190px;right:-65px;bottom:12%;
+ background:radial-gradient(circle at 35% 30%,#a08eff,transparent 68%);
+ animation-delay:-3s}
+.o3{width:90px;height:90px;right:25%;top:10%;
+ background:radial-gradient(circle,#ffd76b,transparent 70%);
+ animation-delay:-6s}
+@keyframes orbFloat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(20px,-25px,0)}
+}
+
+/* 3D decorative cubes */
+.cube{
+  position:absolute;
+  width:78px;height:78px;
+  transform-style:preserve-3d;
+  animation:cubeSpin 13s linear infinite;
+}
+.cube div{
+  position:absolute;inset:0;
+  border:1px solid rgba(70,125,240,.18);
+  background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(80,130,255,.08));
+  backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 20px rgba(85,135,255,.08);
+}
+.cube .front{transform:translateZ(39px)}
+.cube .back{transform:rotateY(180deg) translateZ(39px)}
+.cube .right{transform:rotateY(90deg) translateZ(39px)}
+.cube .left{transform:rotateY(-90deg) translateZ(39px)}
+.cube .top{transform:rotateX(90deg) translateZ(39px)}
+.cube .bottom{transform:rotateX(-90deg) translateZ(39px)}
+.c1{left:10%;top:16%;animation-duration:16s}
+.c2{right:11%;top:28%;width:55px;height:55px;animation-duration:11s;animation-direction:reverse}
+.c3{left:18%;bottom:12%;width:45px;height:45px;animation-duration:9s}
+@keyframes cubeSpin{
+  from{transform:rotateX(-18deg) rotateY(0deg) rotateZ(8deg)}
+  to{transform:rotateX(342deg) rotateY(360deg) rotateZ(368deg)}
+}
+
+/* page */
+.page{
+  position:relative;min-height:100vh;
+  display:grid;place-items:center;
+  padding:38px 22px;
+}
+.layout{
+  width:min(1100px,100%);
+  display:grid;
+  grid-template-columns:minmax(340px,.92fr) minmax(400px,1.08fr);
+  gap:60px;align-items:center;
+}
+
+/* left */
+.intro{animation:introIn .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes introIn{
+  from{opacity:0;transform:translateX(-35px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:34px}
+.brand-icon{
+  width:53px;height:53px;border-radius:16px;
+  display:grid;place-items:center;color:white;font-size:26px;font-weight:900;
+  background:linear-gradient(145deg,#4b8fff,#326ce9);
+  box-shadow:0 16px 32px rgba(52,125,255,.28);
+  animation:brandFloat 3s ease-in-out infinite;
+}
+@keyframes brandFloat{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-6px) rotate(3deg)}
+}
+.brand strong{font-size:25px;letter-spacing:-.8px;display:block}
+.brand small{font-size:12px;color:#7b8da8}
+
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:999px;
+  color:#2868d9;background:rgba(255,255,255,.72);
+  border:1px solid rgba(86,139,235,.18);
+  box-shadow:0 9px 25px rgba(50,90,150,.07);
+  font-size:12px;font-weight:800;margin-bottom:20px;
+}
+.badge i{font-style:normal;animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+
+.intro h1{
+  max-width:510px;font-size:clamp(45px,5vw,72px);
+  line-height:.96;letter-spacing:-4px;margin-bottom:22px;
+}
+.gradient{
+  background:linear-gradient(90deg,#327cff,#6957f5);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.intro p{
+  max-width:500px;color:#6c7e9a;font-size:15px;line-height:1.8
+}
+.fun{
+  margin-top:27px;display:flex;align-items:center;gap:13px;
+  color:#6d7f9c;font-size:12px
+}
+.fun .emoji{
+  width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;background:rgba(255,255,255,.75);
+  border:1px solid rgba(80,120,180,.13);
+  box-shadow:0 10px 25px rgba(40,70,120,.08);
+  font-size:21px;animation:wiggle 3.5s ease-in-out infinite
+}
+@keyframes wiggle{
+  0%,72%,100%{transform:rotate(0)}
+  78%{transform:rotate(-9deg) translateY(-2px)}
+  84%{transform:rotate(9deg) translateY(-2px)}
+  90%{transform:rotate(-4deg)}
+}
+
+/* 3D card */
+.card-wrap{perspective:1300px;animation:cardIn .9s cubic-bezier(.15,.85,.2,1) .08s both}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(35px) rotateX(7deg) rotateY(-5deg) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.card{
+  position:relative;overflow:hidden;padding:39px;
+  border-radius:31px;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 38px 90px rgba(30,55,100,.16),inset 0 1px 0 white;
+  backdrop-filter:blur(25px);
+  transform-style:preserve-3d;
+  transition:transform .18s ease;
+}
+.card::before{
+  content:"";position:absolute;width:290px;height:290px;right:-135px;top:-135px;
+  border-radius:50%;background:radial-gradient(circle,rgba(71,135,255,.21),transparent 68%);
+  animation:glow 5s ease-in-out infinite
+}
+.card::after{
+  content:"";position:absolute;width:190px;height:190px;left:-125px;bottom:-115px;
+  border-radius:50%;background:radial-gradient(circle,rgba(105,86,245,.14),transparent 70%)
+}
+@keyframes glow{50%{transform:scale(1.2);opacity:1}}
+.content{position:relative;z-index:2}
+
+.mini-brand{
+  display:flex;justify-content:center;align-items:center;gap:9px;
+  font-size:17px;font-weight:900;margin-bottom:25px
+}
+.mini-icon{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  color:white;background:linear-gradient(145deg,#4c8eff,#356de9);
+  box-shadow:0 9px 20px rgba(54,124,255,.22)
+}
+
+/* floating 3D lock */
+.lock-scene{
+  width:120px;height:105px;margin:0 auto 10px;
+  perspective:700px;position:relative
+}
+.lock{
+  position:absolute;left:50%;top:10px;
+  width:74px;height:70px;transform:translateX(-50%) rotateX(8deg) rotateY(-10deg);
+  transform-style:preserve-3d;
+  animation:lockFloat 4s ease-in-out infinite
+}
+.lock-body{
+  position:absolute;left:0;bottom:0;width:74px;height:55px;
+  border-radius:14px;
+  background:linear-gradient(145deg,#ffc94d,#f59e25);
+  border:1px solid rgba(180,110,20,.25);
+  box-shadow:0 16px 25px rgba(218,151,37,.24),inset 4px 4px 9px rgba(255,255,255,.35);
+}
+.lock-body::after{
+  content:"🔑";position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);font-size:25px
+}
+.shackle{
+  position:absolute;left:18px;top:0;width:38px;height:38px;
+  border:9px solid #a9b3c5;border-bottom:0;border-radius:22px 22px 0 0;
+  filter:drop-shadow(2px 4px 3px rgba(50,60,80,.18))
+}
+@keyframes lockFloat{
+  0%,100%{transform:translateX(-50%) rotateX(8deg) rotateY(-10deg) translateY(0)}
+  50%{transform:translateX(-50%) rotateX(8deg) rotateY(10deg) translateY(-8px)}
+}
+
+.card h2{text-align:center;font-size:30px;letter-spacing:-1.2px;margin-bottom:8px}
+.subtitle{text-align:center;color:#72839e;font-size:13px;line-height:1.65;margin-bottom:27px}
+
+label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}
+.input-wrap{position:relative}
+input{
+  width:100%;height:55px;padding:0 16px;
+  border:1px solid #d5e0ee;border-radius:14px;
+  outline:none;color:var(--navy);background:rgba(255,255,255,.84);
+  font-size:14px;transition:.25s ease
+}
+input:focus{
+  border-color:#4b8cff;background:white;
+  box-shadow:0 0 0 4px rgba(61,126,255,.11)
+}
+input.valid{border-color:rgba(24,185,138,.55)}
+input.invalid{border-color:#ef6680;animation:shake .28s ease}
+@keyframes shake{
+  25%{transform:translateX(-5px)}75%{transform:translateX(5px)}
+}
+
+.email-status{
+  min-height:18px;margin-top:7px;font-size:10px;color:#8190a7
+}
+.email-status.good{color:#18a77f}
+.email-status.bad{color:#e0526f}
+
+.submit{
+  position:relative;width:100%;height:56px;margin-top:5px;
+  border:0;border-radius:15px;color:white;
+  background:linear-gradient(100deg,#347eff,#6756f3);
+  box-shadow:0 16px 30px rgba(61,111,238,.25);
+  font-size:14px;font-weight:900;cursor:pointer;overflow:hidden;
+  transition:.2s ease
+}
+.submit::before{
+  content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;
+  transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shine 3.2s infinite
+}
+@keyframes shine{
+  0%,55%{left:-100%}75%,100%{left:150%}
+}
+.submit:hover{transform:translateY(-2px);box-shadow:0 21px 36px rgba(61,111,238,.32)}
+.submit:active{transform:translateY(0)}
+.submit.loading{pointer-events:none;opacity:.82}
+.spinner{
+  display:none;width:18px;height:18px;margin:auto;
+  border:2px solid rgba(255,255,255,.35);border-top-color:white;
+  border-radius:50%;animation:spin .7s linear infinite
+}
+.loading .button-text{display:none}.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.back{
+  display:block;width:max-content;margin:18px auto 0;
+  color:#3275ed;text-decoration:none;font-size:12px;font-weight:800
+}
+.back:hover{text-decoration:underline}
+
+.security{
+  display:flex;justify-content:center;align-items:center;gap:8px;
+  padding-top:17px;margin-top:21px;border-top:1px solid #e4eaf3;
+  color:#8493a8;font-size:10px
+}
+
+/* toast for client-side validation */
+.toast{
+  position:fixed;top:23px;right:23px;z-index:30;
+  display:flex;align-items:center;gap:9px;
+  max-width:min(390px,calc(100vw - 30px));
+  padding:13px 16px;border-radius:14px;
+  background:rgba(255,247,249,.97);color:#8f3048;
+  border:1px solid rgba(239,91,120,.2);
+  box-shadow:0 18px 45px rgba(70,35,50,.15);
+  font-size:12px;font-weight:750;
+  transform:translateY(-20px);opacity:0;pointer-events:none;transition:.3s
+}
+.toast.show{transform:none;opacity:1}
+
+/* responsive */
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr;max-width:550px;gap:22px}
+  .intro{text-align:center}
+  .brand{justify-content:center}
+  .intro p{margin:auto}
+  .fun{justify-content:center}
+}
+@media(max-width:520px){
+  .page{padding:22px 14px}
+  .intro h1{font-size:43px;letter-spacing:-2.5px}
+  .intro p{font-size:13px}
+  .card{padding:27px 19px;border-radius:25px}
+  .card h2{font-size:27px}
+  .cube{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+
+  <div class="cube c1">
+    <div class="front"></div><div class="back"></div><div class="right"></div>
+    <div class="left"></div><div class="top"></div><div class="bottom"></div>
+  </div>
+  <div class="cube c2">
+    <div class="front"></div><div class="back"></div><div class="right"></div>
+    <div class="left"></div><div class="top"></div><div class="bottom"></div>
+  </div>
+  <div class="cube c3">
+    <div class="front"></div><div class="back"></div><div class="right"></div>
+    <div class="left"></div><div class="top"></div><div class="bottom"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span>⚠️</span><span id="toastText">Please enter your email.</span>
+</div>
+
+<main class="page">
+  <div class="layout">
+
+    <section class="intro">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <strong>FixNear</strong>
+          <small>Civic Issue Reporting</small>
+        </div>
+      </div>
+
+      <div class="badge">
+        <i>🔓</i> Account recovery
+      </div>
+
+      <h1>
+        Welcome<br>
+        <span class="gradient">back.</span> 👋
+      </h1>
+
+      <p>
+        Your FixNear account is taking a tiny break.
+        Enter your registered email and we'll help bring it back —
+        no dramatic movie-style hacking required. 😎
+      </p>
+
+      <div class="fun">
+        <div class="emoji">🪄</div>
+        <div>
+          <b>One email. One OTP. You're back.</b><br>
+          We'll send a secure verification code to confirm it's really you.
+        </div>
+      </div>
+    </section>
+
+    <section class="card-wrap" id="cardWrap">
+      <div class="card" id="card">
+        <div class="content">
+
+          <div class="mini-brand">
+            <span class="mini-icon">✦</span>
+            FixNear
+          </div>
+
+          <div class="lock-scene" aria-hidden="true">
+            <div class="lock">
+              <div class="shackle"></div>
+              <div class="lock-body"></div>
+            </div>
+          </div>
+
+          <h2>Reactivate account</h2>
+          <p class="subtitle">
+            Let's wake your account up. Enter your registered email
+            and we'll send you a secure reactivation OTP.
+          </p>
+
+          <form method="POST"
+                action="{{ url_for('reactivate_account') }}"
+                id="reactivateForm">
+
+            <label for="email">Registered Email</label>
+
+            <div class="input-wrap">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your registered email"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="email-status" id="emailStatus">
+              We'll use this email only for account verification.
+            </div>
+
+            <button type="submit" class="submit" id="submitBtn">
+              <span class="button-text">📨 Send Reactivation OTP →</span>
+              <span class="spinner"></span>
+            </button>
+          </form>
+
+          <a class="back" href="{{ url_for('login') }}">
+            ← Back to Login
+          </a>
+
+          <div class="security">
+            <span>🛡️</span>
+            Secure verification • Your account stays protected
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+const email = document.getElementById("email");
+const statusText = document.getElementById("emailStatus");
+const form = document.getElementById("reactivateForm");
+const submitBtn = document.getElementById("submitBtn");
+const card = document.getElementById("card");
+
+function validateEmail(value){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+email.addEventListener("input", function(){
+  const value = this.value.trim();
+
+  if(!value){
+    this.classList.remove("valid","invalid");
+    statusText.className = "email-status";
+    statusText.textContent = "We'll use this email only for account verification.";
+    return;
+  }
+
+  if(validateEmail(value)){
+    this.classList.add("valid");
+    this.classList.remove("invalid");
+    statusText.className = "email-status good";
+    statusText.textContent = "✓ Email format looks good.";
+  }else{
+    this.classList.remove("valid");
+    this.classList.add("invalid");
+    statusText.className = "email-status bad";
+    statusText.textContent = "Please enter a valid email address.";
+  }
+});
+
+form.addEventListener("submit", function(event){
+  const value = email.value.trim();
+
+  if(!validateEmail(value)){
+    event.preventDefault();
+    email.classList.add("invalid");
+    showToast("Please enter a valid registered email.");
+    email.focus();
+    return;
+  }
+
+  submitBtn.classList.add("loading");
+});
+
+function showToast(message){
+  const toast = document.getElementById("toast");
+  document.getElementById("toastText").textContent = message;
+  toast.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+/* subtle 3D mouse tilt on desktop */
+const wrap = document.getElementById("cardWrap");
+
+if(window.matchMedia("(pointer:fine)").matches){
+  wrap.addEventListener("mousemove", (e) => {
+    const r = wrap.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top) / r.height - .5;
+
+    card.style.transform =
+      `rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+  });
+
+  wrap.addEventListener("mouseleave", () => {
+    card.style.transform = "";
+  });
+}
+</script>
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

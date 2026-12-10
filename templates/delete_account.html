@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Account | FixNear</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#071326;color:#e8f0ff;font:15px/1.6 Inter,system-ui,sans-serif}
+    main{width:min(540px,100%);padding:32px;border:1px solid #263a59;border-radius:22px;background:#0e1b30;box-shadow:0 24px 70px #0008}
+    .brand{font-weight:900;color:#63a2ff;font-size:20px}.icon{font-size:38px;margin:22px 0 4px}h1{margin:0 0 10px;font-size:29px}p{color:#aebdd4}.warning{padding:14px 16px;border:1px solid #633447;border-radius:14px;background:#291b2a;color:#ffdce3;font-size:14px}
+    .error{padding:11px 13px;border-radius:11px;background:#391e2a;color:#ffb9c5;margin:14px 0}.actions{display:grid;gap:10px;margin-top:22px}.confirm{display:flex;align-items:flex-start;gap:10px;color:#c7d5eb;font-size:13px}.confirm input{margin-top:5px;accent-color:#e34c66}button,a{width:100%;min-height:48px;border-radius:12px;display:grid;place-items:center;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+    button{border:1px solid #a6435b;background:#bd3f59;color:white}a{border:1px solid #304563;color:#dbe8ff}button:hover{background:#a9314c}a:hover{background:#162741}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">✦ FixNear</div>
+    <div class="icon" aria-hidden="true">🗑️</div>
+    <h1>Delete your account?</h1>
+    <p>This permanently removes your FixNear account, connected social accounts, preferences, reports you submitted, and feedback linked to your account. You will no longer be able to sign in to this account. This cannot be undone.</p>
+    <div class="warning">We will email a 6-digit verification code to confirm the deletion. Nothing is deleted until you enter that code.</div>
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="confirm"><input type="checkbox" name="confirm_delete" value="yes" required><span>I understand this permanently deletes my account, reports, and account-linked feedback.</span></label>
+      <button type="submit">Email me a verification code</button>
+      <a href="{{ url_for('dashboard') }}">Cancel and return to Settings</a>
+    </form>
+  </main>
+</body>
+</html>

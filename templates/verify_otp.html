@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify OTP | FixNear</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/otp-experience.css') }}">
+
+    <style>
+
+        /* =========================================================
+           FIXNEAR VERIFY OTP
+           Modern / Unique / Animated UI
+           ========================================================= */
+
+        :root {
+            --blue: #347cff;
+            --blue2: #5a8dff;
+            --purple: #7657ff;
+            --cyan: #38bdf8;
+
+            --dark: #0b1730;
+            --text: #17243d;
+            --muted: #71809a;
+
+            --green: #19b77a;
+            --red: #ed5570;
+
+            --glass: rgba(255,255,255,.74);
+            --border: rgba(255,255,255,.88);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+
+            font-family:
+                Inter,
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            color: var(--text);
+
+            background:
+                radial-gradient(
+                    circle at 10% 10%,
+                    rgba(70,130,255,.22),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(120,85,255,.20),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 50% 100%,
+                    rgba(56,189,248,.14),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    135deg,
+                    #f8fbff 0%,
+                    #edf4ff 48%,
+                    #f8fbff 100%
+                );
+
+            overflow-x: hidden;
+        }
+
+
+        /* =========================================================
+           BACKGROUND
+           ========================================================= */
+
+        .otp-bg {
+            position: fixed;
+            inset: 0;
+
+            overflow: hidden;
+
+            pointer-events: none;
+
+            z-index: 0;
+        }
+
+
+        .otp-grid {
+            position: absolute;
+            inset: 0;
+
+            background-image:
+                linear-gradient(
+                    rgba(70,110,190,.045) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(70,110,190,.045) 1px,
+                    transparent 1px
+                );
+
+            background-size: 44px 44px;
+
+            mask-image:
+                linear-gradient(
+                    to bottom,
+                    black,
+                    transparent 90%
+                );
+        }
+
+
+        .otp-orb {
+            position: absolute;
+
+            border-radius: 50%;
+
+            filter: blur(4px);
+
+            animation:
+                orbFloat 10s ease-in-out infinite;
+        }
+
+
+        .otp-orb.one {
+            width: 280px;
+            height: 280px;
+
+            left: -100px;
+            top: 10%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(62,130,255,.23),
+                    transparent 70%
+                );
+        }
+
+
+        .otp-orb.two {
+            width: 340px;
+            height: 340px;
+
+            right: -130px;
+            top: 8%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(117,85,255,.20),
+                    transparent 70%
+                );
+
+            animation-delay: -3s;
+        }
+
+
+        .otp-orb.three {
+            width: 230px;
+            height: 230px;
+
+            left: 40%;
+            bottom: -120px;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(56,189,248,.17),
+                    transparent 70%
+                );
+
+            animation-delay: -6s;
+        }
+
+
+        @keyframes orbFloat {
+
+            0%,
+            100% {
+                transform:
+                    translate3d(0,0,0)
+                    scale(1);
+            }
+
+            50% {
+                transform:
+                    translate3d(0,-28px,0)
+                    scale(1.07);
+            }
+        }
+
+
+        /* =========================================================
+           PARTICLES
+           ========================================================= */
+
+        .otp-particle {
+            position: absolute;
+
+            width: 5px;
+            height: 5px;
+
+            border-radius: 50%;
+
+            background: rgba(66,126,255,.45);
+
+            animation:
+                particleFloat 8s ease-in-out infinite;
+        }
+
+
+        .otp-particle.p1 {
+            left: 18%;
+            top: 25%;
+        }
+
+        .otp-particle.p2 {
+            left: 76%;
+            top: 23%;
+
+            animation-delay: -2s;
+        }
+
+        .otp-particle.p3 {
+            left: 82%;
+            top: 68%;
+
+            animation-delay: -4s;
+        }
+
+        .otp-particle.p4 {
+            left: 15%;
+            top: 72%;
+
+            animation-delay: -6s;
+        }
+
+
+        @keyframes particleFloat {
+
+            0%,
+            100% {
+                transform:
+                    translateY(0)
+                    scale(1);
+
+                opacity: .3;
+            }
+
+            50% {
+                transform:
+                    translateY(-30px)
+                    scale(1.6);
+
+                opacity: .9;
+            }
+        }
+
+
+        /* =========================================================
+           MAIN
+           ========================================================= */
+
+        .otp-page {
+
+            position: relative;
+
+            z-index: 2;
+
+            min-height: 100vh;
+
+            width: min(
+                1180px,
+                calc(100% - 50px)
+            );
+
+            margin: auto;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr
+                500px;
+
+            align-items: center;
+
+            gap: 90px;
+
+            padding: 60px 0;
+        }
+
+
+        /* =========================================================
+           LEFT SIDE
+           ========================================================= */
+
+        .otp-info {
+
+            animation:
+                infoIn .8s ease both;
+        }
+
+
+        @keyframes infoIn {
+
+            from {
+                opacity: 0;
+
+                transform:
+                    translateX(-35px);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateX(0);
+            }
+        }
+
+
+        .otp-brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+            margin-bottom: 42px;
+        }
+
+
+        .otp-brand-icon {
+
+            width: 60px;
+            height: 60px;
+
+            display: grid;
+
+            place-items: center;
+
+            border-radius: 18px;
+
+            color: white;
+
+            font-size: 28px;
+            font-weight: 900;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4b91ff,
+                    #386fe7
+                );
+
+            box-shadow:
+                0 18px 40px
+                rgba(47,116,255,.27);
+
+            animation:
+                brandFloat 4s ease-in-out infinite;
+        }
+
+
+        @keyframes brandFloat {
+
+            0%,
+            100% {
+                transform:
+                    translateY(0);
+            }
+
+            50% {
+                transform:
+                    translateY(-5px);
+            }
+        }
+
+
+        .otp-brand-name {
+
+            font-size: 29px;
+
+            font-weight: 900;
+
+            letter-spacing: -1.3px;
+        }
+
+
+        .otp-brand-name span {
+            color: var(--blue);
+        }
+
+
+        .otp-brand-sub {
+            margin-top: 3px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+
+            font-weight: 600;
+        }
+
+
+        .otp-badge {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding: 9px 14px;
+
+            border-radius: 999px;
+
+            color: #326edb;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            background:
+                rgba(255,255,255,.62);
+
+            border:
+                1px solid
+                rgba(66,126,255,.14);
+
+            box-shadow:
+                0 10px 25px
+                rgba(50,90,150,.06);
+        }
+
+
+        .otp-title {
+
+            margin-top: 25px;
+
+            max-width: 570px;
+
+            font-size:
+                clamp(
+                    48px,
+                    5vw,
+                    72px
+                );
+
+            line-height: .98;
+
+            letter-spacing: -4px;
+
+            font-weight: 950;
+        }
+
+
+        .otp-title span {
+
+            display: block;
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #2879ff,
+                    #7257ff
+                );
+
+            -webkit-background-clip: text;
+
+            background-clip: text;
+
+            color: transparent;
+        }
+
+
+        .otp-description {
+
+            max-width: 520px;
+
+            margin-top: 25px;
+
+            color: #657590;
+
+            font-size: 17px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================================================
+           INFO FEATURES
+           ========================================================= */
+
+        .otp-features {
+
+            display: grid;
+
+            gap: 15px;
+
+            margin-top: 35px;
+        }
+
+
+        .otp-feature {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+            animation:
+                featureIn .8s ease both;
+        }
+
+
+        .otp-feature:nth-child(2) {
+            animation-delay: .12s;
+        }
+
+
+        .otp-feature:nth-child(3) {
+            animation-delay: .24s;
+        }
+
+
+        @keyframes featureIn {
+
+            from {
+                opacity: 0;
+
+                transform:
+                    translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+
+        .otp-feature-icon {
+
+            width: 48px;
+            height: 48px;
+
+            flex: 0 0 48px;
+
+            display: grid;
+
+            place-items: center;
+
+            border-radius: 15px;
+
+            background:
+                rgba(255,255,255,.66);
+
+            border:
+                1px solid
+                rgba(60,120,255,.14);
+
+            box-shadow:
+                0 12px 30px
+                rgba(50,90,150,.07);
+
+            font-size: 20px;
+
+            transition:
+                transform .25s ease;
+        }
+
+
+        .otp-feature:hover
+        .otp-feature-icon {
+
+            transform:
+                translateY(-4px)
+                rotate(-4deg);
+        }
+
+
+        .otp-feature-title {
+
+            font-size: 14px;
+
+            font-weight: 850;
+        }
+
+
+        .otp-feature-text {
+
+            margin-top: 3px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+
+        /* =========================================================
+           OTP CARD
+           ========================================================= */
+
+        .otp-card-wrap {
+
+            animation:
+                cardIn .9s
+                cubic-bezier(.2,.8,.2,1)
+                both;
+        }
+
+
+        @keyframes cardIn {
+
+            from {
+                opacity: 0;
+
+                transform:
+                    translateY(35px)
+                    scale(.96);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateY(0)
+                    scale(1);
+            }
+        }
+
+
+        .otp-card {
+
+            position: relative;
+
+            padding: 42px;
+
+            border-radius: 32px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255,255,255,.84),
+                    rgba(255,255,255,.62)
+                );
+
+            border:
+                1px solid
+                rgba(255,255,255,.95);
+
+            box-shadow:
+
+                0 35px 90px
+                rgba(32,70,140,.15),
+
+                0 10px 30px
+                rgba(32,70,140,.07);
+
+            backdrop-filter:
+                blur(25px);
+
+            -webkit-backdrop-filter:
+                blur(25px);
+
+            overflow: hidden;
+
+            transition:
+                transform .25s ease;
+        }
+
+
+        .otp-card::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 240px;
+            height: 240px;
+
+            right: -130px;
+            top: -130px;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(76,130,255,.18),
+                    transparent 70%
+                );
+
+            pointer-events: none;
+        }
+
+
+        .otp-card::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 170px;
+            height: 170px;
+
+            left: -110px;
+            bottom: -110px;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(118,87,255,.12),
+                    transparent 70%
+                );
+
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           CARD BRAND
+           ========================================================= */
+
+        .otp-card-brand {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 28px;
+        }
+
+
+        .otp-card-logo {
+
+            width: 45px;
+            height: 45px;
+
+            display: grid;
+
+            place-items: center;
+
+            border-radius: 14px;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4b91ff,
+                    #376fe8
+                );
+
+            box-shadow:
+                0 12px 27px
+                rgba(47,116,255,.23);
+        }
+
+
+        .otp-card-brand-name {
+
+            font-size: 23px;
+
+            font-weight: 900;
+
+            letter-spacing: -1px;
+        }
+
+
+        .otp-card-brand-name span {
+            color: var(--blue);
+        }
+
+
+        /* =========================================================
+           SECURITY ICON
+           ========================================================= */
+
+        .otp-security {
+
+            position: relative;
+
+            width: 78px;
+            height: 78px;
+
+            margin: 0 auto 20px;
+
+            display: grid;
+
+            place-items: center;
+
+            border-radius: 26px;
+
+            font-size: 36px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(80,140,255,.12),
+                    rgba(116,87,255,.12)
+                );
+
+            border:
+                1px solid
+                rgba(86,120,255,.12);
+
+            box-shadow:
+                0 15px 35px
+                rgba(70,100,180,.09);
+
+            animation:
+                securityFloat 3.2s ease-in-out infinite;
+        }
+
+
+        .otp-security::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: -9px;
+
+            border-radius: 31px;
+
+            border:
+                1px solid
+                rgba(66,126,255,.14);
+
+            animation:
+                securityRing 2.5s
+                ease-out
+                infinite;
+        }
+
+
+        @keyframes securityFloat {
+
+            0%,
+            100% {
+                transform:
+                    translateY(0)
+                    rotate(0);
+            }
+
+            50% {
+                transform:
+                    translateY(-5px)
+                    rotate(2deg);
+            }
+        }
+
+
+        @keyframes securityRing {
+
+            0% {
+                transform:
+                    scale(.88);
+
+                opacity: .8;
+            }
+
+            100% {
+                transform:
+                    scale(1.18);
+
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================================================
+           HEADING
+           ========================================================= */
+
+        .otp-heading {
+
+            text-align: center;
+
+            font-size: 32px;
+
+            letter-spacing: -1.3px;
+
+            font-weight: 900;
+
+            color: var(--text);
+        }
+
+
+        .otp-subheading {
+
+            max-width: 390px;
+
+            margin:
+                10px auto
+                27px;
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+            line-height: 1.65;
+        }
+
+
+        /* =========================================================
+           FLASH
+           ========================================================= */
+
+        .otp-alerts {
+
+            position: relative;
+
+            z-index: 5;
+
+            margin-bottom: 18px;
+        }
+
+
+        .otp-alert {
+
+            padding: 12px 14px;
+
+            border-radius: 13px;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            margin-bottom: 7px;
+        }
+
+
+        .otp-alert.success {
+
+            color: #08734c;
+
+            background:
+                rgba(42,201,135,.10);
+
+            border:
+                1px solid
+                rgba(42,201,135,.18);
+        }
+
+
+        .otp-alert.error,
+        .otp-alert.danger {
+
+            color: #b72f49;
+
+            background:
+                rgba(239,85,112,.09);
+
+            border:
+                1px solid
+                rgba(239,85,112,.18);
+        }
+
+
+        .otp-alert.info {
+
+            color: #2364c8;
+
+            background:
+                rgba(59,130,246,.09);
+
+            border:
+                1px solid
+                rgba(59,130,246,.16);
+        }
+
+
+        /* Server-side OTP message shown on the SAME page */
+        .otp-inline-alerts {
+            margin-top: 10px;
+            margin-bottom: 16px;
+            animation: otpServerAlertIn .45s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .otp-inline-alerts .otp-alert {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 24px rgba(80, 70, 120, .06);
+        }
+
+        .otp-inline-alerts .otp-alert.error,
+        .otp-inline-alerts .otp-alert.danger {
+            animation: otpServerShake .45s ease;
+        }
+
+        .otp-alert-icon {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: #ed5570;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .otp-inline-alerts .otp-alert.success .otp-alert-icon {
+            background: #19b77a;
+        }
+
+        @keyframes otpServerAlertIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px) scale(.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes otpServerShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+
+        /* =========================================================
+           OTP LABEL
+           ========================================================= */
+
+        .otp-label {
+
+            display: block;
+
+            margin-bottom: 12px;
+
+            text-align: center;
+
+            color: #2a3b59;
+
+            font-size: 13px;
+
+            font-weight: 850;
+        }
+
+
+        /* =========================================================
+           OTP BOXES
+           ========================================================= */
+
+        .otp-inputs {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            margin-top: 5px;
+        }
+
+
+        .otp-box {
+
+            width: 57px;
+            height: 63px;
+
+            border-radius: 16px;
+
+            border:
+                1px solid
+                rgba(91,116,155,.25);
+
+            outline: none;
+
+            background:
+                rgba(255,255,255,.68);
+
+            color: #152443;
+
+            text-align: center;
+
+            font-size: 24px;
+
+            font-weight: 850;
+
+            caret-color: var(--blue);
+
+            transition:
+                border-color .22s ease,
+                box-shadow .22s ease,
+                transform .22s ease,
+                background .22s ease;
+        }
+
+
+        .otp-box:hover {
+
+            background:
+                rgba(255,255,255,.88);
+        }
+
+
+        .otp-box:focus {
+
+            border-color:
+                var(--blue);
+
+            background:
+                rgba(255,255,255,.96);
+
+            box-shadow:
+                0 0 0 4px
+                rgba(52,124,255,.10),
+
+                0 12px 25px
+                rgba(50,100,180,.08);
+
+            transform:
+                translateY(-3px);
+        }
+
+
+        .otp-box.filled {
+
+            border-color:
+                #4b87ff;
+
+            background:
+                rgba(239,246,255,.95);
+
+            box-shadow:
+                0 8px 20px
+                rgba(52,124,255,.09);
+        }
+
+
+        .otp-box.complete {
+
+            border-color:
+                var(--green);
+
+            background:
+                rgba(236,253,245,.96);
+
+            color:
+                #087a50;
+
+            box-shadow:
+                0 0 0 4px
+                rgba(25,183,122,.08);
+        }
+
+
+        .otp-box.error {
+
+            border-color:
+                var(--red);
+
+            animation:
+                otpShake .35s ease;
+        }
+
+
+        /* OTP verification animation: all six digits spin while the server checks */
+        .otp-box.verifying {
+            border-color: var(--blue);
+            background: rgba(239,246,255,.98);
+            color: var(--blue);
+            pointer-events: none;
+            animation: otpDigitSpin .85s linear infinite;
+            box-shadow:
+                0 0 0 4px rgba(52,124,255,.08),
+                0 10px 24px rgba(52,124,255,.12);
+        }
+
+        @keyframes otpDigitSpin {
+            0% {
+                transform: perspective(500px) rotateY(0deg) scale(1);
+            }
+            50% {
+                transform: perspective(500px) rotateY(180deg) scale(1.06);
+            }
+            100% {
+                transform: perspective(500px) rotateY(360deg) scale(1);
+            }
+        }
+
+        .otp-live-alert {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            color: #b72f49;
+            background: rgba(239,85,112,.09);
+            border: 1px solid rgba(239,85,112,.18);
+            font-size: 12px;
+            font-weight: 800;
+            animation: otpLiveAlertIn .35s cubic-bezier(.2,.8,.2,1) both, otpServerShake .45s ease .12s;
+        }
+
+        .otp-live-alert .otp-alert-icon {
+            flex: 0 0 20px;
+        }
+
+        @keyframes otpLiveAlertIn {
+            from {
+                opacity: 0;
+                transform: translateY(-7px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+
+        @keyframes otpShake {
+
+            0%,
+            100% {
+                transform:
+                    translateX(0);
+            }
+
+            25% {
+                transform:
+                    translateX(-6px);
+            }
+
+            50% {
+                transform:
+                    translateX(6px);
+            }
+
+            75% {
+                transform:
+                    translateX(-4px);
+            }
+        }
+
+
+        /* =========================================================
+           OTP STATUS
+           ========================================================= */
+
+        .otp-status {
+
+            min-height: 22px;
+
+            margin-top: 10px;
+
+            text-align: center;
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+
+        .otp-status.success {
+            color: #119668;
+        }
+
+
+        .otp-status.error {
+            color: #df4661;
+        }
+
+
+        /* =========================================================
+           VERIFY BUTTON
+           ========================================================= */
+
+        .otp-submit {
+
+            position: relative;
+
+            width: 100%;
+
+            height: 58px;
+
+            margin-top: 18px;
+
+            border: 0;
+
+            border-radius: 16px;
+
+            cursor: pointer;
+
+            overflow: hidden;
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: 850;
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #297cff,
+                    #6858ef
+                );
+
+            box-shadow:
+                0 18px 35px
+                rgba(67,103,230,.25);
+
+            transition:
+                transform .25s ease,
+                box-shadow .25s ease,
+                opacity .25s ease;
+        }
+
+
+        .otp-submit::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background:
+                linear-gradient(
+                    110deg,
+                    transparent 20%,
+                    rgba(255,255,255,.36) 50%,
+                    transparent 80%
+                );
+
+            transform:
+                translateX(-120%);
+
+            transition:
+                transform .65s ease;
+        }
+
+
+        .otp-submit:hover {
+
+            transform:
+                translateY(-3px);
+
+            box-shadow:
+                0 23px 45px
+                rgba(67,103,230,.34);
+        }
+
+
+        .otp-submit:hover::before {
+
+            transform:
+                translateX(120%);
+        }
+
+
+        .otp-submit:disabled {
+
+            opacity: .72;
+
+            cursor: not-allowed;
+
+            transform: none;
+        }
+
+
+        .otp-submit-content {
+
+            position: relative;
+
+            z-index: 2;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .otp-spinner {
+
+            display: none;
+
+            width: 18px;
+            height: 18px;
+
+            border:
+                2px solid
+                rgba(255,255,255,.4);
+
+            border-top-color:
+                white;
+
+            border-radius: 50%;
+
+            animation:
+                spin .7s linear infinite;
+        }
+
+
+        .otp-submit.loading
+        .otp-spinner {
+
+            display: block;
+        }
+
+
+        @keyframes spin {
+
+            to {
+                transform:
+                    rotate(360deg);
+            }
+        }
+
+
+        /* =========================================================
+           RESEND
+           ========================================================= */
+
+        .otp-resend {
+
+            margin-top: 18px;
+
+            text-align: center;
+
+            color: #7a89a0;
+
+            font-size: 12px;
+        }
+
+
+        .otp-resend button {
+
+            border: 0;
+
+            background: none;
+
+            color: var(--blue);
+
+            cursor: pointer;
+
+            font: inherit;
+
+            font-weight: 800;
+        }
+
+
+        .otp-resend button:hover {
+
+            text-decoration:
+                underline;
+        }
+
+
+        .otp-resend button:disabled {
+
+            color:
+                #98a5b8;
+
+            cursor:
+                default;
+
+            text-decoration:
+                none;
+        }
+
+
+        #otpTimer {
+
+            font-weight: 800;
+
+            color:
+                #657590;
+        }
+
+
+        /* =========================================================
+           BACK
+           ========================================================= */
+
+        .otp-divider {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            margin:
+                23px 0
+                16px;
+
+            color:
+                #8a98ae;
+
+            font-size: 11px;
+        }
+
+
+        .otp-divider::before,
+        .otp-divider::after {
+
+            content: "";
+
+            flex: 1;
+
+            height: 1px;
+
+            background:
+                rgba(100,120,150,.18);
+        }
+
+
+        .otp-back {
+
+            width: 100%;
+
+            height: 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            text-decoration: none;
+
+            color: #243656;
+
+            background:
+                rgba(255,255,255,.48);
+
+            border:
+                1px solid
+                rgba(86,120,170,.18);
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            transition:
+                .25s ease;
+        }
+
+
+        .otp-back:hover {
+
+            background:
+                rgba(255,255,255,.86);
+
+            border-color:
+                rgba(63,125,255,.28);
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        /* =========================================================
+           SECURITY NOTE
+           ========================================================= */
+
+        .otp-note {
+
+            display: flex;
+
+            gap: 9px;
+
+            margin-top: 17px;
+
+            padding: 12px;
+
+            border-radius: 12px;
+
+            background:
+                rgba(79,140,255,.055);
+
+            color:
+                #71819c;
+
+            font-size: 10px;
+
+            line-height: 1.5;
+        }
+
+
+        .otp-note-icon {
+
+            color:
+                #377ff3;
+
+            flex: 0 0 auto;
+        }
+
+
+        /* =========================================================
+           MOBILE
+           ========================================================= */
+
+        @media (max-width: 1000px) {
+
+            .otp-page {
+
+                grid-template-columns: 1fr;
+
+                width:
+                    min(
+                        650px,
+                        calc(100% - 35px)
+                    );
+
+                gap: 40px;
+
+                padding:
+                    45px 0;
+            }
+
+
+            .otp-info {
+
+                text-align:
+                    center;
+            }
+
+
+            .otp-brand {
+
+                justify-content:
+                    center;
+            }
+
+
+            .otp-description {
+
+                margin-left:
+                    auto;
+
+                margin-right:
+                    auto;
+            }
+
+
+            .otp-features {
+
+                max-width:
+                    460px;
+
+                margin-left:
+                    auto;
+
+                margin-right:
+                    auto;
+
+                text-align:
+                    left;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            .otp-page {
+
+                width:
+                    calc(100% - 20px);
+
+                padding:
+                    25px 0;
+
+                gap:
+                    25px;
+            }
+
+
+            .otp-info {
+
+                text-align:
+                    left;
+            }
+
+
+            .otp-brand {
+
+                justify-content:
+                    flex-start;
+
+                margin-bottom:
+                    25px;
+            }
+
+
+            .otp-brand-icon {
+
+                width: 52px;
+                height: 52px;
+
+                border-radius:
+                    16px;
+            }
+
+
+            .otp-brand-name {
+
+                font-size:
+                    25px;
+            }
+
+
+            .otp-title {
+
+                font-size:
+                    43px;
+
+                letter-spacing:
+                    -2.5px;
+            }
+
+
+            .otp-description {
+
+                font-size:
+                    14px;
+            }
+
+
+            .otp-card {
+
+                padding:
+                    28px 18px;
+
+                border-radius:
+                    25px;
+            }
+
+
+            .otp-heading {
+
+                font-size:
+                    28px;
+            }
+
+
+            .otp-subheading {
+
+                font-size:
+                    12px;
+            }
+
+
+            .otp-inputs {
+
+                gap:
+                    7px;
+            }
+
+
+            .otp-box {
+
+                width:
+                    48px;
+
+                height:
+                    56px;
+
+                border-radius:
+                    13px;
+
+                font-size:
+                    21px;
+            }
+
+
+            .otp-submit {
+
+                height:
+                    56px;
+            }
+        }
+
+
+        @media (max-width: 370px) {
+
+            .otp-inputs {
+
+                gap:
+                    5px;
+            }
+
+
+            .otp-box {
+
+                width:
+                    43px;
+
+                height:
+                    53px;
+
+                font-size:
+                    19px;
+            }
+
+
+            .otp-card {
+
+                padding:
+                    25px 15px;
+            }
+        }
+
+
+        /* =========================================================
+           REDUCED MOTION
+           ========================================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+
+                animation-duration:
+                    .01ms !important;
+
+                animation-iteration-count:
+                    1 !important;
+
+                transition-duration:
+                    .01ms !important;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+         BACKGROUND
+         ========================================================= -->
+
+    <div class="otp-bg">
+
+        <div class="otp-grid"></div>
+
+        <div class="otp-orb one"></div>
+        <div class="otp-orb two"></div>
+        <div class="otp-orb three"></div>
+
+        <div class="otp-particle p1"></div>
+        <div class="otp-particle p2"></div>
+        <div class="otp-particle p3"></div>
+        <div class="otp-particle p4"></div>
+
+    </div>
+
+
+    <!-- =========================================================
+         MAIN
+         ========================================================= -->
+
+    <main class="otp-page">
+
+
+        <!-- =====================================================
+             LEFT INFORMATION
+             ===================================================== -->
+
+        <section class="otp-info">
+
+
+            <div class="otp-brand">
+
+                <div class="otp-brand-icon">
+                    ✦
+                </div>
+
+                <div>
+
+                    <div class="otp-brand-name">
+                        Fix<span>Near</span>
+                    </div>
+
+                    <div class="otp-brand-sub">
+                        Civic Issue Reporting
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="otp-badge">
+
+                <span>
+                    🛡️
+                </span>
+
+                Secure Account Verification
+
+            </div>
+
+
+            <h1 class="otp-title">
+
+                One Step
+
+                <span>Closer.</span>
+
+            </h1>
+
+
+            <p class="otp-description">
+
+                We've sent a secure verification code to your
+                registered email. Enter the code to continue
+                resetting your FixNear password.
+
+            </p>
+
+
+            <div class="otp-features">
+
+
+                <div class="otp-feature">
+
+                    <div class="otp-feature-icon">
+                        🔐
+                    </div>
+
+                    <div>
+
+                        <div class="otp-feature-title">
+                            Secure Verification
+                        </div>
+
+                        <div class="otp-feature-text">
+                            Your account stays protected during recovery.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="otp-feature">
+
+                    <div class="otp-feature-icon">
+                        ⚡
+                    </div>
+
+                    <div>
+
+                        <div class="otp-feature-title">
+                            Quick Verification
+                        </div>
+
+                        <div class="otp-feature-text">
+                            Enter the six-digit code to continue.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="otp-feature">
+
+                    <div class="otp-feature-icon">
+                        ✨
+                    </div>
+
+                    <div>
+
+                        <div class="otp-feature-title">
+                            Almost There
+                        </div>
+
+                        <div class="otp-feature-text">
+                            After verification you can create a new password.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             OTP CARD
+             ===================================================== -->
+
+        <section class="otp-card-wrap">
+
+            <div class="otp-card">
+
+
+                <!-- BRAND -->
+
+                <div class="otp-card-brand">
+
+                    <div class="otp-card-logo">
+                        ✦
+                    </div>
+
+                    <div class="otp-card-brand-name">
+                        Fix<span>Near</span>
+                    </div>
+
+                </div>
+
+
+                <!-- SECURITY ICON -->
+
+                <div class="otp-security">
+                    🔐
+                </div>
+
+
+                <h2 class="otp-heading">
+                    Verify OTP
+                </h2>
+
+
+                <p class="otp-subheading">
+
+                    Enter the 6-digit verification code
+                    sent to your registered email address.
+
+                </p>
+
+
+                <!-- FORM -->
+
+                <form
+                    id="otpForm"
+                    class="otp-form"
+                    method="POST"
+                    action="{{ url_for('verify_otp') }}"
+                    autocomplete="off"
+                >
+
+
+                    <label class="otp-label">
+                        Enter verification code
+                    </label>
+
+
+                    <!-- OTP INPUTS -->
+
+                    <div
+                        class="otp-inputs"
+                        id="otpInputs"
+                    >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 1"
+                            autocomplete="one-time-code"
+                        >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 2"
+                        >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 3"
+                        >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 4"
+                        >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 5"
+                        >
+
+                        <input
+                            class="otp-box"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="1"
+                            aria-label="OTP digit 6"
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="otpStatus"
+                        class="otp-status"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <!-- SERVER-SIDE OTP ERROR / SUCCESS -->
+                    {% with messages =
+                        get_flashed_messages(
+                            with_categories=true
+                        )
+                    %}
+
+                        {% if messages %}
+
+                            <div class="otp-alerts otp-inline-alerts" role="alert" aria-live="assertive">
+
+                                {% for category, message in messages %}
+
+                                    <div class="otp-alert {{ category }}">
+                                        <span class="otp-alert-icon">
+                                            {% if category in ["error", "danger"] %}
+                                                ✕
+                                            {% else %}
+                                                ✓
+                                            {% endif %}
+                                        </span>
+
+                                        <span>{{ message }}</span>
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+
+                    <!-- Hidden actual OTP field -->
+
+                    <input
+                        type="hidden"
+                        name="otp"
+                        id="otpValue"
+                    >
+
+
+                    <!-- VERIFY -->
+
+                    <button
+                        type="submit"
+                        id="verifyButton"
+                        class="otp-submit"
+                    >
+
+                        <span class="otp-submit-content">
+
+                            <span
+                                class="otp-spinner"
+                                id="otpSpinner"
+                            ></span>
+
+                            <span id="verifyText">
+                                Verify OTP
+                            </span>
+
+                            <span id="verifyArrow">
+                                →
+                            </span>
+
+                        </span>
+
+                    </button>
+
+
+                </form>
+
+
+                <!-- RESEND -->
+
+                <div class="otp-resend">
+
+                    Didn't receive the code?
+
+                    <button
+                        type="button"
+                        id="resendButton"
+                        disabled
+                    >
+                        Resend OTP
+                    </button>
+
+                    <span id="otpTimer">
+                        in 30s
+                    </span>
+
+                </div>
+
+
+                <!-- DIVIDER -->
+
+                <div class="otp-divider">
+                    <span>SECURE ACCESS</span>
+                </div>
+
+
+                <!-- BACK -->
+
+                <a
+                    href="{{ url_for('forgot_password') }}"
+                    class="otp-back"
+                >
+                    ← &nbsp; Change Email
+                </a>
+
+
+                <!-- NOTE -->
+
+                <div class="otp-note">
+
+                    <span class="otp-note-icon">
+                        🛡️
+                    </span>
+
+                    <span>
+                        Never share your verification code with anyone.
+                        FixNear support will never ask for your OTP.
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+         JAVASCRIPT
+         ========================================================= -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+
+                const boxes =
+                    Array.from(
+                        document.querySelectorAll(
+                            ".otp-box"
+                        )
+                    );
+
+
+                const otpValue =
+                    document.getElementById(
+                        "otpValue"
+                    );
+
+
+                const otpStatus =
+                    document.getElementById(
+                        "otpStatus"
+                    );
+
+
+                const form =
+                    document.getElementById(
+                        "otpForm"
+                    );
+
+
+                const verifyButton =
+                    document.getElementById(
+                        "verifyButton"
+                    );
+
+
+                const verifyText =
+                    document.getElementById(
+                        "verifyText"
+                    );
+
+
+                const verifyArrow =
+                    document.getElementById(
+                        "verifyArrow"
+                    );
+
+
+                const resendButton =
+                    document.getElementById(
+                        "resendButton"
+                    );
+
+
+                const timer =
+                    document.getElementById(
+                        "otpTimer"
+                    );
+
+
+                /* =================================================
+                   UPDATE OTP
+                   ================================================= */
+
+                function updateOTP() {
+
+                    const value =
+                        boxes
+                            .map(
+                                box =>
+                                    box.value
+                            )
+                            .join("");
+
+                    otpValue.value =
+                        value;
+
+
+                    boxes.forEach(
+                        box => {
+
+                            box.classList.toggle(
+                                "filled",
+                                box.value !== ""
+                            );
+
+                        }
+                    );
+
+
+                    if (value.length === 6) {
+
+                        boxes.forEach(
+                            box => {
+
+                                box.classList.add(
+                                    "complete"
+                                );
+
+                            }
+                        );
+
+
+                        otpStatus.textContent =
+                            "✓ Code complete";
+
+                        otpStatus.className =
+                            "otp-status success";
+
+                    } else {
+
+                        boxes.forEach(
+                            box => {
+
+                                box.classList.remove(
+                                    "complete"
+                                );
+
+                            }
+                        );
+
+
+                        otpStatus.textContent =
+                            "";
+
+                        otpStatus.className =
+                            "otp-status";
+                    }
+
+                }
+
+
+                /* =================================================
+                   INPUT HANDLING
+                   ================================================= */
+
+                boxes.forEach(
+                    (box, index) => {
+
+
+                        box.addEventListener(
+                            "input",
+                            function () {
+
+                                /*
+                                 * Allow numbers only
+                                 */
+
+                                this.value =
+                                    this.value.replace(
+                                        /\D/g,
+                                        ""
+                                    );
+
+
+                                if (
+                                    this.value &&
+                                    index <
+                                    boxes.length - 1
+                                ) {
+
+                                    boxes[
+                                        index + 1
+                                    ].focus();
+
+                                }
+
+
+                                updateOTP();
+
+                            }
+                        );
+
+
+                        box.addEventListener(
+                            "keydown",
+                            function (event) {
+
+
+                                /*
+                                 * BACKSPACE
+                                 */
+
+                                if (
+                                    event.key ===
+                                    "Backspace"
+                                ) {
+
+                                    if (
+                                        this.value === "" &&
+                                        index > 0
+                                    ) {
+
+                                        boxes[
+                                            index - 1
+                                        ].focus();
+
+                                    }
+
+                                    return;
+                                }
+
+
+                                /*
+                                 * LEFT ARROW
+                                 */
+
+                                if (
+                                    event.key ===
+                                    "ArrowLeft" &&
+                                    index > 0
+                                ) {
+
+                                    boxes[
+                                        index - 1
+                                    ].focus();
+
+                                }
+
+
+                                /*
+                                 * RIGHT ARROW
+                                 */
+
+                                if (
+                                    event.key ===
+                                    "ArrowRight" &&
+                                    index <
+                                    boxes.length - 1
+                                ) {
+
+                                    boxes[
+                                        index + 1
+                                    ].focus();
+
+                                }
+
+                            }
+                        );
+
+
+                        /* =============================================
+                           PASTE OTP
+                           ============================================= */
+
+                        box.addEventListener(
+                            "paste",
+                            function (event) {
+
+                                event.preventDefault();
+
+
+                                const pasted =
+                                    (
+                                        event.clipboardData ||
+                                        window.clipboardData
+                                    )
+                                    .getData("text")
+                                    .replace(
+                                        /\D/g,
+                                        ""
+                                    )
+                                    .slice(
+                                        0,
+                                        6
+                                    );
+
+
+                                if (!pasted) {
+                                    return;
+                                }
+
+
+                                pasted
+                                    .split("")
+                                    .forEach(
+                                        (digit, i) => {
+
+                                            if (
+                                                boxes[i]
+                                            ) {
+
+                                                boxes[i].value =
+                                                    digit;
+                                            }
+
+                                        }
+                                    );
+
+
+                                updateOTP();
+
+
+                                const lastIndex =
+                                    Math.min(
+                                        pasted.length,
+                                        6
+                                    ) - 1;
+
+
+                                if (
+                                    boxes[lastIndex]
+                                ) {
+
+                                    boxes[
+                                        lastIndex
+                                    ].focus();
+
+                                }
+
+                            }
+                        );
+
+                    }
+                );
+
+
+                /* =================================================
+                   FORM SUBMIT / AJAX OTP VERIFICATION
+                   ================================================= */
+
+                form.addEventListener(
+                    "submit",
+                    async function (event) {
+
+                        event.preventDefault();
+
+                        const value =
+                            boxes
+                                .map(box => box.value)
+                                .join("");
+
+                        /* Exactly six digits */
+                        if (!/^\d{6}$/.test(value)) {
+
+                            boxes.forEach(box => {
+                                box.classList.add("error");
+                            });
+
+                            otpStatus.textContent =
+                                "Please enter all 6 digits.";
+                            otpStatus.className =
+                                "otp-status error";
+
+                            setTimeout(function () {
+                                boxes.forEach(box => {
+                                    box.classList.remove("error");
+                                });
+                            }, 500);
+
+                            boxes[
+                                value.length < 6 ? value.length : 5
+                            ].focus();
+
+                            return;
+                        }
+
+                        /* Make sure hidden field contains OTP */
+                        otpValue.value = value;
+
+                        /* Clear old message */
+                        otpStatus.textContent = "";
+                        otpStatus.className = "otp-status";
+
+                        /* Start verification animation on all 6 digits */
+                        boxes.forEach(box => {
+                            box.classList.remove("error", "complete");
+                            box.classList.add("verifying");
+                        });
+
+                        verifyButton.disabled = true;
+                        verifyButton.classList.add("loading");
+                        verifyText.textContent = "Verifying...";
+                        verifyArrow.style.display = "none";
+                        window.FixNearOtp?.begin(value);
+
+                        try {
+
+                            const response = await fetch(
+                                form.action,
+                                {
+                                    method: "POST",
+                                    body: new FormData(form),
+                                    headers: {
+                                        "X-Requested-With": "XMLHttpRequest",
+                                        "Accept": "application/json"
+                                    },
+                                    credentials: "same-origin"
+                                }
+                            );
+
+                            const data = await response.json();
+
+                            /* Correct OTP -> continue to reset password */
+                            if (data.success) {
+                                window.FixNearOtp?.verified("Code accepted. Continue to reset your password.");
+                                boxes.forEach(box => {
+                                    box.classList.remove("verifying");
+                                    box.classList.add("complete");
+                                });
+
+                                verifyText.textContent = "Verified";
+                                window.setTimeout(function () {
+                                    window.location.href = data.redirect_url;
+                                }, 1800);
+
+                                return;
+                            }
+
+                            /* Wrong / expired OTP -> stay on THIS page */
+                            boxes.forEach(box => {
+                                box.classList.remove("verifying", "complete");
+                                box.classList.add("error");
+                            });
+
+                            const message =
+                                data.message ||
+                                "Invalid OTP. Please try again.";
+                            window.FixNearOtp?.failed(message);
+
+                            otpStatus.innerHTML =
+                                '<span class="otp-live-alert" role="alert" aria-live="assertive">' +
+                                '<span class="otp-alert-icon">✕</span>' +
+                                '<span>' + message + '</span>' +
+                                '</span>';
+
+                            verifyButton.disabled = false;
+                            verifyButton.classList.remove("loading");
+                            verifyText.textContent = "Verify OTP";
+                            verifyArrow.style.display = "inline";
+
+                            setTimeout(function () {
+                                boxes.forEach(box => {
+                                    box.classList.remove("error");
+                                });
+                            }, 550);
+
+                            boxes[0].focus();
+
+                        } catch (error) {
+
+                            /* Network/server error also stays on this page */
+                            window.FixNearOtp?.failed("Unable to verify right now. Please try again.");
+                            boxes.forEach(box => {
+                                box.classList.remove("verifying", "complete");
+                                box.classList.add("error");
+                            });
+
+                            otpStatus.innerHTML =
+                                '<span class="otp-live-alert" role="alert" aria-live="assertive">' +
+                                '<span class="otp-alert-icon">✕</span>' +
+                                '<span>Unable to verify right now. Please try again.</span>' +
+                                '</span>';
+
+                            verifyButton.disabled = false;
+                            verifyButton.classList.remove("loading");
+                            verifyText.textContent = "Verify OTP";
+                            verifyArrow.style.display = "inline";
+
+                            setTimeout(function () {
+                                boxes.forEach(box => {
+                                    box.classList.remove("error");
+                                });
+                            }, 550);
+
+                        }
+                    }
+                );
+
+
+                /* =================================================
+                   30 SECOND RESEND TIMER
+                   ================================================= */
+
+                let seconds = 30;
+
+
+                const countdown =
+                    setInterval(
+                        function () {
+
+                            seconds--;
+
+                            timer.textContent =
+                                `in ${seconds}s`;
+
+
+                            if (seconds <= 0) {
+
+                                clearInterval(
+                                    countdown
+                                );
+
+
+                                timer.textContent =
+                                    "";
+
+
+                                resendButton.disabled =
+                                    false;
+
+                            }
+
+                        },
+                        1000
+                    );
+
+
+                /* =================================================
+                   RESEND BUTTON
+                   ================================================= */
+
+                resendButton.addEventListener(
+                    "click",
+                    function () {
+
+                        /*
+                         * This is intentionally only UI behavior.
+                         *
+                         * Connect this button to your existing
+                         * Flask resend-OTP route if your backend
+                         * already provides one.
+                         */
+
+                        resendButton.disabled =
+                            true;
+
+
+                        let remaining =
+                            30;
+
+
+                        timer.textContent =
+                            `in ${remaining}s`;
+
+
+                        const resendTimer =
+                            setInterval(
+                                function () {
+
+                                    remaining--;
+
+                                    timer.textContent =
+                                        `in ${remaining}s`;
+
+
+                                    if (
+                                        remaining <= 0
+                                    ) {
+
+                                        clearInterval(
+                                            resendTimer
+                                        );
+
+
+                                        timer.textContent =
+                                            "";
+
+
+                                        resendButton.disabled =
+                                            false;
+
+                                    }
+
+                                },
+                                1000
+                            );
+
+                    }
+                );
+
+
+                /* =================================================
+                   AUTO FOCUS
+                   ================================================= */
+
+                if (boxes[0]) {
+
+                    setTimeout(
+                        function () {
+
+                            boxes[0].focus();
+
+                        },
+                        500
+                    );
+
+                }
+
+
+                /* =================================================
+                   3D CARD TILT
+                   ================================================= */
+
+                const card =
+                    document.querySelector(
+                        ".otp-card"
+                    );
+
+
+                if (
+                    card &&
+                    window.matchMedia(
+                        "(pointer: fine)"
+                    ).matches
+                ) {
+
+
+                    card.addEventListener(
+                        "mousemove",
+                        function (event) {
+
+                            const rect =
+                                card.getBoundingClientRect();
+
+
+                            const x =
+                                event.clientX -
+                                rect.left;
+
+
+                            const y =
+                                event.clientY -
+                                rect.top;
+
+
+                            const rotateY =
+                                (
+                                    x /
+                                    rect.width -
+                                    .5
+                                ) * 2.2;
+
+
+                            const rotateX =
+                                (
+                                    y /
+                                    rect.height -
+                                    .5
+                                ) * -2.2;
+
+
+                            card.style.transform =
+                                `
+                                perspective(1200px)
+                                rotateX(${rotateX}deg)
+                                rotateY(${rotateY}deg)
+                                translateY(-2px)
+                                `;
+
+                        }
+                    );
+
+
+                    card.addEventListener(
+                        "mouseleave",
+                        function () {
+
+                            card.style.transform =
+                                `
+                                perspective(1200px)
+                                rotateX(0)
+                                rotateY(0)
+                                translateY(0)
+                                `;
+
+                        }
+                    );
+
+                }
+
+            });
+
+    </script>
+    {% include "_otp_experience.html" %}
+    <script src="{{ url_for('static', filename='js/otp-experience.js') }}"></script>
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+</html>

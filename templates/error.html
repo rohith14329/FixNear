@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ error_code }} | FixNear</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: #f4f7fb;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            color: #111827;
+        }
+
+
+        /* ==========================================
+           ERROR CARD
+        ========================================== */
+
+        .error-card {
+
+            width: 100%;
+            max-width: 600px;
+
+            background: #ffffff;
+
+            border-radius: 20px;
+
+            padding: 45px 35px;
+
+            text-align: center;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* ==========================================
+           LOGO
+        ========================================== */
+
+        .logo {
+
+            font-size: 28px;
+
+            font-weight: 800;
+
+            margin-bottom: 30px;
+
+            color: #111827;
+        }
+
+        .logo span {
+
+            color: #2563eb;
+        }
+
+
+        /* ==========================================
+           ERROR CODE
+        ========================================== */
+
+        .error-code {
+
+            font-size: 80px;
+
+            font-weight: 900;
+
+            color: #2563eb;
+
+            line-height: 1;
+
+            margin-bottom: 15px;
+        }
+
+
+        /* ==========================================
+           TITLE
+        ========================================== */
+
+        h1 {
+
+            font-size: 28px;
+
+            margin: 0 0 12px;
+
+            color: #111827;
+        }
+
+
+        /* ==========================================
+           MESSAGE
+        ========================================== */
+
+        p {
+
+            color: #64748b;
+
+            font-size: 16px;
+
+            line-height: 1.6;
+
+            margin: 0 auto 28px;
+
+            max-width: 480px;
+        }
+
+
+        /* ==========================================
+           BUTTON CONTAINER
+        ========================================== */
+
+        .buttons {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+        }
+
+
+        /* ==========================================
+           BUTTON
+        ========================================== */
+
+        .btn {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-decoration: none;
+
+            padding: 13px 22px;
+
+            border-radius: 10px;
+
+            font-weight: 700;
+
+            font-size: 14px;
+
+            min-width: 130px;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+
+        .btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 6px 15px
+                rgba(0, 0, 0, 0.10);
+        }
+
+
+        /* ==========================================
+           PRIMARY BUTTON
+        ========================================== */
+
+        .btn-primary {
+
+            background: #2563eb;
+
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+
+            background: #1d4ed8;
+        }
+
+
+        /* ==========================================
+           SECONDARY BUTTON
+        ========================================== */
+
+        .btn-secondary {
+
+            background: #eef2ff;
+
+            color: #1d4ed8;
+        }
+
+        .btn-secondary:hover {
+
+            background: #e0e7ff;
+        }
+
+
+        /* ==========================================
+           MOBILE
+        ========================================== */
+
+        @media (max-width: 500px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+
+            .error-card {
+
+                padding: 35px 22px;
+
+                border-radius: 16px;
+            }
+
+
+            .logo {
+
+                font-size: 24px;
+
+                margin-bottom: 25px;
+            }
+
+
+            .error-code {
+
+                font-size: 65px;
+            }
+
+
+            h1 {
+
+                font-size: 24px;
+            }
+
+
+            p {
+
+                font-size: 14px;
+            }
+
+
+            .buttons {
+
+                flex-direction: column;
+
+                width: 100%;
+            }
+
+
+            .btn {
+
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="error-card">
+
+
+        <!-- ======================================
+             FIXNEAR LOGO
+        ======================================= -->
+
+        <div class="logo">
+
+            ✦ Fix<span>Near</span>
+
+        </div>
+
+
+        <!-- ======================================
+             ERROR CODE
+        ======================================= -->
+
+        <div class="error-code">
+
+            {{ error_code }}
+
+        </div>
+
+
+        <!-- ======================================
+             ERROR TITLE
+        ======================================= -->
+
+        <h1>
+
+            {{ error_title }}
+
+        </h1>
+
+
+        <!-- ======================================
+             ERROR MESSAGE
+        ======================================= -->
+
+        <p>
+
+            {{ error_message }}
+
+        </p>
+
+
+        <!-- ======================================
+             ACTION BUTTONS
+        ======================================= -->
+
+        <div class="buttons">
+
+
+            <a
+                href="/"
+                class="btn btn-primary"
+            >
+
+                🏠 Go Home
+
+            </a>
+
+
+            <a
+                href="javascript:history.back()"
+                class="btn btn-secondary"
+            >
+
+                ← Go Back
+
+            </a>
+
+
+        </div>
+
+
+    </div>
+
+
+<script defer src=/static/js/ui-sounds.js></script></body>
+
+</html>
