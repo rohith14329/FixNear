@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import json
 import subprocess
@@ -35,7 +36,12 @@ def get_mobilenet_python():
         candidate = os.path.join(project_dir, "ai_venv", "Scripts", "python.exe")
     else:
         candidate = os.path.join(project_dir, "ai_venv", "bin", "python")
-    return candidate if os.path.isfile(candidate) else None
+    if os.path.isfile(candidate):
+        return candidate
+
+    if importlib.util.find_spec("tensorflow") is not None:
+        return sys.executable
+    return None
 
 
 # ==========================================
@@ -168,38 +174,25 @@ def predict_image(image_path):
     # The improved classifier uses a frozen MobileNet feature extractor. Keep
     # TensorFlow isolated in its own environment so the Flask environment does
     # not need to load TensorFlow just to start the web app.
-    if os.path.isfile(MOBILENET_HEAD_PATH):
+    if os.path.isfile(MOBILENET_HEAD_PATH) and os.getenv("FIXNEAR_DISABLE_MOBILENET") != "1":
         ai_python = get_mobilenet_python()
-        if not ai_python:
-            raise RuntimeError(
-                "The improved FixNear model is installed, but its TensorFlow "
-                "environment was not found. Set FIXNEAR_AI_PYTHON to that "
-                "environment's Python executable."
-            )
-
-        result = subprocess.run(
-            [ai_python, MOBILENET_WORKER_PATH, os.path.abspath(image_path)],
-            capture_output=True,
-            text=True,
-            timeout=90,
-            check=False,
-        )
-        if result.returncode != 0:
-            detail = result.stdout.strip() or result.stderr.strip()
-            raise RuntimeError(f"FixNear MobileNet prediction failed: {detail}")
-
-        try:
-            prediction_result = json.loads(result.stdout)
-            prediction = prediction_result["category"]
-            confidence = float(prediction_result["confidence"])
-        except (ValueError, KeyError, TypeError) as error:
-            raise RuntimeError(
-                "FixNear MobileNet returned an invalid prediction response."
-            ) from error
-
-        if prediction not in ALLOWED_CATEGORIES:
-            raise ValueError(f"AI predicted unsupported category: {prediction}")
-        return prediction, confidence
+        if ai_python:
+            try:
+                result = subprocess.run(
+                    [ai_python, MOBILENET_WORKER_PATH, os.path.abspath(image_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                    check=False,
+                )
+                if result.returncode == 0:
+                    prediction_result = json.loads(result.stdout)
+                    prediction = prediction_result["category"]
+                    confidence = float(prediction_result["confidence"])
+                    if prediction in ALLOWED_CATEGORIES:
+                        return prediction, confidence
+            except Exception as error:
+                print(f"FixNear MobileNet fallback to HOG model: {error}", file=sys.stderr)
 
 
     # Open image

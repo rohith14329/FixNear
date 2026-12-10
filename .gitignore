@@ -3,4 +3,4 @@ ai_venv/
 .env
 .vs/
 __pycache__/
-*.pyc
+*.pyc
